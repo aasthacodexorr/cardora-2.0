@@ -12,10 +12,9 @@ import { createPortal } from "react-dom";
 
 export const PriceAndCTA = ({ vehicle }: any) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [activeTooltip, setActiveTooltip] = useState<"asIs" | "finance" | "cash" | null>(null);
   const [showSticky, setShowSticky] = useState(false);
 
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const inlineContainerRef = useRef<HTMLDivElement>(null);
 
   const sellingPrice = Number(vehicle?.selling_price || 0);
@@ -40,7 +39,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       },
       {
         root: null,
-        threshold: 0, // Triggers as soon as the element is completely out of view
+        threshold: 0,
       }
     );
 
@@ -51,30 +50,34 @@ export const PriceAndCTA = ({ vehicle }: any) => {
     return () => observer.disconnect();
   }, []);
 
-  // 2. Tooltip outside click handler
+  // 2. Close tooltip when clicking outside the info icon / tooltip
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        tooltipRef.current &&
-        !tooltipRef.current.contains(event.target as Node)
-      ) {
-        setShowTooltip(false);
+      const target = event.target as HTMLElement;
+
+      if (!target.closest("[data-price-tooltip]")) {
+        setActiveTooltip(null);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
+  // 3. Toggle tooltip
+  const toggleTooltip = (tooltip: "asIs" | "finance" | "cash") => {
+    setActiveTooltip((current) =>
+      current === tooltip ? null : tooltip
+    );
+  };
+
   return (
     <>
       {/* Primary Inline Container (Observed) */}
-      <div
-        ref={inlineContainerRef}
-        className="bg-white rounded-2xl px-5 pb-2 text-center tracking-wide"
-      >
+      <div ref={inlineContainerRef} className="bg-white rounded-2xl px-5 pb-2 text-center tracking-wide">
         {/* {vehicle?.selling_price?.toLocaleString() === vehicle?.price?.toLocaleString() ? null : (
           <p className="text-[12px] font-extrabold text-black line-through leading-none my-3">
             ${vehicle?.price?.toLocaleString()}.00
@@ -82,205 +85,192 @@ export const PriceAndCTA = ({ vehicle }: any) => {
         )} */}
 
         {!isSold && (
-  <>
-    {isAsIs ? (
-      /* =========================
-         AS-IS VEHICLE
-         ========================= */
-      <div className="flex items-center justify-center gap-1 my-3">
-        {hasPrice ? (
           <>
-            <p className="text-[32px] font-extrabold leading-none text-price-green">
-              ${sellingPrice.toLocaleString("en-CA")}.00
-            </p>
+            {isAsIs ? (
+              /* =========================
+                 AS-IS VEHICLE
+                 ========================= */
+              <div className="flex items-center justify-center gap-1 my-3">
+                {hasPrice ? (
+                  <>
+                    <p className="text-[32px] font-extrabold leading-none text-price-green">
+                      ${sellingPrice.toLocaleString("en-CA")}.00
+                    </p>
 
-            {/* Info icon */}
-            <div
-              ref={tooltipRef}
-              className="relative inline-flex items-center group"
-            >
-              <button
-                type="button"
-                onClick={() => setShowTooltip(!showTooltip)}
-                className="flex items-center"
+                    {/* Info icon */}
+                    <div data-price-tooltip className="relative inline-flex items-center group">
+                      <button
+                        type="button"
+                        onClick={() => toggleTooltip("asIs")}
+                        aria-label="Price information"
+                        className="flex items-center justify-center"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-4 h-4 text-gray-400 cursor-pointer"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </button>
+
+                      <div className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${activeTooltip === "asIs" ? "opacity-100 visible" : "opacity-0 invisible"} lg:group-hover:opacity-100 lg:group-hover:visible`}>
+                        Listed price does not include taxes and licensing fees.
+
+                        <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* =========================
+                     AS-IS - NO PRICE
+                     ========================= */
+                  <div className="flex items-center justify-center gap-1 text-price-green">
+                    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+
+                    <p className="text-[30px] font-extrabold leading-none">
+                      Call for price
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : hasPrice ? (
+              /* =========================
+                 NORMAL VEHICLE - HAS PRICE
+                 ========================= */
+              <div className="my-3">
+                {/* Finance Price */}
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-[24px] font-semibold cursor-pointer"
+                    onClick={() => setActiveTooltip(null)}
+                  >
+                    Finance Price
+                  </span>
+
+                  <div className="flex items-center gap-1">
+                    <span
+                      className="text-[24px] font-bold text-price-green cursor-pointer"
+                      onClick={() => setActiveTooltip(null)}
+                    >
+                      ${financePrice.toLocaleString("en-CA")}.00
+                    </span>
+
+                    {/* Info icon */}
+                    <div data-price-tooltip className="relative inline-flex items-center group">
+                      <button
+                        type="button"
+                        onClick={() => toggleTooltip("finance")}
+                        aria-label="Price information"
+                        className="flex items-center justify-center cursor-pointer"
+                      >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 text-gray-400"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                      </button>
+
+                      <div className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${activeTooltip === "finance" ? "opacity-100 visible" : "opacity-0 invisible"} lg:group-hover:opacity-100 lg:group-hover:visible`}>
+                        Listed price does not include taxes and licensing fees.
+
+                        <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Cash Price */}
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-[24px] font-semibold cursor-pointer"
+                    onClick={() => setActiveTooltip(null)}
+                  >
+                    Cash Price
+                  </span>
+
+                  <div className="flex items-center gap-1">
+                    <span
+                      className="text-[24px] font-bold text-price-green cursor-pointer"
+                      onClick={() => setActiveTooltip(null)}
+                    >
+                      ${cashPrice.toLocaleString("en-CA")}.00
+                    </span>
+
+                    {/* Info icon */}
+                    <div data-price-tooltip className="relative inline-flex items-center group">
+                      <button
+                        type="button"
+                        onClick={() => toggleTooltip("cash")}
+                        aria-label="Price information"
+                        className="flex items-center justify-center cursor-pointer"
+                      >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 text-gray-400"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                      </button>
+
+                      <div className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${activeTooltip === "cash" ? "opacity-100 visible" : "opacity-0 invisible"} lg:group-hover:opacity-100 lg:group-hover:visible`}>
+                        Listed price does not include taxes and licensing fees.
+
+                        <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* =========================
+                 NORMAL VEHICLE - NO PRICE
+                 ========================= */
+              <div
+                className="flex items-center justify-center gap-1 my-3 text-price-green"
+                onClick={() => setActiveTooltip(null)}
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="w-4 h-4 text-gray-500 cursor-pointer"
-                >
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 100-2 1 1 0 000 2zm1 8a1 1 0 10-2 0 1 1 0 000 2zm-1-6a1 1 0 00-1 1v3a1 1 0 102 0v-3a1 1 0 00-1-1z"
-                    clipRule="evenodd"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                   />
                 </svg>
-              </button>
 
-              <div
-                className={`absolute bottom-full right-0 mb-2 w-[240px] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${
-                  showTooltip
-                    ? "opacity-100 visible"
-                    : "opacity-0 invisible"
-                } md:group-hover:opacity-100 md:group-hover:visible`}
-              >
-                Listed price does not include taxes and licensing fees.
-
-                <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
+                <p className="text-[30px] font-extrabold leading-none">
+                  Call for price
+                </p>
               </div>
-            </div>
+            )}
           </>
-        ) : (
-          /* =========================
-             AS-IS - NO PRICE
-             ========================= */
-          <div className="flex items-center justify-center gap-1 text-price-green">
-            <svg
-              className="w-7 h-7"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-              />
-            </svg>
-
-            <p className="text-[30px] font-extrabold leading-none">
-              Call for price
-            </p>
-          </div>
         )}
-      </div>
-    ) : hasPrice ? (
-      /* =========================
-         NORMAL VEHICLE - HAS PRICE
-         ========================= */
-      <div className="my-3">
-        {/* Finance Price */}
-        <div className="flex items-center justify-between">
-          <span className="text-[24px] font-semibold">
-            Finance Price
-          </span>
-
-          <div className="flex items-center gap-1">
-            <span className="text-[24px] font-bold text-price-green">
-              ${financePrice.toLocaleString("en-CA")}.00
-            </span>
-
-            {/* Info icon */}
-            <div className="relative inline-flex items-center group">
-              <button
-                type="button"
-                onClick={() => setShowTooltip(!showTooltip)}
-                className="flex items-center"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="w-4 h-4 text-gray-500 cursor-pointer"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 100-2 1 1 0 000 2zm1 8a1 1 0 10-2 0 1 1 0 000 2zm-1-6a1 1 0 00-1 1v3a1 1 0 102 0v-3a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              <div
-                className={`absolute bottom-full right-0 mb-2 w-[240px] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${
-                  showTooltip
-                    ? "opacity-100 visible"
-                    : "opacity-0 invisible"
-                } md:group-hover:opacity-100 md:group-hover:visible`}
-              >
-                Listed price does not include taxes and licensing fees.
-
-                <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Cash Price */}
-        <div className="flex items-center justify-between">
-          <span className="text-[24px] font-semibold">
-            Cash Price
-          </span>
-
-          <div className="flex items-center gap-1">
-            <span className="text-[24px] font-bold text-price-green">
-              ${cashPrice.toLocaleString("en-CA")}.00
-            </span>
-
-            {/* Info icon */}
-            <div className="relative inline-flex items-center group">
-              <button
-                type="button"
-                onClick={() => setShowTooltip(!showTooltip)}
-                className="flex items-center"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="w-4 h-4 text-gray-500 cursor-pointer"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 100-2 1 1 0 000 2zm1 8a1 1 0 10-2 0 1 1 0 000 2zm-1-6a1 1 0 00-1 1v3a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              <div
-                className={`absolute bottom-full right-0 mb-2 w-[240px] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${
-                  showTooltip
-                    ? "opacity-100 visible"
-                    : "opacity-0 invisible"
-                } md:group-hover:opacity-100 md:group-hover:visible`}
-              >
-                Listed price does not include taxes and licensing fees.
-
-                <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    ) : (
-      /* =========================
-         NORMAL VEHICLE - NO PRICE
-         ========================= */
-      <div className="flex items-center justify-center gap-1 my-3 text-price-green">
-        <svg
-          className="w-7 h-7"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-          />
-        </svg>
-
-        <p className="text-[30px] font-extrabold leading-none">
-          Call for price
-        </p>
-      </div>
-    )}
-  </>
-)}
 
         <div className="mt-1">
           <Image src={checkout} alt="Express Checkout" />
@@ -303,15 +293,13 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       </div>
 
       {/* Dynamic Sticky Mobile Action Bar */}
-      <div
-        className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-3 shadow-2xl lg:hidden flex gap-3 transition-transform duration-300 ease-in-out ${showSticky ? "translate-y-0" : "translate-y-full"
-          }`}
-      >
+      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-3 shadow-2xl lg:hidden flex gap-3 transition-transform duration-300 ease-in-out ${showSticky ? "translate-y-0" : "translate-y-full"}`}>
         <a href={`/finance/?inventory_id=${vehicle?.id}`} className="flex-1">
           <button className="w-full font-bold rounded-xl text-white py-3 text-[15px] bg-brand-btn-gradient border border-brand-green shadow-md">
             Get started
           </button>
         </a>
+
         <button
           onClick={() => setIsModalOpen(true)}
           className="flex-1 bg-white border-2 font-bold py-3 rounded-xl text-[15px] border-brand-green-alpha text-price-green"
