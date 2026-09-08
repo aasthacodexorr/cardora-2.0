@@ -25,7 +25,7 @@ type AISearchFilters = {
   fuel_type?: string[];
 };
 
- 
+
 type ResultsSnapshot = {
   results: any[];
   filters: AISearchFilters;
@@ -59,12 +59,12 @@ type SuggestionChip = {
 const SUGGESTIONS: SuggestionChip[] = [
   {
     label: "SUV under $35000",
-    filters: { body_type: ["suv","sport-utility-vehicle"], maxPrice: 35000 },
+    filters: { body_type: ["suv", "sport-utility-vehicle"], maxPrice: 35000 },
     followUp: "Any preferences for lower mileage?",
   },
   {
     label: "Fuel-Efficient Hybrid",
-    filters: { fuel_type: ["Hybrid","hev","hybrid-gas-electric","electric-battery"] },
+    filters: { fuel_type: ["Hybrid", "hev", "phev", "hybrid-gas-electric"] },
     followUp: "Would you like me to also filter for a lower mileage — say, under 30,000 km?",
   },
   {
@@ -74,7 +74,7 @@ const SUGGESTIONS: SuggestionChip[] = [
   },
   {
     label: "A truck that can tow a trailer",
-    filters: { body_type: ["truck","pickup-truck"] },
+    filters: { body_type: ["truck", "pickup-truck"] },
     followUp: "Do you have a budget in mind, or any preference for year and mileage?",
   },
   {
@@ -88,9 +88,11 @@ const SUGGESTIONS: SuggestionChip[] = [
     followUp: "Would you like a mileage limit, such as under 30,000 km?",
   },
 ];
- 
-const CAROUSEL_VISIBLE_DOTS = 7;
-const CAROUSEL_DOT_SLOT = 12; // px per dot "slot" (dot + gap), tune to taste
+
+// How many dots are visible in the window at once.
+const DOTS_VISIBLE = 7;
+// Each dot occupies this many px (dot width + gap). Keep in sync with gap-1.5 (6px) + max dot size (10px).
+const DOT_SLOT_PX = 16;
 
 interface MobileResultsCarouselProps {
   results: any[];
@@ -106,50 +108,85 @@ const MobileResultsCarousel = ({
   onLoadMore,
 }: MobileResultsCarouselProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
-  const dotsRef = useRef<HTMLDivElement>(null);
+  // activeIndex stored both as state (for re-render) and ref (for scroll handler closure).
   const [activeIndex, setActiveIndex] = useState(0);
- 
-  useEffect(() => {
-    setActiveIndex(0);
-    trackRef.current?.scrollTo({ left: 0 });
-  }, [results]);
+  const activeIndexRef = useRef(0);
 
-  // Figure out which card is centered as the user swipes.
+  const setActive = (idx: number) => {
+    if (activeIndexRef.current === idx) return;
+    activeIndexRef.current = idx;
+    setActiveIndex(idx);
+  };
+
+  // Reset to card 0 only when the first item's id changes (genuine new search).
+  // loadMore appends items and keeps the same first item — don't reset in that case.
+  const firstItemId = results[0]?.id ?? null;
+  const prevFirstItemIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (firstItemId === prevFirstItemIdRef.current) return;
+    prevFirstItemIdRef.current = firstItemId;
+    activeIndexRef.current = 0;
+    setActiveIndex(0);
+    trackRef.current?.scrollTo({ left: 0, top: 0, behavior: "auto" });
+  }, [firstItemId]);
+
+  // Read the settled scroll position ONLY after scrolling has fully stopped.
+  // Using "scrollend" (supported in Chrome 114+, Firefox 109+, Safari 17.4+)
+  // with a debounced "scroll" fallback for older browsers. This prevents the
+  // dots from flickering to a mid-swipe intermediate index.
+  const resultsLengthRef = useRef(results.length);
+  resultsLengthRef.current = results.length;
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    let raf = 0;
-    const handleScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const { scrollLeft, clientWidth } = track;
-        if (!clientWidth) return;
-        const idx = Math.round(scrollLeft / clientWidth);
-        setActiveIndex((prev) => {
-          const next = Math.max(0, Math.min(idx, results.length - 1));
-          return prev === next ? prev : next;
-        });
-      });
-    };
-    track.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      track.removeEventListener("scroll", handleScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [results.length]);
 
-  // Prefetch more results as the user approaches the end of the carousel.
+    let debounceTimer = 0;
+
+    const commit = () => {
+      const { scrollLeft, clientWidth } = track;
+      if (!clientWidth) return;
+      const idx = Math.round(scrollLeft / clientWidth);
+      setActive(Math.max(0, Math.min(idx, resultsLengthRef.current - 1)));
+    };
+
+    // scrollend fires once scroll (including momentum / snap animation) is fully settled.
+    const onScrollEnd = () => {
+      clearTimeout(debounceTimer);
+      commit();
+    };
+
+    // Fallback debounce for browsers that don't support scrollend yet.
+    const onScroll = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(commit, 120);
+    };
+
+    const supportsScrollEnd = "onscrollend" in window;
+    if (supportsScrollEnd) {
+      track.addEventListener("scrollend", onScrollEnd, { passive: true });
+    } else {
+      track.addEventListener("scroll", onScroll, { passive: true });
+    }
+
+    return () => {
+      clearTimeout(debounceTimer);
+      if (supportsScrollEnd) {
+        track.removeEventListener("scrollend", onScrollEnd);
+      } else {
+        track.removeEventListener("scroll", onScroll);
+      }
+    };
+    // Re-attach only if the track element itself changes (never in practice).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Prefetch more results as the user approaches the end.
   useEffect(() => {
     if (hasMore && !loadingMore && results.length > 0 && activeIndex >= results.length - 2) {
       onLoadMore();
     }
   }, [activeIndex, results.length, hasMore, loadingMore, onLoadMore]);
-
-  // Keep the active dot scrolled into the visible dot window.
-  useEffect(() => {
-    const dot = dotsRef.current?.children[activeIndex] as HTMLElement | undefined;
-    dot?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [activeIndex]);
 
   const goToIndex = (i: number) => {
     const track = trackRef.current;
@@ -159,18 +196,36 @@ const MobileResultsCarousel = ({
 
   if (results.length === 0) return null;
 
+  // Dots: we render a fixed-size viewport window (DOTS_VISIBLE slots wide) and
+  // translate the inner strip so the active dot is always centred. No overflow
+  // scrolling — pure CSS transform, so the dots never "scroll" on their own.
+  const dotStripOffset = Math.max(
+    0,
+    Math.min(
+      activeIndex - Math.floor(DOTS_VISIBLE / 2),
+      results.length - DOTS_VISIBLE,
+    ),
+  ) * DOT_SLOT_PX;
+  const viewportWidth = DOTS_VISIBLE * DOT_SLOT_PX;
+
   return (
     <div className="sm:hidden">
-      {/* Card track — one full-width card per swipe, native scroll-snap */}
+      {/* Card track — one full-width card per swipe, native scroll-snap.
+          touch-action:pan-x is set via inline style so it targets only this
+          element and doesn't fight the parent container's pan-y declaration. */}
       <div
         ref={trackRef}
         className={[
-          "flex overflow-x-auto snap-x snap-mandatory scroll-smooth",
-          "[&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",
+          "flex w-full overflow-x-auto overflow-y-hidden",
+          "snap-x snap-mandatory",
+          "overscroll-x-contain",
+          "[&::-webkit-scrollbar]:hidden",
+          "[-ms-overflow-style:none] [scrollbar-width:none]",
         ].join(" ")}
+        style={{ touchAction: "pan-x" }}
       >
         {results.map((vehicle) => (
-          <div key={vehicle.id} className="shrink-0 w-full snap-center px-[9px]">
+          <div key={vehicle.id} className="shrink-0 w-full snap-start px-[9px]">
             <HitCard hit={vehicle} />
           </div>
         ))}
@@ -181,28 +236,31 @@ const MobileResultsCarousel = ({
           </div>
         )}
       </div>
- 
+
       {results.length > 1 && (
+        // Fixed-width viewport — clips the dot strip; no scrollbar, no scroll events.
         <div
-          ref={dotsRef}
-          className={[
-            "flex items-center gap-1.5 overflow-x-auto py-3 mx-auto",
-            "[&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",
-          ].join(" ")}
-          style={{ maxWidth: CAROUSEL_VISIBLE_DOTS * CAROUSEL_DOT_SLOT }}
+          className="overflow-hidden mx-auto py-3"
+          style={{ width: viewportWidth }}
         >
-          {results.map((vehicle, i) => (
-            <button
-              key={vehicle.id}
-              type="button"
-              aria-label={`Go to result ${i + 1} of ${results.length}`}
-              onClick={() => goToIndex(i)}
-              className={[
-                "shrink-0 rounded-full cursor-pointer transition-all duration-200",
-                i === activeIndex ? "w-2.5 h-2.5 bg-brand" : "w-1.5 h-1.5 bg-gray-300",
-              ].join(" ")}
-            />
-          ))}
+          {/* Inner strip slides via transform to keep active dot centred */}
+          <div
+            className="flex items-center gap-1.5 transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(-${dotStripOffset}px)` }}
+          >
+            {results.map((vehicle, i) => (
+              <button
+                key={vehicle.id}
+                type="button"
+                aria-label={`Go to result ${i + 1} of ${results.length}`}
+                onClick={() => goToIndex(i)}
+                className={[
+                  "shrink-0 rounded-full cursor-pointer transition-all duration-200",
+                  i === activeIndex ? "w-2.5 h-2.5 bg-brand" : "w-1.5 h-1.5 bg-gray-300",
+                ].join(" ")}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -241,35 +299,40 @@ export const AIChatSidebar = ({
   onLoadMore,
   className,
 }: AIChatSidebarProps) => {
-  // Scoped ref to the messages container itself. We deliberately do NOT use
-  // scrollIntoView() here — it walks up every scrollable ancestor (including
-  // window) to bring the target into view, which was causing the whole page
-  // to jump down whenever this sidebar mounted (e.g. switching to the AI tab).
-  // Setting scrollTop directly only ever affects this div.
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const prevMsgCountRef = useRef(messages.length);
+  const prevLoadingRef = useRef(loading);
 
+  // Only scroll to bottom when a NEW message arrives or loading starts —
+  // never on the initial render or tab-switch, so the panel opens at the top.
   useEffect(() => {
     const el = scrollContainerRef.current;
-    if (el) {
+    if (!el) return;
+
+    const msgCountGrew = messages.length > prevMsgCountRef.current;
+    const loadingStarted = loading && !prevLoadingRef.current;
+
+    prevMsgCountRef.current = messages.length;
+    prevLoadingRef.current = loading;
+
+    if (msgCountGrew || loadingStarted) {
       el.scrollTop = el.scrollHeight;
     }
   }, [messages, loading]);
 
   return (
-    <div className={["flex-col min-h-0 flex-1 mt-0 sm:mb-0", className ?? "flex"].join(" ")}>
-      {/* Fixed Clutch Assistant Header */}
+    <div className={["flex flex-col min-h-0 flex-1 mt-0 sm:mb-0", className ?? ""].join(" ").trim()}>
+
+      {/* ── Header ── */}
       <div className="shrink-0 bg-white border-b border-gray-200 px-0 py-0">
         <div className="flex items-center gap-">
-          {/* Assistant icon */}
           <div className="w-20 h-20 flex justify-center items-center">
             <img src={adlogo?.src} />
           </div>
-
           <div className="min-w-0">
             <h3 className="text-[15px] font-semibold text-gray-900 leading-tight">
               Dora Assistant
             </h3>
-
             <p className="text-[12px] text-gray-500 leading-[12px] mt-0.5">
               Describe the car you're looking for
             </p>
@@ -277,38 +340,46 @@ export const AIChatSidebar = ({
         </div>
       </div>
 
-      {/* Scrollable messages */}
+      {/* ── Single unified scroll container ──
+          Everything lives here: chat bubbles, inline carousels, suggestions,
+          loading indicator. One scroll zone means no split scroll contexts and
+          no touch-event fighting on real devices.
+
+          `touch-action: pan-y` on this element tells iOS Safari that vertical
+          panning belongs to THIS container. Even when the user starts a swipe
+          on the touch-pan-x carousel child, if the gesture resolves as
+          vertical the browser honours pan-y on the nearest ancestor that
+          declares it — so vertical scrolling always works. */}
       <div
         ref={scrollContainerRef}
         className={[
-          "flex-1 min-h-0 overflow-y-auto overscroll-contain px-[15px] pt-[15px] pb-[15px] space-y-3",
+          "flex-1 min-h-0 overflow-y-auto overscroll-contain",
+          "px-[15px] pt-[15px] pb-[15px] space-y-3",
           "[&::-webkit-scrollbar]:w-[5px]",
           "[&::-webkit-scrollbar-track]:bg-transparent",
           "[&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full",
           "lg:[scrollbar-width:thin]",
         ].join(" ")}
+        style={{ touchAction: "pan-y" }}
       >
         {messages.map((msg) => {
           const isActive = msg.id === activeMessageId;
           return (
             <div key={msg.id} className="space-y-2">
-              <div
-                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-              >
-                <div
-                  className={`flex flex-col max-w-[88%] ${msg.role === "user" ? "items-end" : "items-start"
-                    }`}
-                >
+              {/* Chat bubble */}
+              <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`flex flex-col max-w-[88%] ${msg.role === "user" ? "items-end" : "items-start"}`}>
                   <div
-                    className={`px-3 py-2 rounded-2xl text-[12px] lg:text-[15px] leading-snug ${msg.role === "user"
-                      ? "bg-black text-white rounded-tr-sm"
-                      : "bg-gray-100 text-gray-800 rounded-tl-sm"
-                      }`}
+                    className={`px-3 py-2 rounded-2xl text-[12px] lg:text-[15px] leading-snug ${
+                      msg.role === "user"
+                        ? "bg-black text-white rounded-tr-sm"
+                        : "bg-gray-100 text-gray-800 rounded-tl-sm"
+                    }`}
                   >
                     {msg.text}
                   </div>
 
-                  {/* View / Showing-now control — only on AI messages that returned results */}
+                  {/* View / Showing-now badge */}
                   {msg.role === "ai" && msg.resultsSnapshot && (
                     <div className="mt-1 px-1">
                       {isActive ? (
@@ -329,7 +400,8 @@ export const AIChatSidebar = ({
                   )}
                 </div>
               </div>
- 
+
+              {/* Inline carousel — only for the active AI message, mobile only */}
               {msg.role === "ai" && msg.resultsSnapshot && isActive && (
                 <div className="-mx-[15px]">
                   <MobileResultsCarousel
@@ -343,16 +415,17 @@ export const AIChatSidebar = ({
             </div>
           );
         })}
- 
+
+        {/* Quick-start suggestion chips */}
         {messages.length === 1 && !hasSearched && !loading && (
-          <div className="sm:hidden flex flex-col gap-2 mt-5">
+          <div className="sm:hidden flex flex-col gap-2">
             <p className="text-gray-600 font-semibold text-sm">Or search with one of these</p>
             {SUGGESTIONS.map((s) => (
               <button
                 key={s.label}
                 type="button"
                 onClick={() => onSuggestionClick(s)}
-                className="flex items-center cursor-pointer gap-1 px-3 py-1.5 w-fit rounded-full border border-gray-200 text-[12px] text-gray-700 bg-white hover:border-brand hover:text-brand transition-colors font-medium cursor-pointer"
+                className="flex items-center cursor-pointer gap-1 px-3 py-1.5 w-fit rounded-full border border-gray-200 text-[12px] text-gray-700 bg-white hover:border-brand hover:text-brand transition-colors font-medium"
               >
                 <span className="text-brand text-[10px]">✦</span>
                 {s.label}
@@ -361,6 +434,7 @@ export const AIChatSidebar = ({
           </div>
         )}
 
+        {/* Typing indicator */}
         {loading && (
           <div className="flex gap-2 justify-start">
             <div className="px-3 py-2.5 bg-gray-100 rounded-2xl rounded-tl-sm flex items-center gap-1.5">
@@ -372,7 +446,7 @@ export const AIChatSidebar = ({
         )}
       </div>
 
-      {/* Input — fixed at bottom within the modal */}
+      {/* ── Input bar — always anchored at the bottom ── */}
       <div className="shrink-0 px-[15px] pt-[15px] pb-[max(15px,env(safe-area-inset-bottom))] border-t border-gray-200 bg-white">
         <form onSubmit={onSubmit} className="relative flex items-center">
           <textarea
@@ -512,8 +586,10 @@ export const AIResultsPanel = ({
           {/* Results */}
           {results.length > 0 && (
             <>
-              <div className="hidden lg:flex items-center px-5 py-3 text-base font-medium text-gray-700">
-                <span>{total} matching vehicles found</span>
+              <div className="hidden lg:flex items-center px-5 pt-5 pb-3 text-base font-medium text-gray-700">
+                <span>
+                  {total} matching vehicle{total === 1 ? "" : "s"} found
+                </span>
               </div>
 
               <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 lg:gap-0 lg:gap-y-[1px]">
@@ -629,50 +705,50 @@ export function useAISearch() {
   const total = activeSnapshot?.total ?? 0;
 
   const doDirectSearch = async (label: string, presetFilters: AISearchFilters, followUp?: string) => {
-  const userMessage: Message = { id: Date.now().toString(), role: "user", text: label };
-  const nextMessages = [...messages, userMessage];
-  setMessages(nextMessages);
-  setInput("");
-  setLoading(true);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+    const userMessage: Message = { id: Date.now().toString(), role: "user", text: label };
+    const nextMessages = [...messages, userMessage];
+    setMessages(nextMessages);
+    setInput("");
+    setLoading(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
-  try {
-    const res = await fetch("/api/ai-search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ directFilters: presetFilters }),
-    });
-    if (!res.ok) throw new Error("API error");
+    try {
+      const res = await fetch("/api/ai-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ directFilters: presetFilters }),
+      });
+      if (!res.ok) throw new Error("API error");
 
-    const data = await res.json();
-    const aiMessageId = `${Date.now()}-ai`;
-    const total = data.total || 0;
-    // The backend never appends a generic "want to narrow by X, Y, Z?" tail
-    // for direct-filter (default option) searches — see the ai-search route.
-    // Instead we add exactly one relevant, chip-specific follow-up here, and
-    // only when there's something to refine.
-    const text = total > 0 && followUp ? `${data.message} ${followUp}` : data.message;
-    const aiMessage: Message = {
-      id: aiMessageId,
-      role: "ai",
-      text,
-      resultsSnapshot: {
-        results: data.results || [],
-        filters: data.filters || {},
-        total,
-        page: data.page || 1,
-        hasMore: !!data.hasMore,
-      },
-    };
-    setMessages([...nextMessages, aiMessage]);
-    setHasSearched(true);
-    setActiveMessageId(aiMessageId);
-  } catch {
-    setMessages([...nextMessages, { id: Date.now().toString(), role: "ai", text: "Sorry, something went wrong. Please try again." }]);
-  } finally {
-    setLoading(false);
-  }
-};
+      const data = await res.json();
+      const aiMessageId = `${Date.now()}-ai`;
+      const total = data.total || 0;
+      // The backend never appends a generic "want to narrow by X, Y, Z?" tail
+      // for direct-filter (default option) searches — see the ai-search route.
+      // Instead we add exactly one relevant, chip-specific follow-up here, and
+      // only when there's something to refine.
+      const text = total > 0 && followUp ? `${data.message} ${followUp}` : data.message;
+      const aiMessage: Message = {
+        id: aiMessageId,
+        role: "ai",
+        text,
+        resultsSnapshot: {
+          results: data.results || [],
+          filters: data.filters || {},
+          total,
+          page: data.page || 1,
+          hasMore: !!data.hasMore,
+        },
+      };
+      setMessages([...nextMessages, aiMessage]);
+      setHasSearched(true);
+      setActiveMessageId(aiMessageId);
+    } catch {
+      setMessages([...nextMessages, { id: Date.now().toString(), role: "ai", text: "Sorry, something went wrong. Please try again." }]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const doSearch = async (
     userText: string,
@@ -707,7 +783,7 @@ export function useAISearch() {
 
       const data = await res.json();
       const aiMessageId = `${Date.now()}-ai`;
- 
+
       if (data.isChat) {
         const aiMessage: Message = {
           id: aiMessageId,

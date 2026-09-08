@@ -575,11 +575,11 @@ const StableRefinementList = ({
     const live = liveValues.get(cached.value);
     const resolved: RefinementItem = live
       ? {
-          label: live.label,
-          value: String(live.value),
-          count: live.count > 0 ? live.count : cached.count,
-          isRefined: live.isRefined,
-        }
+        label: live.label,
+        value: String(live.value),
+        count: live.count > 0 ? live.count : cached.count,
+        isRefined: live.isRefined,
+      }
       : { ...cached, isRefined: false };
 
     // Strip case + all non-alphanumeric chars so "Pickup Truck", "Pickup-Truck",
@@ -1027,7 +1027,7 @@ const PriceRangeFilter = () => {
     setSelectedMax(max);
     setMinInput(String(min));
     setMaxInput(String(max));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
 
   const handleApply = () => {
@@ -1152,32 +1152,56 @@ const PriceRangeFilter = () => {
 
 
 const OdometerRangeFilter = () => {
-  const { start, refine } = useRange({ attribute: "odometer" });
+  const { start, range, refine } = useRange({ attribute: "odometer" });
   const [error, setError] = useState("");
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
-  const lastAppliedRange = useRef<readonly [number | undefined, number | undefined]>([undefined, undefined]);
+  const prevStartRef = useRef<readonly [number | undefined, number | undefined]>([undefined, undefined]);
 
+  const toFiniteNumber = (value: unknown, fallback: number): number =>
+    typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+  const dynamicMin = toFiniteNumber(range.min, 0);
+  const dynamicMax = toFiniteNumber(range.max, Infinity);
+
+  // Sync local fields to a real, committed InstantSearch refinement.
   useEffect(() => {
-    const nextMin = start[0] ?? lastAppliedRange.current[0];
-    const nextMax = start[1] ?? lastAppliedRange.current[1];
-    setMin(nextMin === undefined ? "" : String(nextMin));
-    setMax(nextMax === undefined ? "" : String(nextMax));
+    const startMin = typeof start?.[0] === "number" && Number.isFinite(start[0]) ? start[0] : undefined;
+    const startMax = typeof start?.[1] === "number" && Number.isFinite(start[1]) ? start[1] : undefined;
+
+    const prevStart = prevStartRef.current;
+    if (startMin === prevStart[0] && startMax === prevStart[1]) return;
+    prevStartRef.current = [startMin, startMax];
+
+    setMin(startMin === undefined ? "" : String(startMin));
+    setMax(startMax === undefined ? "" : String(startMax));
   }, [start]);
 
+  // One-time autofill: show the real min/max from Typesense as the default
+  // display value when nothing is committed yet and the user hasn't typed.
+  useEffect(() => {
+    const hasCommittedFilter = prevStartRef.current[0] !== undefined || prevStartRef.current[1] !== undefined;
+    if (hasCommittedFilter) return;
+    if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) return;
+    if (min !== "" || max !== "") return;
+
+    setMin(String(range.min));
+    setMax(String(range.max));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range.min, range.max]);
+
   const handleApply = () => {
-    const minValue = min ? Number(min) : undefined;
-    const maxValue = max ? Number(max) : undefined;
     setError("");
-    if ((minValue !== undefined && minValue < 400) || (maxValue !== undefined && maxValue < 400)) {
-      setError("Odometer values must be at least 400");
-      return;
-    }
+
+    const minValue = min !== "" ? Math.max(Number(min), dynamicMin) : undefined;
+    const maxValue = max !== "" ? Math.min(Number(max), dynamicMax) : undefined;
+
     if (minValue !== undefined && maxValue !== undefined && minValue > maxValue) {
       setError("Minimum odometer cannot be greater than maximum odometer");
       return;
     }
-    lastAppliedRange.current = [minValue, maxValue];
+
+    prevStartRef.current = [minValue, maxValue];
     refine([minValue, maxValue]);
   };
 
@@ -1188,12 +1212,12 @@ const OdometerRangeFilter = () => {
   return (
     <div className="pt-2 pb-4 relative">
       <div className="flex items-center gap-2">
-        <input type="number" min={400} value={min} onChange={(e) => setMin(e.target.value)}
-          onKeyDown={handleKeyDown} placeholder="400"
+        <input type="number" min={dynamicMin} value={min} onChange={(e) => setMin(e.target.value)}
+          onKeyDown={handleKeyDown} placeholder={String(dynamicMin)}
           className={`w-full h-[36px] px-3 border rounded-[3px] text-[16px] lg:text-[14px] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${error ? 'border-red-500' : 'border-border-lightGray'}`} />
         <span className="text-[16px] text-gray-700">To</span>
-        <input type="number" min={400} value={max} onChange={(e) => setMax(e.target.value)}
-          onKeyDown={handleKeyDown} placeholder="Max"
+        <input type="number" min={dynamicMin} value={max} onChange={(e) => setMax(e.target.value)}
+          onKeyDown={handleKeyDown} placeholder={Number.isFinite(dynamicMax) ? String(dynamicMax) : "Max"}
           className={`w-full h-[36px] px-3 border rounded-[3px] text-[16px] lg:text-[14px] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${error ? 'border-red-500' : 'border-border-lightGray'}`} />
         <button type="button" onClick={handleApply}
           className="h-[36px] px-4 text-white rounded-[4px] cursor-pointer bg-brand">
@@ -1206,7 +1230,6 @@ const OdometerRangeFilter = () => {
     </div>
   );
 };
-
 // ── CHANGED: measure the Header height dynamically so the two-column layout
 // fills exactly the remaining viewport without hardcoding a pixel offset.
 function useHeaderHeight() {
@@ -1356,12 +1379,35 @@ const InventoryContent = () => {
   const [openFilter, setOpenFilter] = useState<string | null>("");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [isAISearchActive, setIsAISearchActive] = useState(false);
+  const mobileToggleBarRef = useRef<HTMLDivElement>(null);
+  const [mobilePanelTop, setMobilePanelTop] = useState(212);
   const headerHeight = useHeaderHeight();
+
+  const handleSearchModeChange = (isAI: boolean) => {
+    setIsAISearchActive(isAI);
+    if (isAI && mobileToggleBarRef.current) {
+      const rect = mobileToggleBarRef.current.getBoundingClientRect();
+      setMobilePanelTop(Math.round(rect.bottom) + 8); // 8px gap below the toggle bar
+    }
+  };
 
   const ai = useAISearch();
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  useLayoutEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "auto",
+    });
+
+    // Run again after the Search/AI DOM has finished updating.
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "auto",
+      });
+    });
   }, [isAISearchActive]);
 
   useEffect(() => {
@@ -1435,12 +1481,33 @@ const InventoryContent = () => {
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023.98px)"); // below Tailwind's `lg`
+    const body = document.body;
 
     const applyLock = () => {
       const isMobileViewport = mq.matches;
-      const shouldLockScroll =
-        isMobileViewport && (isMobileFilterOpen || isAISearchActive);
-      document.body.style.overflow = shouldLockScroll ? "hidden" : "";
+      const shouldLock = isMobileViewport && (isMobileFilterOpen || isAISearchActive);
+
+      if (shouldLock) {
+        // iOS Safari ignores `overflow: hidden` on body — use position:fixed instead.
+        // Store current scroll position so we can restore it on unlock.
+        const scrollY = window.scrollY;
+        body.style.position = "fixed";
+        body.style.top = `-${scrollY}px`;
+        body.style.left = "0";
+        body.style.right = "0";
+        body.style.overflow = "hidden";
+      } else {
+        // Restore scroll position before unfixing.
+        const storedTop = body.style.top;
+        body.style.position = "";
+        body.style.top = "";
+        body.style.left = "";
+        body.style.right = "";
+        body.style.overflow = "";
+        if (storedTop) {
+          window.scrollTo(0, -parseInt(storedTop, 10));
+        }
+      }
     };
 
     applyLock();
@@ -1448,7 +1515,16 @@ const InventoryContent = () => {
 
     return () => {
       mq.removeEventListener("change", applyLock);
-      document.body.style.overflow = "";
+      // Always clean up — restore body on unmount.
+      const storedTop = body.style.top;
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      body.style.overflow = "";
+      if (storedTop) {
+        window.scrollTo(0, -parseInt(storedTop, 10));
+      }
     };
   }, [isMobileFilterOpen, isAISearchActive]);
 
@@ -1517,10 +1593,10 @@ const InventoryContent = () => {
         <div className="bg-light-gray lg:-mt-4 min-h-screen lg:px-14 px-3 py-[20px] overflow-visible">
 
           {/* Mobile-only Search / AI Search toggle — desktop keeps its own copy inside the sidebar */}
-          <div className="flex lg:hidden items-center gap-1 max-w-[1550px] mx-auto mb-3  p-[6px] rounded-[12px] bg-white border border-border-standard shadow-sm">
+          <div ref={mobileToggleBarRef} className="flex lg:hidden items-center gap-1 max-w-[1550px] mx-auto mb-3  p-[6px] rounded-[12px] bg-white border border-border-standard shadow-sm">
             <button
               type="button"
-              onClick={() => setIsAISearchActive(false)}
+              onClick={() => handleSearchModeChange(false)}
               className={[
                 "cursor-pointer flex-1 flex items-center justify-center gap-1.5 py-[8px] px-3 rounded-[9px] text-[13px] font-semibold transition-all",
                 !isAISearchActive
@@ -1529,11 +1605,11 @@ const InventoryContent = () => {
               ].join(" ")}
             >
               <Search className="w-3.5 h-3.5" />
-              Search 
+              Search
             </button>
             <button
               type="button"
-              onClick={() => setIsAISearchActive(true)}
+              onClick={() => handleSearchModeChange(true)}
               className={[
                 "cursor-pointer flex-1 flex items-center justify-center gap-1.5 py-[8px] px-3 rounded-[9px] text-[13px] font-semibold transition-all",
                 isAISearchActive
@@ -1541,7 +1617,7 @@ const InventoryContent = () => {
                   : "text-gray-500",
               ].join(" ")}
             >
-              <span className="text-[11px]">✦</span> 
+              <span className="text-[11px]">✦</span>
               AI Search
             </button>
           </div>
@@ -1559,15 +1635,13 @@ const InventoryContent = () => {
               style={{ top: sidebarTop, maxHeight: sidebarMaxHeight, contain: "layout paint" }}
             >
               <div
-                className="flex flex-col bg-white rounded-[15px] border border-border-standard overflow-hidden w-full"
+                className="flex flex-col bg-white rounded-[15px] border border-border-standard overflow-clip w-full"
                 style={{ height: sidebarMaxHeight }}
               >
                 {/* ── Search / AI Search Tab Toggle — hidden on desktop when AI mode is active ── */}
                 <div className="flex shrink-0 items-center gap-1 p-[10px] border-b border-gray-100 bg-gray-50/60">
                   <button
-                    onClick={() => {
-                      setIsAISearchActive(false);
-                    }}
+                    onClick={() => handleSearchModeChange(false)}
                     className={[
                       "cursor-pointer flex-1 flex items-center justify-center gap-1.5 py-[7px] px-3 rounded-[9px] text-[13px] font-semibold transition-all",
                       !isAISearchActive
@@ -1579,9 +1653,7 @@ const InventoryContent = () => {
                     Search
                   </button>
                   <button
-                    onClick={() => {
-                      setIsAISearchActive(true);
-                    }}
+                    onClick={() => handleSearchModeChange(true)}
                     className={[
                       "cursor-pointer flex-1 flex items-center justify-center gap-1.5 py-[7px] px-3 rounded-[9px] text-[13px] font-semibold transition-all",
                       isAISearchActive
@@ -1606,7 +1678,7 @@ const InventoryContent = () => {
                   onViewMessage={ai.viewMessage}
                   onSuggestionClick={ai.handleSuggestion}
                   onLoadMore={ai.loadMore}
-                  className={isAISearchActive ? "flex" : "hidden"}
+                  className={isAISearchActive ? "flex flex-col flex-1 min-h-0" : "hidden"}
                 />
                 <div
                   className={[
@@ -1661,7 +1733,10 @@ const InventoryContent = () => {
                 /* ── AI Search results area ── */
                 <>
                   {/* Mobile: chat + results merged into a single scrollable card — fixed modal overlay */}
-                  <div className="fixed inset-x-0 bottom-0 top-[210px] flex h-[calc(100dvh-218px)] lg:hidden flex-col overflow-hidden bg-white mx-3 rounded-xl lg:mx-0 shadow-sm pb-[env(safe-area-inset-bottom)]">
+                  <div
+                    className="fixed inset-x-0 bottom-0 lg:hidden flex flex-col min-h-0 bg-white mx-3 rounded-xl shadow-sm pb-[env(safe-area-inset-bottom)]"
+                    style={{ top: mobilePanelTop, height: `calc(100dvh - ${mobilePanelTop + 6}px)` }}
+                  >
                     <AIChatSidebar
                       messages={ai.messages}
                       input={ai.input}
@@ -1697,8 +1772,8 @@ const InventoryContent = () => {
                 /* ── Normal search results ── */
                 <>
                   {/* Search + Sort bar */}
-                  <div className="sticky z-40 lg:px-3 pt-4 pb-2 lg:pt-2 bg-light-gray">
-                    <div className="flex flex-col lg:flex-row lg:items-center items-end justify-between gap-4">
+                  <div className="sticky z-40 lg:px-3 pb-0 lg:pt-2 bg-light-gray">
+                    <div className="flex flex-col lg:flex-row lg:items-center items-end justify-between gap-1.5">
                       <div className="relative w-full lg:max-w-[440px]">
                         <SearchBox
                           classNames={{
@@ -1721,7 +1796,7 @@ const InventoryContent = () => {
                     </div>
                   </div>
 
-                  <div className="px-3">
+                  <div className="lg:px-3">
                     <GroupedCurrentRefinements />
                   </div>
 
