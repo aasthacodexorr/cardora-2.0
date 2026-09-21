@@ -10,30 +10,13 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
-import { Footer, Header } from "@/components/layout";
-import { GetInTouch } from "@/components/common";
-
+import QueryParamIframe from "@/components/common/QueryParamIframe";
 const FinanceContent = () => {
   const appConfig = useAppConfig();
   const { SITE_CONFIG } = getConstants(appConfig);
-
-  const searchParams = useSearchParams();
-  const iframeParams = new URLSearchParams();
-  const inventoryId = searchParams.get("inventory_id");
-
-  if (inventoryId) {
-    iframeParams.set("inventory_id", inventoryId);
-  }
-
-  searchParams.forEach((value, key) => {
-    if (key !== "inventory_id") {
-      iframeParams.append(key, value);
-    }
-  });
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -72,9 +55,9 @@ const FinanceContent = () => {
       <main className="bg-background my-18 mx-5 xl:mx-36 lg:mt-36">
         <section className="flex-1 w-full">
           <div className="mx-auto">
-            <iframe
+            <QueryParamIframe
               id="financing_form"
-              src={`${SITE_CONFIG?.urls.financeBaseUrl}?${iframeParams.toString()}`}
+              src={`${SITE_CONFIG?.urls.financeBaseUrl}`}
               className="w-full border-0 min-h-[1039px]"
               title="Express Checkout - Finance"
               allow="payment"
