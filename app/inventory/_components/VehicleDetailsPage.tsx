@@ -12,7 +12,6 @@ import { Header, Footer } from "@/components/layout";
 // Inventory components
 import { ImageGallery } from "@/components/inventory";
 import FinanceCalculator from "@/components/inventory/FinanceCalculator";
-import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 
 // Shared components
 import { GetInTouch } from "@/components/common";
@@ -34,6 +33,10 @@ import AboutVehicle from "@/components/inventory/AboutVehicle";
 import { PriceAndCTA, VehicleHeader } from "@/components/inventory/VehicleInfo";
 import CoverageModal from "@/components/inventory/CoverageModal";
 import TradeInLink from "@/components/inventory/TradeInLink";
+import RecentlyViewedTracker from "@/components/inventory/RecentlyViewedTracker";
+import VDPHeaderActions from "./VDPHeaderActions";
+import { getEffectivePrice } from "@/utils/pricing";
+import VehicleFeatures from "@/components/inventory/VehicleFeatures";
 import MetaVehicleViewContent from "@/components/MetaVehicleViewContent";
 
 // Force dynamic rendering — vehicle data changes frequently
@@ -72,7 +75,7 @@ export async function generateMetadata({
                 make: vehicle.make,
                 model: vehicle.model,
                 trim: vehicle.trim || "",
-                dynamic_price_placeholder: "$" + (vehicle.selling_price ? vehicle.selling_price.toLocaleString() : "0"),
+                dynamic_price_placeholder: "$" + ((getEffectivePrice(vehicle.price, vehicle.special_price) ?? 0).toLocaleString()),
             },
         });
     } catch (error) {
@@ -150,7 +153,7 @@ export default async function VehicleDetailsPage({
         } : undefined,
         "offers": {
             "@type": "Offer",
-            "price": vehicle.selling_price || vehicle.price || "0",
+            "price": getEffectivePrice(vehicle.price, vehicle.special_price) ?? "0",
             "priceCurrency": appConfig.schema_org?.currencies_accepted || "CAD",
             "availability": isSold ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             "itemCondition": "https://schema.org/UsedCondition",
@@ -170,14 +173,14 @@ export default async function VehicleDetailsPage({
             },
         },
     };
-
     return (
         <main className="min-h-screen bg-background flex flex-col items-center">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(carSchema) }}
             />
-            
+            <RecentlyViewedTracker inventoryId={id} />
+
             <MetaVehicleViewContent catalogItemId={vehicle.stock_no} />
             {/* Header spanning 100% viewport, inside contents are usually centered natively */}
             <div className="w-full bg-hero-bg">
@@ -190,16 +193,19 @@ export default async function VehicleDetailsPage({
       */}
             <section className="w-full bg-background lg:mt-24">
                 <div className="w-full pt-[2px] flex-1  mx-auto">
-                    <div className="flex justify-end mb-2 mr-6">
-                        <VDPWishlistButton vehicle={vehicle} />
-                    </div>
+                    <VDPHeaderActions inventoryId={id} vehicle={vehicle} />
                     {/* SECTION ROW: Controls the boundaries of the sticky sidebar */}
                     <div className="flex flex-col gap-8 max-w-[1440px] xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full">
 
                         {/* Left column: gallery + specs + description */}
                         <div className={`flex flex-col gap-8 items-start flex-1 w-full ${showSidebar ? "lg:flex-1" : "mx-auto"}`}>
                             {/* Image gallery */}
-                            <ImageGallery images={images} title={titleText} isSold={isSold} centered={!showSidebar} />
+                            <ImageGallery
+                                images={images}
+                                title={titleText}
+                                isSold={isSold}
+                                centered={!showSidebar}
+                            />
 
                             <div className="text-[12px] font-light border-b border-gray-200">
                                 <p><strong className="font-medium">STOCK #</strong>: {vehicle?.stock_no}</p>
@@ -298,7 +304,11 @@ export default async function VehicleDetailsPage({
 
                     {/* Finance Calculator - Now spans full responsive width within the centralized container bounds */}
                     <div className="mt-12 w-full">
-                        <FinanceCalculator vehiclePrice={vehicle.selling_price} inventoryId={id} />
+                        {/* <VehicleFeatures bodyType={vehicle.body_type} /> */}
+                        <FinanceCalculator
+                            vehiclePrice={getEffectivePrice(vehicle.price, vehicle.special_price) ?? undefined}
+                            inventoryId={id}
+                        />
                     </div>
 
                 </div>

@@ -5,12 +5,14 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import checkout from "@/assets/icons/checkout.png";
 import { Fuel, PhoneCall } from "lucide-react";
+import { PriceDrop } from "@/components/common/PriceDrop";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import { createPortal } from "react-dom";
 import { setQueryParams } from "@/utils/queryParams";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
 import QueryParamLink from "@/components/common/QueryParamLink";
+import { getEffectivePrice, isValidPriceDrop } from "@/utils/pricing";
 
 
 export const PriceAndCTA = ({ vehicle }: any) => {
@@ -20,7 +22,13 @@ export const PriceAndCTA = ({ vehicle }: any) => {
 
   const inlineContainerRef = useRef<HTMLDivElement>(null);
 
-  const sellingPrice = Number(vehicle?.selling_price || 0);
+
+  const effectivePrice =
+    getEffectivePrice(vehicle?.price, vehicle?.special_price) ?? 0;
+
+  const hasPriceDrop =
+    isValidPriceDrop(vehicle?.price, vehicle?.special_price);
+
 
   const isSold =
     vehicle?.status?.toLowerCase() !== "instock";
@@ -28,10 +36,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const isAsIs =
     vehicle?.vehicle_type?.toLowerCase() === "as-is";
 
-  const hasPrice = sellingPrice > 0;
-
-  const financePrice = sellingPrice;
-  const cashPrice = sellingPrice + 2000;
+  const hasPrice = effectivePrice > 0;
 
   const vehicleId = String(vehicle?.id || vehicle?.inventory_id || "");
   const financeHref = `/finance?inventory_id=${vehicleId}`;
@@ -83,12 +88,12 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   return (
     <>
       {/* Primary Inline Container (Observed) */}
-      <div ref={inlineContainerRef} className="bg-white rounded-2xl px-5 pb-2 text-center tracking-wide">
-        {/* {vehicle?.selling_price?.toLocaleString() === vehicle?.price?.toLocaleString() ? null : (
-          <p className="text-[12px] font-extrabold text-black line-through leading-none my-3">
-            ${vehicle?.price?.toLocaleString()}.00
-          </p>
-        )} */}
+      <div ref={inlineContainerRef} className="bg-white rounded-2xl px-5 pb-2 text-start tracking-wide">
+        {!isSold && hasPriceDrop && (
+              <div className="w-fit z-10 rounded-lg bg-brand px-2 py-1.5 mt-3 text-[13px] font-medium leading-none text-white">
+                Price drop
+              </div>
+            )}
 
         {!isSold && (
           <>
@@ -100,7 +105,11 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                 {hasPrice ? (
                   <>
                     <p className="text-[32px] font-extrabold leading-none text-price-green">
-                      ${sellingPrice.toLocaleString("en-CA")}.00
+                      <PriceDrop
+                        price={vehicle?.price}
+                        specialPrice={vehicle?.special_price}
+                        className="text-[32px] font-extrabold leading-none text-price-green"
+                      />
                     </p>
 
                     {/* Info icon */}
@@ -156,9 +165,9 @@ export const PriceAndCTA = ({ vehicle }: any) => {
               /* =========================
                  NORMAL VEHICLE - HAS PRICE
                  ========================= */
-              <div className="my-3">
+              <div className="my-2">
                 {/* Finance Price */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <span
                     className="text-[24px] font-semibold cursor-pointer"
                     onClick={() => setActiveTooltip(null)}
@@ -171,7 +180,11 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       className="text-[24px] font-bold text-price-green cursor-pointer"
                       onClick={() => setActiveTooltip(null)}
                     >
-                      ${financePrice.toLocaleString("en-CA")}.00
+                      <PriceDrop
+                        price={vehicle?.price}
+                        specialPrice={vehicle?.special_price}
+                        className="text-[24px] font-bold text-price-green cursor-pointer"
+                      />
                     </span>
 
                     {/* Info icon */}
@@ -206,7 +219,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                 </div>
 
                 {/* Cash Price */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <span
                     className="text-[24px] font-semibold cursor-pointer"
                     onClick={() => setActiveTooltip(null)}
@@ -219,7 +232,13 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       className="text-[24px] font-bold text-price-green cursor-pointer"
                       onClick={() => setActiveTooltip(null)}
                     >
-                      ${cashPrice.toLocaleString("en-CA")}.00
+                      <PriceDrop
+                        price={vehicle?.price}
+                        specialPrice={vehicle?.special_price}
+                        adjustment={2000}
+                        className="text-[24px] font-bold text-price-green cursor-pointer"
+                        showArrow={false}
+                      />
                     </span>
 
                     {/* Info icon */}
