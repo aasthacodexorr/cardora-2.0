@@ -4,16 +4,38 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Heart } from "lucide-react";
 
+import { PriceDrop } from "@/components/common/PriceDrop";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import { useWishlist } from "@/context/WishlistContext";
+import { getEffectivePrice, isValidPriceDrop } from "@/utils/pricing";
 import { MessageModal } from "./VehicleInfo";
+import { RecentlyViewedTag } from "@/components/inventory/RecentlyViewedTag";
+import { useRecentlyViewed } from "@/lib/recentlyViewed";
 
 /* =========================
    HitCard Component (Inventory)
 ========================= */
 
-export const HitCard = ({ hit }: { hit: any }) => {
+type HitCardHit = {
+  inventory_id?: string | number;
+  year?: number | string;
+  make?: string;
+  model?: string;
+  trim?: string;
+  price?: number | string;
+  special_price?: number | string;
+  odometer?: number | string;
+  drivetrain?: string;
+  stock_no?: string;
+  status?: string;
+  sub_status?: string;
+  image_urls?: string;
+  vehicle_type?: string;
+  [key: string]: unknown;
+};
+
+export const HitCard = ({ hit }: { hit: HitCardHit }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<
     "finance" | "cash" | null
@@ -35,6 +57,10 @@ export const HitCard = ({ hit }: { hit: any }) => {
     removeFromWishlist,
     isHydrated,
   } = useWishlist();
+
+  const { hasBeenViewed } = useRecentlyViewed();
+  const inventoryId = String(hit.inventory_id ?? "");
+  const isRecentlyViewedVehicle = hasBeenViewed(inventoryId);
 
   /* =========================
      Close tooltip on outside click
@@ -60,11 +86,17 @@ export const HitCard = ({ hit }: { hit: any }) => {
   /* Phone number fallback strategy */
   const phoneNumber = PHONE_NUMBER || "";
 
-  const title = `${hit.year || ""} ${hit.make || ""} ${hit.model || ""} ${
-    hit.trim || ""
-  }`.trim();
+  const title = `${hit.year || ""} ${hit.make || ""} ${hit.model || ""} ${hit.trim || ""
+    }`.trim();
 
-  const price = Number(hit.selling_price) || 0;
+
+  const price = getEffectivePrice(
+    hit.price,
+    hit.special_price,
+  ) ?? 0;
+
+  const hasPriceDrop = isValidPriceDrop(hit.price, hit.special_price);
+
   const km = Number(hit.odometer) || 0;
   const drivetrain = hit.drivetrain || "N/A";
   const stock = hit.stock_no || "N/A";
@@ -90,7 +122,7 @@ export const HitCard = ({ hit }: { hit: any }) => {
       : firstUrl;
   }
 
-  const getVehicleUrl = (hitDoc: any) => {
+  const getVehicleUrl = (hitDoc: HitCardHit) => {
     const slug = [
       hitDoc.inventory_id,
       hitDoc.year,
@@ -124,12 +156,17 @@ export const HitCard = ({ hit }: { hit: any }) => {
               alt={title}
               width={600}
               height={400}
-              className={`w-full object-cover h-[240px] min-h-[240px] 2xl:h-[260px] 2xl:min-h-[260px] rounded-xl transition-transform duration-500 ${
-                isSold || isDealPending
+              className={`w-full object-cover h-[240px] min-h-[240px] 2xl:h-[260px] 2xl:min-h-[260px] rounded-xl transition-transform duration-500 ${isSold || isDealPending
                   ? "grayscale opacity-80"
                   : ""
-              }`}
+                }`}
             />
+
+            {isRecentlyViewedVehicle && (
+              <div className="">
+                <RecentlyViewedTag />
+              </div>
+            )}
 
             {/* SOLD Ribbon */}
             {isSold && (
@@ -153,45 +190,50 @@ export const HitCard = ({ hit }: { hit: any }) => {
                   e.preventDefault();
                   e.stopPropagation();
 
-                  if (isInWishlist(hit.inventory_id)) {
-                    removeFromWishlist(hit.inventory_id);
+                  if (isInWishlist(inventoryId)) {
+                    removeFromWishlist(inventoryId);
                   } else {
                     addToWishlist({
-                      inventory_id: hit.inventory_id,
+                      inventory_id: inventoryId,
                       title,
                       price,
                       odometer: km,
                       image_url: imageSrc,
-                      year: hit.year,
-                      make: hit.make,
-                      model: hit.model,
-                      trim: hit.trim || "",
+                      year: Number(hit.year ?? 0),
+                      make: String(hit.make ?? ""),
+                      model: String(hit.model ?? ""),
+                      trim: String(hit.trim ?? ""),
                       stock_no: stock,
                       drivetrain,
-                      status: hit.status,
+                      status: String(hit.status ?? "instock"),
                     });
                   }
                 }}
                 className="absolute top-[14px] right-[14px] p-1 cursor-pointer rounded-full bg-white/90 hover:bg-white transition-colors shadow-md z-20"
                 aria-label={
-                  isInWishlist(hit.inventory_id)
+                  isInWishlist(inventoryId)
                     ? "Remove from wishlist"
                     : "Add to wishlist"
                 }
               >
                 <Heart
-                  className={`w-5 h-5 ${
-                    isInWishlist(hit.inventory_id)
+                  className={`w-5 h-5 ${isInWishlist(inventoryId)
                       ? "fill-brand-green stroke-none"
                       : "stroke-gray-600"
-                  } transition-colors`}
+                    } transition-colors`}
                 />
               </button>
             )}
           </div>
 
+          {!isSold && hasPriceDrop && (
+            <div className="w-fit mx-3 z-10 rounded-lg bg-brand px-2 py-1.5 -mt-1 text-[13px] font-medium leading-none text-white">
+              Price drop
+            </div>
+          )}
+
           {/* Card body */}
-          <div className="flex flex-col flex-1 px-[15px] pt-3 pb-0 text-start">
+          <div className="flex flex-col flex-1 px-[15px] pt-2 pb-0 text-start">
             <h3 className="text-[16px] font-[600] text-foreground leading-[22px] overflow-hidden text-ellipsis line-clamp-2 min-h-[44px]">
               {title}
             </h3>
@@ -208,9 +250,10 @@ export const HitCard = ({ hit }: { hit: any }) => {
                   <div className="text-[17px] w-full font-semibold text-foreground leading-6 mt-2 py-[3px]">
                     <div className="flex justify-between items-center w-full">
                       {price > 0 ? (
-                        <span>
-                          ${price.toLocaleString("en-CA")}.00
-                        </span>
+                        <PriceDrop
+                          price={hit.price}
+                          specialPrice={hit.special_price}
+                        />
                       ) : (
                         /* Single Call for price */
                         <span className="flex items-center gap-1 text-price-green">
@@ -239,16 +282,17 @@ export const HitCard = ({ hit }: { hit: any }) => {
                      ========================= */
                   <div
                     ref={tooltipRef}
-                    className="text-[17px] w-full font-semibold text-foreground leading-6 mt-2 py-[3px] flex flex-col gap-1"
+                    className="text-[15px] w-full font-semibold text-foreground leading-6 mt-2 py-[3px] flex flex-col gap-1"
                   >
                     {/* Finance Price */}
                     <div className="flex justify-between items-center w-full">
                       <span>Finance Price</span>
 
                       <div className="relative inline-flex items-center gap-1">
-                        <span>
-                          ${price.toLocaleString("en-CA")}.00
-                        </span>
+                        <PriceDrop
+                          price={hit.price}
+                          specialPrice={hit.special_price}
+                        />
 
                         {/* Finance Info */}
                         <div className="relative group shrink-0">
@@ -282,11 +326,10 @@ export const HitCard = ({ hit }: { hit: any }) => {
                           </button>
 
                           <div
-                            className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 ${
-                              activeTooltip === "finance"
+                            className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 ${activeTooltip === "finance"
                                 ? "opacity-100 visible"
                                 : "opacity-0 invisible"
-                            } group-hover:opacity-100 group-hover:visible`}
+                              } group-hover:opacity-100 group-hover:visible`}
                           >
                             Finance price does not include taxes and licensing fees.
 
@@ -301,9 +344,12 @@ export const HitCard = ({ hit }: { hit: any }) => {
                       <span>Cash Price</span>
 
                       <div className="relative inline-flex items-center gap-1">
-                        <span>
-                          ${(price + 2000).toLocaleString("en-CA")}.00
-                        </span>
+                        <PriceDrop
+                          price={hit.price}
+                          specialPrice={hit.special_price}
+                          adjustment={2000}
+                          showArrow={false}
+                        />
 
                         {/* Cash Info */}
                         <div className="relative group shrink-0">
@@ -335,11 +381,10 @@ export const HitCard = ({ hit }: { hit: any }) => {
                           </button>
 
                           <div
-                            className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 ${
-                              activeTooltip === "cash"
+                            className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 ${activeTooltip === "cash"
                                 ? "opacity-100 visible"
                                 : "opacity-0 invisible"
-                            } group-hover:opacity-100 group-hover:visible`}
+                              } group-hover:opacity-100 group-hover:visible`}
                           >
                             Cash price does not include taxes and licensing
                             fees.
@@ -375,6 +420,57 @@ export const HitCard = ({ hit }: { hit: any }) => {
                   </div>
                 )
               ) : null}
+
+
+
+              {/* finance bi weekly payment and $0 cash down */}
+              {/* <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[5px] flex justify-start items-center gap-1">
+                $179.78/Bi-weekly estimated <span className="relative group shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      setActiveTooltip((prev) =>
+                        prev === "finance"
+                          ? null
+                          : "finance"
+                      );
+                    }}
+                    aria-label="Finance price information"
+                    className="flex items-center justify-center p-0.5"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-4 h-4 text-gray-400 cursor-pointer"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  <span
+                    className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 ${activeTooltip === "finance"
+                        ? "opacity-100 visible"
+                        : "opacity-0 invisible"
+                      } group-hover:opacity-100 group-hover:visible`}
+                  >
+                    Finance bi-weekly payment does not include taxes and licensing fees.
+
+                    <span className="absolute right-2 bottom-[-5px] w-2.5 h-2.5 bg-black rotate-45" />
+                  </span>
+                </span>
+              </p> */}
+              <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[4px] flex-1">
+                $0 cash down
+              </p>
+
 
               {/* Mileage + Drivetrain */}
               <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[10px] flex-1">
