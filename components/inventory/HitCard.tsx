@@ -466,10 +466,10 @@ export const HitCard = ({ hit }: { hit: HitCardHit }) => {
                     <span className="absolute right-2 bottom-[-5px] w-2.5 h-2.5 bg-black rotate-45" />
                   </span>
                 </span>
-              </p> */}
+              </p>
               <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[4px] flex-1">
                 $0 cash down
-              </p>
+              </p> */}
 
 
               {/* Mileage + Drivetrain */}
