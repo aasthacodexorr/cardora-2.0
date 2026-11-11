@@ -78,6 +78,17 @@ const Footer = () => {
       ],
     },
     {
+      title: "Browse by Location",
+      links: [
+        { label: "Used Cars in Toronto", href: "/used-cars-toronto", external: false },
+        { label: "Used Cars in Brampton", href: "/used-cars-brampton", external: false },
+        { label: "Used Cars in Mississauga", href: "/used-cars-mississauga", external: false },
+        { label: "Used Cars in Kitchener", href: "/used-cars-kitchener", external: false },
+        { label: "Used Cars in Barrie", href: "/used-cars-barrie", external: false },
+        { label: "Used Cars in Hamilton", href: "/used-cars-hamilton", external: false },
+      ],
+    },
+    {
       title: "Follow Us",
       links: [
         { label: "Facebook", href: safeD.social_media_facebook, external: true },
@@ -99,10 +110,10 @@ const Footer = () => {
       <div className="mx-auto max-w-[1600px] px-5 lg:px-10 pb-5">
 
         {/* Link columns grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10">
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
+              <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
                 {col.title}
               </h3>
               <ul className="space-y-3">
@@ -113,14 +124,14 @@ const Footer = () => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[15px] uppercase text-white transition-colors"
+                        className="text-[12px] uppercase text-white transition-colors"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-[15px] uppercase text-white transition-colors"
+                        className="text-[12px] uppercase text-white transition-colors"
                         onClick={(e) => {
                           if (
                             pathname.startsWith("/inventory") &&
@@ -128,6 +139,8 @@ const Footer = () => {
                           ) {
                             e.preventDefault();
                             window.location.href = link.href;
+                          } else if (pathname === link.href || pathname === `${link.href}/`) {
+                            window.scrollTo({ top: 0, behavior: "smooth" });
                           }
                         }}
                       >
@@ -142,7 +155,7 @@ const Footer = () => {
 
           {/* Contact / address column */}
           <div>
-            <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
+            <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
               Contact Us
             </h3>
             <div className="flex items-start gap-3">
