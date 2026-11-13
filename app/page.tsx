@@ -2,9 +2,9 @@
    Home Page
    Root page of the Cardora website.
    Composes all homepage sections in order:
-   Hero → CategoryPills → PreQualify → NextRide →
-   FeaturedVehicles → Reviews → CardoraDifference →
-   GetInTouch → Footer
+   Hero → CategoryPills → RecentlyViewedVehicles →
+   PreQualify → NextRide → FeaturedVehicles →
+   Reviews → CardoraDifference → GetInTouch → Footer
 ========================= */
 
 "use client";

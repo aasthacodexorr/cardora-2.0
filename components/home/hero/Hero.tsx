@@ -1,12 +1,14 @@
 /* =========================
    Hero Component (Home)
    Homepage hero section.
-   - Left side: animated headline with inline car images
+   - Left side: animated headline with inline car images, or
+     personalized Welcome Back message for returning visitors
    - Right side: search panel with text input, "Browse all Cars"
      button, and a "Get a valuation" sell CTA
    Handles search input and navigates to /inventory on submit.
 ========================= */
 
+"use client";
 
 import HeroHeadline from "./HeroHeadline";
 import HeroSearchPanel from "./HeroSearchPanel";
