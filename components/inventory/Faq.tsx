@@ -89,12 +89,20 @@ export default function VehicleSpecificationsAccordion({
     standard: false, 
   });
 
+  const hasAnyContent = Object.values(categoriesData).some(
+    (config) => Object.keys(config.data).length > 0
+  );
+
+  if (!hasAnyContent) {
+    return null;
+  }
+
   const toggleSection = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   return (
-    <div className="w-full max-w-[800px] font-sans space-y-2 select-none">
+    <div className="w-full max-w-[800px] font-sans space-y-2 ">
       {Object.entries(categoriesData).map(([key, config]) => {
         const subCategories = config.data;
         const hasContent = Object.keys(subCategories).length > 0;

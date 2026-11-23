@@ -6,6 +6,12 @@
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 import { AppConfig } from "@/lib/appConfig";
 import {
+  DEFAULT_POPULAR_FEATURE_TAGS,
+  getFeatureQueryVariants,
+  isFeatureMatch,
+} from "@/constants/popularFeatures";
+import type { PopularFeatureTag } from "@/types/vehicle";
+import {
   parseMakeModelSelections,
   readRouteState,
   modelMakeAssociations,
@@ -203,6 +209,32 @@ function getFacetCasingVariants(attribute: string, value: string): string[] {
   return Array.from(set).filter(Boolean);
 }
 
+function buildPopularFeatureFilter(
+  selectedValues: string[],
+  configuredFeatureValues: string[]
+): string | undefined {
+  const selectedFeatures = Array.from(new Set(selectedValues.map(normalizeFacetValue)));
+  if (selectedFeatures.length === 0) return undefined;
+
+  return selectedFeatures
+    .map((selectedValue) => {
+      const featureValues = new Set([
+        ...getFeatureQueryVariants(selectedValue),
+        ...configuredFeatureValues.filter((configuredValue) =>
+          isFeatureMatch(selectedValue, configuredValue)
+        ),
+      ]);
+      const prefixes = new Set(
+        Array.from(featureValues).flatMap((value) => {
+          const prefix = value.trim().split(/\s+/)[0];
+          return getFacetCasingVariants("popular_features", prefix);
+        })
+      );
+      return `popular_features:[${Array.from(prefixes).map(escapeFilterValue).join(",")}]`;
+    })
+    .join(" && ");
+}
+
 function expandFacetFiltersWithModelVariants(
   facetFilters: FacetFilterEntry[] | undefined
 ): FacetFilterEntry[] | undefined {
@@ -277,23 +309,65 @@ function expandFacetFiltersWithModelVariants(
   });
 }
 
-function wrapSearchClientWithMakeModelFilter(searchClient: any) {
+function addPopularFeatureAndFilter(
+  request: any,
+  selectedValues: string[],
+  configuredFeatureValues: string[]
+) {
+  const facetFilters: FacetFilterEntry[] = request?.params?.facetFilters || [];
+  const { remaining } = extractFacetAttribute(
+    facetFilters,
+    "popular_features"
+  );
+  const featureFilter = buildPopularFeatureFilter(
+    selectedValues,
+    configuredFeatureValues
+  );
+  const filters = [request.params?.filters, featureFilter]
+    .filter(Boolean)
+    .join(" && ");
+
+  return {
+    ...request,
+    params: {
+      ...request.params,
+      filters: filters || undefined,
+      facetFilters:
+        facetFilters.length > 0
+          ? expandFacetFiltersWithModelVariants(remaining)
+          : request.params?.facetFilters,
+    },
+  };
+}
+
+function wrapSearchClientWithMakeModelFilter(
+  searchClient: any,
+  configuredFeatureValues: string[]
+) {
   const originalSearch = searchClient.search.bind(searchClient);
 
   searchClient.search = (requests: any[]) => {
     const expandedRequests: any[] = [];
     const groups: Array<{ request: any; start: number; count: number }> = [];
 
-    const processedRequests = requests.map((req) => {
-      if (!req?.params?.facetFilters) return req;
-      return {
-        ...req,
-        params: {
-          ...req.params,
-          facetFilters: expandFacetFiltersWithModelVariants(req.params.facetFilters),
-        },
-      };
-    });
+    const selectedFeatureValues = Array.from(
+      new Set(
+        requests.flatMap((request) => {
+          const { values } = extractFacetAttribute(
+            request?.params?.facetFilters || [],
+            "popular_features"
+          );
+          return values.map(normalizeFacetValue);
+        })
+      )
+    );
+    const processedRequests = requests.map((req) =>
+      addPopularFeatureAndFilter(
+        req,
+        selectedFeatureValues,
+        configuredFeatureValues
+      )
+    );
 
     processedRequests.forEach((request) => {
       try {
@@ -331,6 +405,24 @@ function wrapSearchClientWithMakeModelFilter(searchClient: any) {
         ),
       };
 
+      const hasPopularFeatureRefinement = processedRequests.some((request) =>
+        request?.params?.filters?.includes("popular_features:")
+      );
+
+      if (process.env.NODE_ENV !== "production" && hasPopularFeatureRefinement) {
+        console.debug(
+          "[Typesense popular_features facet]",
+          JSON.stringify(processedRequests.map((request, index) => ({
+            facets: request?.params?.facets,
+            facetFilters: request?.params?.facetFilters || [],
+            numericFilters: request?.params?.numericFilters || [],
+            filters: request?.params?.filters,
+            valuesAndCounts:
+              normalizedResult.results[index]?.facets?.popular_features || {},
+          })))
+        );
+      }
+
       return normalizedResult;
     });
   };
@@ -352,15 +444,28 @@ export function getTypesenseClient(config: AppConfig) {
   const typesenseAdapter = new TypesenseInstantSearchAdapter({
     server: typesenseServerConfig,
     additionalSearchParameters: {
-      query_by: "make,model,year_search,trim,vin,stock_no,exterior_color,body_type,vehicle_type,transmission,fuel_type",
+      query_by: "make,model,year_search,trim,vin,stock_no,exterior_color,body_type,vehicle_type,transmission,fuel_type,popular_features",
       num_typos: "0",
-      facet_by: "year,make,model,exterior_color,body_type,vehicle_type,transmission,fuel_type,location,price,odometer",
+      facet_by: "year,make,model,exterior_color,body_type,vehicle_type,transmission,fuel_type,location,price,odometer,popular_features",
+      max_facet_values: 100,
       sort_by: "_text_match:desc,created_at:desc",
     },
   });
 
+  const configuredFeatureTags: PopularFeatureTag[] =
+    Array.isArray(config.vehicle_default_popular_tags) &&
+    config.vehicle_default_popular_tags.length > 0
+      ? config.vehicle_default_popular_tags
+      : DEFAULT_POPULAR_FEATURE_TAGS;
+  const configuredFeatureValues = configuredFeatureTags
+    .flatMap((tag) => [tag.value, tag.label])
+    .filter((value) => value.length > 0);
+
   return {
-    searchClient: wrapSearchClientWithMakeModelFilter(typesenseAdapter.searchClient),
+    searchClient: wrapSearchClientWithMakeModelFilter(
+      typesenseAdapter.searchClient,
+      configuredFeatureValues
+    ),
     TYPESENSE_COLLECTION_NAME: config.site.collection,
   };
 }

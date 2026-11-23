@@ -36,7 +36,14 @@ import TradeInLink from "@/components/inventory/TradeInLink";
 import RecentlyViewedTracker from "@/components/inventory/RecentlyViewedTracker";
 import { getEffectivePrice } from "@/utils/pricing";
 import VehicleFeatures from "@/components/inventory/VehicleFeatures";
+import VDPRecentlyViewed from "@/components/inventory/VDPRecentlyViewed";
+import WarrantyStatus from "@/components/inventory/WarrantyStatus";
+import StockNumber from "@/components/inventory/StockNumber";
 import MetaVehicleViewContent from "@/components/MetaVehicleViewContent";
+import {
+    ENABLE_PHASE2_MOCK,
+    mockWarrantyData,
+} from "@/data/mockVehiclePhase2";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -113,8 +120,11 @@ export default async function VehicleDetailsPage({
         ? stripHtml(vehicle.title)
         : `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`;
 
-    const images = vehicle.image_urls
+    const parsedImages = vehicle.image_urls
         ? parseImageUrls(vehicle.image_urls, SITE_CONFIG.urls.assetBaseUrl)
+        : [];
+    const images = parsedImages.length > 0
+        ? parsedImages
         : [DEFAULT_PLACEHOLDER_IMAGE || `${SITE_CONFIG.urls.assetBaseUrl}/image/default-placeholder.jpg`];
 
     const isSold = vehicle.status?.toLowerCase() !== "instock";
@@ -207,7 +217,10 @@ export default async function VehicleDetailsPage({
                             />
 
                             <div className="text-[12px] font-light border-b border-gray-200">
-                                <p><strong className="font-medium">STOCK #</strong>: {vehicle?.stock_no}</p>
+                                <p>
+                                    <strong className="font-medium">STOCK #</strong>:{" "}
+                                    <StockNumber stockNumber={vehicle?.stock_no} className="font-semibold" />
+                                </p>
                             </div>
 
                             {/* vehicle header on mobile */}
@@ -244,7 +257,25 @@ export default async function VehicleDetailsPage({
                             {/* Specs grid & Extended Coverage */}
                             <div className="w-full max-w-[925px] px-2 lg:px-0">
                                 <AboutVehicle vehicle={vehicle} />
-                                <div className="w-full border-t border-gray-200 mt-4">
+
+
+                                {/* Manufacturer Warranty Status */}
+                                <WarrantyStatus
+                                    vehicle={
+                                        ENABLE_PHASE2_MOCK
+                                            ? {
+                                                ...vehicle,
+                                                show_manufacturer_warranty_details:
+                                                    mockWarrantyData.show_manufacturer_warranty_details,
+                                                in_service_date: mockWarrantyData.in_service_date,
+                                                manufacturer_warranty_details:
+                                                    mockWarrantyData.manufacturer_warranty_details,
+                                            }
+                                            : vehicle
+                                    }
+                                />
+
+                                <div className="w-full border-t border-gray-200 mt-6">
                                     <div className="flex flex-col sm:flex-row items-center border border-gray-200 rounded-2xl px-6 py-4  mt-4 bg-white w-full mx-auto gap-5 box-border font-sans">
                                         <div className="flex items-center sm:text-left gap-3">
                                             <div className="flex-shrink-0">
@@ -263,9 +294,14 @@ export default async function VehicleDetailsPage({
                                     </div>
                                 </div>
 
+                                {/* Popular features in responsive */}
+                                <div className="block lg:hidden w-full mt-6">
+                                    <VehicleFeatures vehicle={vehicle} isMobileInline />
+                                </div>
+
                                 {/* Vehicle description */}
                                 {vehicle.vehicle_description && (
-                                    <div className="bg-card border-none rounded-xl p-0 mt-[15px] lg:mt-[45px] flex-wrap">
+                                    <div className="bg-card border-none rounded-xl p-0 mt-6 mb-0 lg:mt-[45px] lg:mb-0 flex-wrap">
                                         <h2 className="text-[22px] font-semibold text-black mb-[15px]">
                                             Vehicle Description
                                         </h2>
@@ -278,13 +314,15 @@ export default async function VehicleDetailsPage({
                             </div>
 
                             {/* Accordion list */}
-                            <div className="w-full flex justify-start lg:mt-4 mt-0 max-w-[860px]">
-                                <VehicleSpecificationsAccordion
-                                    standardJson={vehicle.standard}
-                                    techSpecsJson={vehicle.technical_specification}
-                                    optionalJson={vehicle.optional}
-                                />
-                            </div>
+                            {(vehicle.standard || vehicle.technical_specification || vehicle.optional) && (
+                                <div className="w-full flex justify-start lg:mt-4 mt-0 max-w-[860px]">
+                                    <VehicleSpecificationsAccordion
+                                        standardJson={vehicle.standard}
+                                        techSpecsJson={vehicle.technical_specification}
+                                        optionalJson={vehicle.optional}
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {/* Right column: sticky sidebar (desktop) */}
@@ -301,9 +339,18 @@ export default async function VehicleDetailsPage({
                         )}
                     </div>
 
+
+
                     {/* Finance Calculator - Now spans full responsive width within the centralized container bounds */}
-                    <div className="mt-12 w-full">
-                        {/* <VehicleFeatures bodyType={vehicle.body_type} />  */}
+                    <div className="lg:mt-12 w-full">
+                        {/* CarMax-Style Vehicle Features Showcase (Desktop) */}
+                        <div className="hidden lg:block">
+                            <VehicleFeatures vehicle={vehicle} />
+                        </div>
+
+                        {/* Recently Viewed Vehicles (excluding current open vehicle) */}
+                        <VDPRecentlyViewed currentVehicleId={id} />
+
                         <FinanceCalculator
                             vehiclePrice={getEffectivePrice(vehicle.price, vehicle.special_price) ?? undefined}
                             inventoryId={id}
