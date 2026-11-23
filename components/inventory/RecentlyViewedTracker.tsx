@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { useRecentlyViewed } from "@/lib/recentlyViewed";
+import { useRecentlyViewed, isSoldVehicle } from "@/lib/recentlyViewed";
 
 interface RecentlyViewedTrackerProps {
   inventoryId: string | number;
@@ -22,6 +22,12 @@ export default function RecentlyViewedTracker({
       return;
     }
 
+    // Do NOT track sold vehicles in recently viewed; remove if previously tracked
+    if (vehicle && isSoldVehicle(vehicle)) {
+      addRecentlyViewed(normalizedId, vehicle);
+      return;
+    }
+
     const hasVehicleData = Boolean(
       vehicle && (vehicle.inventory_id || vehicle.id || vehicle.make || vehicle.model)
     );
@@ -37,6 +43,13 @@ export default function RecentlyViewedTracker({
 
     lastTrackedKey.current = trackingKey;
     addRecentlyViewed(normalizedId, vehicle ?? undefined);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem("cardora_last_vdp_view_time", Date.now().toString());
+      } catch {
+        // Ignore storage errors
+      }
+    }
   }, [addRecentlyViewed, inventoryId, vehicle]);
 
   return null;

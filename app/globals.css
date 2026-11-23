@@ -273,26 +273,6 @@ html {
 }
 
 
-/* Hero Welcome Back vs Default Toggle (prevents flash of default text on load) */
-.hero-welcome-returning {
-  display: none;
-}
-.hero-welcome-default {
-  display: block;
-}
-html.is-returning-visitor .hero-welcome-returning {
-  display: block !important;
-}
-html.is-returning-visitor .hero-welcome-default {
-  display: none !important;
-}
-html:not(.is-returning-visitor) .hero-welcome-returning {
-  display: none !important;
-}
-html:not(.is-returning-visitor) .hero-welcome-default {
-  display: block !important;
-}
-
 /* Recently Viewed Placeholder Toggle (prevents category pills showing first then jumping) */
 .recently-viewed-placeholder {
   display: none;
@@ -303,3 +283,59 @@ html.is-returning-visitor .recently-viewed-placeholder {
 html:not(.is-returning-visitor) .recently-viewed-placeholder {
   display: none !important;
 }
+
+/* Hero Headline Toggle (prevents flash of default headline before Welcome Back) */
+.hero-headline-returning {
+  display: none;
+}
+.hero-headline-default {
+  display: block;
+}
+html.is-returning-visitor .hero-headline-default {
+  display: none !important;
+}
+html.is-returning-visitor .hero-headline-returning {
+  display: block !important;
+}
+html:not(.is-returning-visitor) .hero-headline-default {
+  display: block !important;
+}
+html:not(.is-returning-visitor) .hero-headline-returning {
+  display: none !important;
+}
+
+@keyframes bell-ring {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  10%, 30% {
+    transform: rotate(14deg);
+  }
+  20%, 40% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-bell-ring {
+  animation: bell-ring 4s ease-in-out infinite;
+}
+
+@keyframes widget-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(19, 107, 74, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(19, 107, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(19, 107, 74, 0);
+  }
+}
+
+.animate-widget-pulse {
+  animation: widget-pulse 2s infinite;
+}
+

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
@@ -10,9 +10,11 @@ import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import { useWishlist } from "@/context/WishlistContext";
 import { getEffectivePrice, isValidPriceDrop } from "@/utils/pricing";
+import { parseImageUrls } from "@/utils/formatters";
 import { MessageModal } from "./VehicleInfo";
 import { RecentlyViewedTag } from "@/components/inventory/RecentlyViewedTag";
 import { useRecentlyViewed } from "@/lib/recentlyViewed";
+import StockNumber from "@/components/inventory/StockNumber";
 
 /* =========================
    HitCard Component (Inventory)
@@ -186,8 +188,7 @@ export const HitCard = ({
   showRecentlyViewedBadge = true,
 }: HitCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activePriceTab, setActivePriceTab] = useState<"finance" | "cash">("finance");
-  const [activeTooltip, setActiveTooltip] = useState<"finance" | "cash" | "payment" | null>(null);
+  const [activeTooltip, setActiveTooltip] = useState<"price" | "payment" | null>(null);
 
   const tooltipRef = useRef<HTMLDivElement>(null);
   const appConfig = useAppConfig();
@@ -243,13 +244,44 @@ export const HitCard = ({
     Number.isFinite(downPayment) &&
     downPayment >= 0;
 
-  const imageUrls = hit.image_urls ? hit.image_urls.split(";") : [];
-  let imageSrc = DEFAULT_PLACEHOLDER_IMAGE || `${SITE_CONFIG?.urls?.assetBaseUrl}/image/default-placeholder.jpg`;
+  const defaultPlaceholder =
+    DEFAULT_PLACEHOLDER_IMAGE ||
+    `${SITE_CONFIG?.urls?.assetBaseUrl}/image/default-placeholder.jpg`;
 
-  if (imageUrls.length > 0) {
-    const firstUrl = imageUrls[0].trim();
-    imageSrc = firstUrl.startsWith("/") ? `${SITE_CONFIG?.urls?.assetBaseUrl}${firstUrl}` : firstUrl;
-  }
+  const imageUrls = useMemo(() => {
+    if (!hit.image_urls) return [];
+    return parseImageUrls(hit.image_urls, SITE_CONFIG?.urls?.assetBaseUrl || "");
+  }, [hit.image_urls, SITE_CONFIG?.urls?.assetBaseUrl]);
+
+  const [imgIndex, setImgIndex] = useState(0);
+  const [hasImgError, setHasImgError] = useState(false);
+
+  useEffect(() => {
+    setImgIndex(0);
+    setHasImgError(false);
+  }, [hit.inventory_id, hit.id, hit.image_urls]);
+
+  const imageSrc = useMemo(() => {
+    if (hasImgError || imageUrls.length === 0) return defaultPlaceholder;
+    return imageUrls[imgIndex] || defaultPlaceholder;
+  }, [hasImgError, imageUrls, imgIndex, defaultPlaceholder]);
+
+  const isPlaceholder =
+    hasImgError ||
+    imageUrls.length === 0 ||
+    imageSrc === defaultPlaceholder ||
+    (typeof imageSrc === "string" &&
+      (imageSrc.includes("default-placeholder") ||
+        imageSrc.includes("1659125544_f21e016f7d07e43069d9") ||
+        imageSrc.includes("1691004750_0b3143a68b415b9465e9")));
+
+  const handleImageError = () => {
+    if (imgIndex === 0 && imageUrls.length > 1) {
+      setImgIndex(1);
+    } else {
+      setHasImgError(true);
+    }
+  };
 
   const slug = [hit.inventory_id ?? hit.id, hit.year, hit.make, hit.model, hit.trim]
     .filter(Boolean)
@@ -262,34 +294,42 @@ export const HitCard = ({
 
   return (
     <>
-      <div className="relative flex flex-col justify-between h-full bg-white border border-border-standard rounded-[20px] overflow-visible group/card">
+      <div className="relative flex flex-col justify-between h-full flex-1 w-full bg-white border border-border-standard rounded-[20px] overflow-hidden group/card shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md transition-shadow">
         {/* Clickable Card Body Area */}
         <Link href={vehicleUrl} className="flex flex-col flex-1 focus:outline-none">
-          {/* Image & Badges */}
-          <div className="relative overflow-hidden rounded-t-[19px] p-3">
+          {/* Image & Badges - Full width edge-to-edge across the top of the card */}
+          <div className="relative w-full aspect-[4/3] overflow-hidden rounded-t-[19px] bg-white">
             <Image
               src={imageSrc}
               alt={title}
-              width={600}
-              height={400}
-              className={`w-full object-cover h-[240px] min-h-[240px] 2xl:h-[260px] 2xl:min-h-[260px] rounded-xl transition-transform duration-500 ${isSold || isDealPending ? "grayscale opacity-80" : ""
-                }`}
+              fill
+              sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 400px"
+              onError={handleImageError}
+              className={`w-full h-full ${
+                isPlaceholder ? "object-cover" : "object-contain"
+              } transition-transform duration-500 group-hover/card:scale-105 ${
+                isSold || isDealPending ? "grayscale opacity-80" : ""
+              }`}
             />
 
-            {showRecentlyViewedBadge && isRecentlyViewedVehicle && (
-              <div>
-                <RecentlyViewedTag />
-              </div>
-            )}
-
             {isSold && (
-              <div className="absolute top-4 -left-10 rotate-[-45deg] text-white text-[14px] font-bold uppercase tracking-[3px] shadow-lg w-[160px] text-center py-[6px] z-10 bg-sold-overlay">
+              <div
+                className={`absolute uppercase left-3 z-10 rounded-lg bg-sold-overlay px-3 py-1.5 text-[13px] font-medium leading-none text-white ${
+                  isRecentlyViewedVehicle ? "top-14" : "top-3"
+                }`}
+              >
                 Sold
               </div>
             )}
 
+            {showRecentlyViewedBadge && isRecentlyViewedVehicle && (
+              <div className="absolute top-3 left-3 z-10">
+                <RecentlyViewedTag variant="inline" />
+              </div>
+            )}
+
             {isDealPending && (
-              <div className="absolute uppercase ml-1 top-4 left-1/2 -translate-x-1/2 w-fit whitespace-nowrap text-white text-[11px] font-semibold shadow-lg text-center py-[6px] px-3 rounded-md z-10 bg-brand-green">
+              <div className="absolute bottom-3 left-3 z-10 rounded-full bg-brand-green px-2.5 py-1 text-[12px] font-medium leading-none text-white shadow-sm">
                 Deal Pending
               </div>
             )}
@@ -321,7 +361,7 @@ export const HitCard = ({
                     });
                   }
                 }}
-                className="absolute top-[14px] right-[14px] p-1.5 cursor-pointer rounded-full bg-white/90 hover:bg-white transition-colors shadow-md z-20"
+                className="absolute top-3 right-3 p-1.5 cursor-pointer rounded-full bg-white/90 hover:bg-white transition-colors shadow-md z-20"
                 aria-label={isInWishlist(inventoryId) ? "Remove from wishlist" : "Add to wishlist"}
               >
                 <Heart
@@ -334,13 +374,13 @@ export const HitCard = ({
 
           {/* Price drop tag */}
           {!isSold && hasPriceDrop && hit?.vehicle_type?.toLowerCase() != "as-is" && (
-            <div className="w-fit mx-3 z-10 rounded-lg bg-brand px-2 py-1.5 -mt-1 text-[13px] font-medium leading-none text-white">
+            <div className="w-fit mx-3 z-10 rounded-lg bg-brand px-2 py-1.5 mt-3 text-[13px] font-medium leading-none text-white">
               Price drop
             </div>
           )}
 
           {/* Details Body */}
-          <div className="flex flex-col flex-1 px-[15px] pt-2 pb-0 text-start">
+          <div className="flex flex-col flex-1 px-[15px] pt-3 pb-0 text-start">
             <h3 className="text-[16px] font-[600] text-foreground leading-[22px] line-clamp-2">
               {title}
             </h3>
@@ -371,61 +411,14 @@ export const HitCard = ({
                   </div>
                 ) : price > 0 ? (
                   <div className="w-full">
-                    {/* Finance vs Cash Tabs */}
-                    <div className="grid grid-cols-2 mt-1.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setActivePriceTab("finance");
-                          setActiveTooltip(null);
-                        }}
-                        className={`relative py-1 cursor-pointer text-[12px] font-semibold transition-colors ${activePriceTab === "finance" ? "text-brand-green" : "text-gray-500 hover:text-gray-700"
-                          }`}
-                      >
-                        Finance
-                        {activePriceTab === "finance" && (
-                          <span className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-brand-green" />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setActivePriceTab("cash");
-                          setActiveTooltip(null);
-                        }}
-                        className={`relative py-1 cursor-pointer text-[12px] font-semibold transition-colors ${activePriceTab === "cash" ? "text-brand-green" : "text-gray-500 hover:text-gray-700"
-                          }`}
-                      >
-                        Cash
-                        {activePriceTab === "cash" && (
-                          <span className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-brand-green" />
-                        )}
-                      </button>
-                    </div>
-
                     {/* Price & Tooltip */}
                     <div className="flex items-center justify-between gap-2 pt-2">
                       <div className="flex items-center gap-1 min-w-0">
-                        {activePriceTab === "finance" ? (
-                          <PriceDrop
-                            price={hit.price}
-                            specialPrice={hit.special_price}
-                            className="text-[23px] font-extrabold leading-none text-price-black"
-                          />
-                        ) : (
-                          <PriceDrop
-                            price={hit.price}
-                            specialPrice={hit.special_price}
-                            adjustment={2000}
-                            showArrow={false}
-                            className="text-[23px] font-extrabold leading-none text-price-black"
-                          />
-                        )}
+                        <PriceDrop
+                          price={hit.price}
+                          specialPrice={hit.special_price}
+                          className="text-[23px] font-extrabold leading-none text-price-black"
+                        />
 
                         <div className="relative group shrink-0">
                           <button
@@ -433,21 +426,19 @@ export const HitCard = ({
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              setActiveTooltip((prev) => (prev === activePriceTab ? null : activePriceTab));
+                              setActiveTooltip((prev) => (prev === "price" ? null : "price"));
                             }}
-                            aria-label={`${activePriceTab === "finance" ? "Finance" : "Cash"} price information`}
+                            aria-label="Price information"
                             className="flex items-center justify-center p-0.5"
                           >
                             <InfoIcon />
                           </button>
 
                           <div
-                            className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 pointer-events-none ${activeTooltip === activePriceTab ? "opacity-100 visible" : "opacity-0 invisible"
+                            className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 pointer-events-none ${activeTooltip === "price" ? "opacity-100 visible" : "opacity-0 invisible"
                               } group-hover:opacity-100 group-hover:visible`}
                           >
-                            {activePriceTab === "finance"
-                              ? "Finance price does not include taxes and licensing fees."
-                              : "Cash price does not include taxes and licensing fees."}
+                            Price does not include taxes and licensing fees.
                             <div className="absolute left-1/2 -translate-x-1/2 bottom-[-5px] w-2.5 h-2.5 bg-black rotate-45" />
                           </div>
                         </div>
@@ -456,7 +447,7 @@ export const HitCard = ({
                   </div>
                 ) : (
                   <div className="text-[17px] w-full font-semibold leading-6 mt-1.5">
-                    <div className="flex items-center gap-1 text-price-green border-t border-gray-300 py-2">
+                    <div className="flex items-center gap-1 text-price-green py-2">
                       <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
                           strokeLinecap="round"
@@ -471,7 +462,7 @@ export const HitCard = ({
                 )
               ) : null}
 
-              {/* Bi-weekly & Cash Down Section */}
+              {/* Bi-weekly & Down Payment Section */}
               {!isSold && hasFinancingDetails && (
                 <>
                   <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[5px] flex justify-start items-center gap-1">
@@ -484,7 +475,7 @@ export const HitCard = ({
                           e.stopPropagation();
                           setActiveTooltip((prev) => (prev === "payment" ? null : "payment"));
                         }}
-                        aria-label="Financing payment information"
+                        aria-label="Payment information"
                         className="flex items-center justify-center p-0.5"
                       >
                         <InfoIcon />
@@ -494,7 +485,7 @@ export const HitCard = ({
                         className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm leading-5 px-3 py-2.5 rounded-lg shadow-xl z-[9999] transition-opacity duration-150 pointer-events-none ${activeTooltip === "payment" ? "opacity-100 visible" : "opacity-0 invisible"
                           } group-hover:opacity-100 group-hover:visible`}
                       >
-                        Estimated bi-weekly financing payment. Taxes and licensing fees are not included.
+                        Estimated bi-weekly payment. Taxes and licensing fees are not included.
                         <span className="absolute left-1/2 -translate-x-1/2 bottom-[-5px] w-2.5 h-2.5 bg-black rotate-45" />
                       </span>
                     </span>
@@ -507,7 +498,9 @@ export const HitCard = ({
               )}
             </div>
 
-            <p className="text-[12px] mb-2 font-light text-gray-500 mt-1">Stock #: {stock}</p>
+            <p className="text-[12px] mb-2 font-light text-gray-500 mt-1">
+              Stock #: <StockNumber stockNumber={stock} className="font-semibold" />
+            </p>
           </div>
         </Link>
 
