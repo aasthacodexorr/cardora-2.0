@@ -1,4 +1,5 @@
-
+import Image from "next/image";
+import priceDropIcon from "@/assets/icons/price-drop.png";
 import { getEffectivePrice, isValidPriceDrop, type PriceValue } from "@/utils/pricing";
 
 export type PriceDropProps = {
@@ -45,24 +46,20 @@ export const PriceDrop = ({
   }
 
   return (
-    <span className="inline-flex flex-nowrap items-center gap-1.5">
+    <span className="inline-flex flex-nowrap items-center gap-2">
       {showArrow && (
         <span
           aria-hidden="true"
-          className="inline-flex h-[20px] w-[20px] sm:h-[22px] sm:w-[22px] shrink-0 items-center justify-center rounded-full bg-[#00a650]"
+          className="relative inline-flex h-4 w-4 shrink-0 items-center"
         >
-          <svg
-            className="w-3 h-3 text-white"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <polyline points="18 9 18 18 9 18" />
-          </svg>
+          <Image
+            src={priceDropIcon}
+            alt=""
+            width={29}
+            height={28}
+            unoptimized
+            className="absolute left-1/2 top-1/2 min-w-[40px] -translate-x-1/2 -translate-y-1/2"
+          />
         </span>
       )}
 
@@ -70,7 +67,7 @@ export const PriceDrop = ({
         {formatPrice(currentPrice + safeAdjustment)}
       </span>
 
-      <span className="text-[14px] sm:text-[15px] lg:text-[16px] font-normal text-gray-500 line-through">
+      <span className="text-[13px] mt-1 font-normal text-gray-500 line-through">
         {formatPrice(originalPrice + safeAdjustment)}
       </span>
     </span>
