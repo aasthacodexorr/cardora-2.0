@@ -85,7 +85,7 @@ export default function VDPRecentlyViewed({
 
   return (
     <section className="w-full overflow-hidden bg-background mt-6 md:mt-12 mb-8 md:mb-14 font-sans">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-4">
+      <div className=" mx-auto max-w-[1440px] xl:max-w-[1600px] px-4 md:px-8 lg:px-10 2xl:px-0">
         <div className="flex items-center justify-between mb-4 md:mb-6">
           <h2 className="text-[22px] font-bold text-foreground tracking-tight">
             Recently viewed
@@ -115,21 +115,22 @@ export default function VDPRecentlyViewed({
           )}
         </div>
 
-        <div className="px-4 md:px-0">
+        <div className="px-0 w-full">
           <ul
             ref={carouselRef}
             aria-label="Recently viewed vehicles carousel"
-            className="flex snap-x snap-mandatory overflow-x-auto overflow-y-visible overscroll-x-contain scroll-smooth py-2 pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]"
+            className="flex w-full gap-4 lg:gap-8 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth py-2 pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]"
           >
             {otherVehicles.map((vehicle, index) => (
               <li
                 key={String(vehicle.inventory_id ?? vehicle.id ?? index)}
                 data-card-item
-                className="w-full shrink-0 snap-start px-2 md:w-1/2 md:px-3 lg:w-1/4"
+                className="shrink-0 w-full px-1 md:px-0 md:w-[calc(50%-8px)] lg:w-[calc((100%-64px)/3)]"
               >
                 <HitCard
                   hit={vehicle}
                   showRecentlyViewedBadge={false}
+                  compact
                 />
               </li>
             ))}
