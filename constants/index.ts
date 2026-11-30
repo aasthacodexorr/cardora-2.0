@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
   { label: "Finance", to: "/financing" },
   { label: "Protection Plans", to: "/protection-plans" },
   { label: "Service", to: "/service" },
-  { label: "Why Cardora?", to: "/about-us" },
+  { label: "Certified", to: "/certified" },
 ] as const;
 
 
@@ -155,7 +155,10 @@ export const getConstants = (appConfig: AppConfig) => {
         tradeInMyCarVehicle:`${appConfig.site.saas_api}/api/templates/render/20?`,
         thankYouTradeIn:`${appConfig.site.saas_api}/api/templates/render/25`,
         thankYouFinance:`${appConfig.site.saas_api}/api/templates/render/19`,
-        scheduleAnAppointmentWithExpert:`${appConfig.site.saas_api}/api/templates/render/24`
+        scheduleAnAppointmentWithExpert:`${appConfig.site.saas_api}/api/templates/render/24`,
+        usedCarFinance:`${appConfig.site.saas_api}/api/templates/render/10`,
+        appointment:`${appConfig.site.saas_api}/api/templates/render/14`,
+        info:`${appConfig.site.saas_api}/api/templates/render/13`,
       },
       api: {
         saasApi: appConfig.site.saas_api,

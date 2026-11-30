@@ -19,8 +19,8 @@ export default async function TermsOfService() {
   
   return (
     <>
-    <Header/>
-    <div className="bg-white min-h-screen font-sans antialiased text-gray-800 selection:bg-gray-200 mt-20">
+    {/* <Header/> */}
+    <div className="bg-white min-h-screen font-sans antialiased text-gray-800 selection:bg-gray-200 lg:mt-20">
       {/* Terms of Service Main Content Wrapper */}
       <main className="w-full flex justify-center mx-auto px-6 sm:px-12 py-12 lg:py-16">
         <div className="max-w-6xl">
@@ -343,8 +343,7 @@ export default async function TermsOfService() {
       </main>
     </div>
 
-    <GetInTouch/>
-    <Footer/>
+    {/* <Footer/> */}
     </>
   );
 }

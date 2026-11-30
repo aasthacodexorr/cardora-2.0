@@ -18,6 +18,7 @@ import { fallbackValue, defaultAppConfig } from "@/lib/appConfig";
 
 import { POPULAR_MAKES, POPULAR_CAR_TYPES, getMakeUrl, getInventoryUrlByRefinement } from "@/lib/inventoryUrls";
 import { getConstants } from "@/constants";
+import { GetInTouch } from "../common";
 
 
 /* Component */
@@ -71,8 +72,20 @@ const Footer = () => {
         { label: "Car Finance", href: "/financing", external: false },
         { label: "Payment Calculator", href: "/payment-calculator", external: false },
         { label: "Skip the Dealership", href: "/skip-the-dealership", external: false },
+        { label: "Certified", href: "/certified", external: false },
         { label: "About Us", href: "/about-us", external: false },
         { label: "Contact Us", href: "/contact-us", external: false },
+      ],
+    },
+    {
+      title: "Browse by Location",
+      links: [
+        { label: "Used Cars in Toronto", href: "/inventory/used-cars-toronto", external: false },
+        { label: "Used Cars in Brampton", href: "/inventory/used-cars-brampton", external: false },
+        { label: "Used Cars in Mississauga", href: "/inventory/used-cars-mississauga", external: false },
+        { label: "Used Cars in Kitchener", href: "/inventory/used-cars-kitchener", external: false },
+        { label: "Used Cars in Barrie", href: "/inventory/used-cars-barrie", external: false },
+        { label: "Used Cars in Hamilton", href: "/inventory/used-cars-hamilton", external: false },
       ],
     },
     {
@@ -91,14 +104,16 @@ const Footer = () => {
   const pathname = usePathname();
 
   return (
+    <>
+    <GetInTouch/>
     <footer className={`w-full border-t-0 -mt-5 bg-neutral-charcoal`}>
       <div className="mx-auto max-w-[1600px] px-5 lg:px-10 pb-5">
 
         {/* Link columns grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10">
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
+              <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
                 {col.title}
               </h3>
               <ul className="space-y-3">
@@ -109,14 +124,14 @@ const Footer = () => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[15px] uppercase text-white transition-colors"
+                        className="text-[12px] uppercase text-white transition-colors"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-[15px] uppercase text-white transition-colors"
+                        className="text-[12px] uppercase text-white transition-colors"
                         onClick={(e) => {
                           if (
                             pathname.startsWith("/inventory") &&
@@ -124,6 +139,8 @@ const Footer = () => {
                           ) {
                             e.preventDefault();
                             window.location.href = link.href;
+                          } else if (pathname === link.href || pathname === `${link.href}/`) {
+                            window.scrollTo({ top: 0, behavior: "smooth" });
                           }
                         }}
                       >
@@ -138,7 +155,7 @@ const Footer = () => {
 
           {/* Contact / address column */}
           <div>
-            <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
+            <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
               Contact Us
             </h3>
             <div className="flex items-start gap-3">
@@ -202,6 +219,8 @@ const Footer = () => {
         </p>
       </div>
     </footer>
+    </>
+    
   );
 };
 

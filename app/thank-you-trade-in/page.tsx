@@ -5,6 +5,7 @@ import { Footer, Header } from "@/components/layout";
 import { useAppConfig } from "../providers";
 import { getConstants } from "@/constants";
 import { Lock, Mail, Smartphone } from "lucide-react";
+import QueryParamIframe from "@/components/common/QueryParamIframe";
 
 export default function ThankYouTradeIn() {
     const appConfig = useAppConfig();
@@ -12,7 +13,7 @@ export default function ThankYouTradeIn() {
 
     return (
         <>
-            <Header />
+            {/* <Header /> */}
 
             <div className="lg:mt-20 pt-14 lg:pt-28 lg:pb-14 px-4 pb-10 lg:px-44 w-full flex flex-col justify-center items-center bg-gradient-to-b from-prequalify-blue to-white">
                 <h1 className="lg:text-[40px] text-[26px] text-center font-semibold leading-none text-brand">
@@ -29,7 +30,7 @@ export default function ThankYouTradeIn() {
             </div>
 
             <div className="w-full lg:px-80 lg:pb-20 px-4 pb-8 min-h-screen ">
-                <iframe
+                <QueryParamIframe
                     src={SITE_CONFIG?.urls.thankYouTradeIn}
                     className="w-full min-h-[115vh]"
                     title="Express Checkout - Finance"
@@ -51,13 +52,12 @@ export default function ThankYouTradeIn() {
 
                     <li className="inline-flex items-center gap-[4px]">
                         <Smartphone size={14} strokeWidth={2} />
-                        <span>One of our Cardora specialists will reach out shortly with the next steps.</span>
+                        <span>One of our Cardora specialists will reach out shortly.</span>
                     </li>
                 </ul>
             </div>
 
-            <GetInTouch />
-            <Footer />
+            {/* <Footer /> */}
         </>
     );
 }

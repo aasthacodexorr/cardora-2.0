@@ -38,7 +38,7 @@ const GetInTouch = () => {
     title: "WhatsApp",
     subtitle: "Chat on WhatsApp",
     icon: whatsappIcon,
-    href: `https://wa.me/${d.sales_number_1?.replace(/\D/g, "")}`,
+    href: `https://wa.me/${d.sales_number_2?.replace(/\D/g, "")}`,
     order: "order-3 md:order-2",
   },
   {
@@ -52,7 +52,7 @@ const GetInTouch = () => {
     title: "Text",
     subtitle: "Text Us Right Now",
     icon: messageIcon,
-    href: `sms:${d.sales_number_1}`,
+    href: `sms:${d.sales_number_2}`,
     order: "order-4",
   },
 ];
@@ -75,7 +75,7 @@ const GetInTouch = () => {
                   <button
                     key={t}
                     onClick={() => setTab(t)}
-                    className={`px-[30px] py-[5px] rounded-[10px] text-[15px] font-semibold transition-colors border-none cursor-pointer relative z-[11] leading-[1.7em] max-w-full bg-border-darkCharcoal hover:text-white ${
+                    className={`px-[30px] py-[5px] rounded-[10px] text-[15px] font-semibold transition-colors border-none cursor-pointer relativ leading-[1.7em] max-w-full bg-border-darkCharcoal hover:text-white ${
                       tab === t ? "text-primary-greenAlt" : "text-white"
                     }`}
                   >

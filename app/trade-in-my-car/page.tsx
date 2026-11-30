@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, FileText, Mail, CalendarCheck, CarFrontIcon } from "lucide-react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import Image from "next/image";
@@ -25,6 +25,7 @@ import { GetInTouch } from "@/components/common";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import sell from "@/assets/pages/sell.jpg";
+import QueryParamIframe from "@/components/common/QueryParamIframe";
 
 /* Static Data */
 const steps = [
@@ -52,8 +53,8 @@ const steps = [
 
 const faqs = [
   {
-    q: "How does selling my car to Dealership work?",
-    a: "Dealership makes selling your car fast and easy. Simply enter your vehicle details, get an instant online offer, schedule a quick inspection, and get paid on the spot. No obligations, no pushy salespeople.",
+    q: "How does selling my car to cardora work?",
+    a: "cardora makes selling your car fast and easy. Simply enter your vehicle details, get an instant online offer, schedule a quick inspection, and get paid on the spot. No obligations, no pushy salespeople.",
   },
   {
     q: "What documents do I need to sell my car?",
@@ -61,11 +62,11 @@ const faqs = [
   },
   {
     q: "Do you buy cars that still have a loan or financing on them?",
-    a: "Yes! Dealership will pay off your existing loan or lease directly with the bank. If your car is worth more than the payoff, you keep the difference. If it's worth less, we'll guide you on the best options.",
+    a: "Yes! cardora will pay off your existing loan or lease directly with the bank. If your car is worth more than the payoff, you keep the difference. If it's worth less, we'll guide you on the best options.",
   },
   {
     q: "How long is my online offer valid for?",
-    a: "Your Dealership offer is valid for 7 days. This gives you enough time to compare options or shop around without feeling rushed.",
+    a: "Your cardora offer is valid for 7 days. This gives you enough time to compare options or shop around without feeling rushed.",
   },
   {
     q: "How quickly do I get paid?",
@@ -76,11 +77,11 @@ const faqs = [
     a: "Yes! You can trade in your current vehicle and use the value toward your next purchase. We handle all paperwork and give you the highest value possible to maximize your savings.",
   },
   {
-    q: "Do I need to buy a car from Dealership to sell you mine?",
+    q: "Do I need to buy a car from cardora to sell you mine?",
     a: "Not at all. We buy cars even if you're not purchasing one from us. Many customers simply want cash or want to get rid of an unused vehicle.",
   },
   {
-    q: "How does Dealership determine my vehicle's value?",
+    q: "How does cardora determine my vehicle's value?",
     a: "We use real-time market data, vehicle history, condition reports, and recent sales in your area to give you an accurate and competitive offer. No guesswork—just transparent pricing.",
   },
   {
@@ -165,20 +166,52 @@ const TradeIn = () => {
   const TRADE_FORMS = {
     vehicle: {
       url: SITE_CONFIG.urls.tradeFormByVehicle,
-      minHeight: 447,
     },
     vin: {
       url: SITE_CONFIG.urls.tradeFormByVin,
-      minHeight: 327,
     },
   };
 
+  useEffect(() => {
+  const handleMessage = (event: MessageEvent) => {
+    if (event.origin !== "https://cardora.zopsoftware.com") {
+      return;
+    }
+
+    const data = event.data;
+
+    if (
+      !data ||
+      typeof data !== "object" ||
+      data.type !== "css" ||
+      typeof data.value !== "number" ||
+      typeof data.element_id !== "string"
+    ) {
+      return;
+    }
+
+    const iframe = document.getElementById(
+      data.element_id
+    ) as HTMLIFrameElement | null;
+
+    if (iframe) {
+      iframe.style.height = `${Math.ceil(data.value)}px`;
+    }
+  };
+
+  window.addEventListener("message", handleMessage);
+
+  return () => {
+    window.removeEventListener("message", handleMessage);
+  };
+}, []);
+
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <Header />
+      {/* <Header /> */}
 
       {/* Hero / Quote form — Animated on Initial Page Entry */}
-      <section className="w-full relative px-4 lg:px-24 lg:mt-18">
+      <section className="w-full relative px-2 lg:px-24 lg:mt-18">
         <div className="mx-auto max-w-[1400px] px-2 md:px-9 pt-10 lg:pt-20 items-center lg:items-start relative z-10 flex flex-col lg:flex-row justify-between gap-6 lg:gap-10 pb-5">
 
           {/* Left: Animated Heading Typography Complex */}
@@ -268,7 +301,7 @@ const TradeIn = () => {
             initial="hidden"
             animate="visible"
             variants={heroFormVariants}
-            className="rounded-2xl shadow-xl lg:mr-7 p-5 md:p-8 pb-12 md:pb-24 w-full max-w-[440px] lg:justify-self-end z-10 bg-white border border-border-lightGray/80"
+            className="rounded-2xl shadow-xl lg:mr-7 p-5 md:p-8 pb-0 md:pb-0 w-full max-w-[440px] lg:justify-self-end z-10 bg-white border border-border-lightGray/80"
           >
             <div className="flex mb-6 cursor-pointer border-b border-border-standard">
               <button
@@ -296,14 +329,25 @@ const TradeIn = () => {
               </button>
             </div>
 
-            <iframe
+              <QueryParamIframe
               key={mode}
+              id={
+                mode === "vehicle"
+                  ? "trade_form_with_autodropdown"
+                  : "trade_form_with_vin"
+              }
               src={TRADE_FORMS[mode].url}
-              title={mode === "vehicle" ? "Trade Form By Vehicle" : "Trade Form By VIN"}
+              title={
+                mode === "vehicle"
+                  ? "Trade Form By Vehicle"
+                  : "Trade Form By VIN"
+              }
               width="100%"
-              className="border-0 cursor-pointer"
+              scrolling="no"
+              className="w-full border-0 block transition-[height] duration-300 ease-out"
               style={{
-                minHeight: `${TRADE_FORMS[mode].minHeight}px`,
+                height: mode === "vehicle" ? "447px" : "327px",
+                minHeight: mode === "vehicle" ? "447px" : "327px",
               }}
             />
           </motion.div>
@@ -350,7 +394,7 @@ const TradeIn = () => {
             </div>
 
             {/* Marker */}
-            <div className="absolute bottom-[29%] z-20 flex items-center justify-center">
+            <div className="absolute bottom-[32%] z-20 flex items-center justify-center">
               <div className="h-8 w-8 rounded-full bg-white border-[4px] border-primary-green2 shadow-md" />
             </div>
 
@@ -380,7 +424,7 @@ const TradeIn = () => {
             >
               <Image
                 src={sell}
-                alt="Customer trading in their car at Dealership"
+                alt="Customer trading in their car at cardora"
                 width={1280}
                 height={1896}
                 loading="lazy"
@@ -425,7 +469,7 @@ const TradeIn = () => {
       </section>
 
       {/* FAQs — Header layout remains static, list nodes stagger into viewport view */}
-      <section className="w-full lg:mb-18 mb-2 lg:mt-10 px-3 lg:px-24">
+      <section className="w-full lg:mb-18 mb-6 lg:mt-10 px-3 lg:px-24">
         <div className="mx-auto max-w-[1400px] px-2 md:px-9 py-8 lg:py-0">
           <div className="flex items-center gap-3 mb-6 md:mb-10">
             <h2 className="text-[28px] md:text-[36px] lg:text-[44px] font-semibold text-foreground leading-tight">
@@ -490,8 +534,7 @@ const TradeIn = () => {
         </div>
       </section>
 
-      <GetInTouch />
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };

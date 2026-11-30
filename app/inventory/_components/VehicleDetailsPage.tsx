@@ -12,7 +12,6 @@ import { Header, Footer } from "@/components/layout";
 // Inventory components
 import { ImageGallery } from "@/components/inventory";
 import FinanceCalculator from "@/components/inventory/FinanceCalculator";
-import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 
 // Shared components
 import { GetInTouch } from "@/components/common";
@@ -33,6 +32,19 @@ import Terms from "@/components/inventory/Terms";
 import AboutVehicle from "@/components/inventory/AboutVehicle";
 import { PriceAndCTA, VehicleHeader } from "@/components/inventory/VehicleInfo";
 import CoverageModal from "@/components/inventory/CoverageModal";
+import TradeInLink from "@/components/inventory/TradeInLink";
+import RecentlyViewedTracker from "@/components/inventory/RecentlyViewedTracker";
+import { getEffectivePrice } from "@/utils/pricing";
+import VehicleFeatures from "@/components/inventory/VehicleFeatures";
+import VDPRecentlyViewed from "@/components/inventory/VDPRecentlyViewed";
+import WarrantyStatus from "@/components/inventory/WarrantyStatus";
+import StockNumber from "@/components/inventory/StockNumber";
+import MetaVehicleViewContent from "@/components/MetaVehicleViewContent";
+import {
+    ENABLE_PHASE2_MOCK,
+    mockWarrantyData,
+} from "@/data/mockVehiclePhase2";
+import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -70,7 +82,7 @@ export async function generateMetadata({
                 make: vehicle.make,
                 model: vehicle.model,
                 trim: vehicle.trim || "",
-                dynamic_price_placeholder: "$" + (vehicle.selling_price ? vehicle.selling_price.toLocaleString() : "0"),
+                dynamic_price_placeholder: "$" + ((getEffectivePrice(vehicle.price, vehicle.special_price) ?? 0).toLocaleString()),
             },
         });
     } catch (error) {
@@ -109,8 +121,11 @@ export default async function VehicleDetailsPage({
         ? stripHtml(vehicle.title)
         : `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`;
 
-    const images = vehicle.image_urls
+    const parsedImages = vehicle.image_urls
         ? parseImageUrls(vehicle.image_urls, SITE_CONFIG.urls.assetBaseUrl)
+        : [];
+    const images = parsedImages.length > 0
+        ? parsedImages
         : [DEFAULT_PLACEHOLDER_IMAGE || `${SITE_CONFIG.urls.assetBaseUrl}/image/default-placeholder.jpg`];
 
     const isSold = vehicle.status?.toLowerCase() !== "instock";
@@ -148,7 +163,7 @@ export default async function VehicleDetailsPage({
         } : undefined,
         "offers": {
             "@type": "Offer",
-            "price": vehicle.selling_price || vehicle.price || "0",
+            "price": getEffectivePrice(vehicle.price, vehicle.special_price) ?? "0",
             "priceCurrency": appConfig.schema_org?.currencies_accepted || "CAD",
             "availability": isSold ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             "itemCondition": "https://schema.org/UsedCondition",
@@ -168,16 +183,18 @@ export default async function VehicleDetailsPage({
             },
         },
     };
-
     return (
         <main className="min-h-screen bg-background flex flex-col items-center">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(carSchema) }}
             />
+            <RecentlyViewedTracker inventoryId={id} vehicle={vehicle} />
+
+            <MetaVehicleViewContent catalogItemId={vehicle.stock_no} />
             {/* Header spanning 100% viewport, inside contents are usually centered natively */}
             <div className="w-full bg-hero-bg">
-                <Header />
+                {/* <Header /> */}
             </div>
 
             {/* CRITICAL FIX: 
@@ -186,19 +203,29 @@ export default async function VehicleDetailsPage({
       */}
             <section className="w-full bg-background lg:mt-24">
                 <div className="w-full pt-[2px] flex-1  mx-auto">
-                    <div className="flex justify-end mb-2 mr-6">
-                        <VDPWishlistButton vehicle={vehicle} />
-                    </div>
                     {/* SECTION ROW: Controls the boundaries of the sticky sidebar */}
-                    <div className="flex flex-col gap-8 max-w-[1440px] xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-5 md:px-8 lg:px-10 2xl:px-0 relative w-full">
+                    <div className="flex flex-col gap-8 max-w-[1440px] mt-10 xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full">
 
                         {/* Left column: gallery + specs + description */}
                         <div className={`flex flex-col gap-8 items-start flex-1 w-full ${showSidebar ? "lg:flex-1" : "mx-auto"}`}>
                             {/* Image gallery */}
-                            <ImageGallery images={images} title={titleText} isSold={isSold} centered={!showSidebar} />
+                            <ImageGallery
+                                images={images}
+                                title={titleText}
+                                inventoryId={id}
+                                isSold={isSold}
+                                centered={!showSidebar}
+                            />
 
                             <div className="text-[12px] font-light border-b border-gray-200">
-                                <p><strong className="font-medium">STOCK #</strong>: G-148421</p>
+                                <p>
+                                    <strong className="font-medium">STOCK #</strong>:{" "}
+                                    <StockNumber stockNumber={vehicle?.stock_no} className="font-semibold" />
+                                </p>
+                            </div>
+
+                            <div className="-mt-4 mb-2">
+                                <FinancePromiseStrip />
                             </div>
 
                             {/* vehicle header on mobile */}
@@ -226,19 +253,34 @@ export default async function VehicleDetailsPage({
                                     </div>
                                     <div className="flex-shrink-0 w-full md:w-auto text-center">
                                         <div>
-                                            <a href={`/trade-in-my-car?inventory_id=${vehicle.id}`}
-                                                className="inline-block w-full md:w-auto hover:opacity-90 shadow-md transition-opacity text-white text-lg font-semibold px-9 py-3.5 rounded-xl no-underline transition-all duration-200 text-center whitespace-nowrap bg-brand-btn-gradient">
-                                                Sell or trade in
-                                            </a>
+                                            <TradeInLink vehicleId={vehicle.id} />
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Specs grid & Extended Coverage */}
-                            <div className="w-full max-w-[925px]">
+                            <div className="w-full max-w-[925px] px-2 lg:px-0">
                                 <AboutVehicle vehicle={vehicle} />
-                                <div className="w-full border-t border-gray-200 mt-4">
+
+
+                                {/* Manufacturer Warranty Status */}
+                                <WarrantyStatus
+                                    vehicle={
+                                        ENABLE_PHASE2_MOCK
+                                            ? {
+                                                ...vehicle,
+                                                show_manufacturer_warranty_details:
+                                                    mockWarrantyData.show_manufacturer_warranty_details,
+                                                in_service_date: mockWarrantyData.in_service_date,
+                                                manufacturer_warranty_details:
+                                                    mockWarrantyData.manufacturer_warranty_details,
+                                            }
+                                            : vehicle
+                                    }
+                                />
+
+                                <div className="w-full border-t border-gray-200 mt-6">
                                     <div className="flex flex-col sm:flex-row items-center border border-gray-200 rounded-2xl px-6 py-4  mt-4 bg-white w-full mx-auto gap-5 box-border font-sans">
                                         <div className="flex items-center sm:text-left gap-3">
                                             <div className="flex-shrink-0">
@@ -257,9 +299,14 @@ export default async function VehicleDetailsPage({
                                     </div>
                                 </div>
 
+                                {/* Popular features in responsive */}
+                                <div className="block lg:hidden w-full mt-6">
+                                    <VehicleFeatures vehicle={vehicle} isMobileInline />
+                                </div>
+
                                 {/* Vehicle description */}
                                 {vehicle.vehicle_description && (
-                                    <div className="bg-card border-none rounded-xl p-0 mt-[15px] lg:mt-[45px] flex-wrap">
+                                    <div className="bg-card border-none rounded-xl p-0 mt-6 mb-0 lg:mt-[45px] lg:mb-0 flex-wrap">
                                         <h2 className="text-[22px] font-semibold text-black mb-[15px]">
                                             Vehicle Description
                                         </h2>
@@ -272,13 +319,15 @@ export default async function VehicleDetailsPage({
                             </div>
 
                             {/* Accordion list */}
-                            <div className="w-full flex justify-start lg:mt-4 mt-0 max-w-[860px]">
-                                <VehicleSpecificationsAccordion
-                                    standardJson={vehicle.standard}
-                                    techSpecsJson={vehicle.technical_specification}
-                                    optionalJson={vehicle.optional}
-                                />
-                            </div>
+                            {(vehicle.standard || vehicle.technical_specification || vehicle.optional) && (
+                                <div className="w-full flex justify-start lg:mt-4 mt-0 max-w-[860px]">
+                                    <VehicleSpecificationsAccordion
+                                        standardJson={vehicle.standard}
+                                        techSpecsJson={vehicle.technical_specification}
+                                        optionalJson={vehicle.optional}
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {/* Right column: sticky sidebar (desktop) */}
@@ -295,27 +344,40 @@ export default async function VehicleDetailsPage({
                         )}
                     </div>
 
+
+
                     {/* Finance Calculator - Now spans full responsive width within the centralized container bounds */}
-                    <div className="mt-12 w-full">
-                        <FinanceCalculator vehiclePrice={vehicle.selling_price} inventoryId={id} />
+                    <div className="lg:mt-12 w-full">
+                        {/* CarMax-Style Vehicle Features Showcase (Desktop) */}
+                        <div className="hidden lg:block">
+                            <VehicleFeatures vehicle={vehicle} />
+                        </div>
+
+                        {/* Recently Viewed Vehicles (excluding current open vehicle) */}
+                        <VDPRecentlyViewed currentVehicleId={id} />
+
+                        <FinanceCalculator
+                            vehiclePrice={getEffectivePrice(vehicle.price, vehicle.special_price) ?? undefined}
+                            inventoryId={id}
+                            vehicle={vehicle}
+                        />
                     </div>
 
                 </div>
             </section>
 
             {/* Disclaimers & Info banner footer base */}
-            <div className="w-full text-left text-xs md:text-[12px] px-2 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-16 italic text-black">
+            <div className="w-full text-left text-xs md:text-[12px] px-3 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-16 italic text-black">
                 <div className="max-w-[1440px] xl:max-w-[1600px] mx-auto">
                     Every reasonable effort is made to ensure the accuracy of the information listed above. Vehicle pricing, incentives, options (including standard equipment), and technical specifications listed for the {vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim} may not match the exact vehicle displayed. {appConfig.site.inventory_pricing_verbage} Please confirm with a sales representative the accuracy of this information.
                 </div>
             </div>
 
-            <div className="w-full bg-black mb-18 md:mb-0">
+            {/* <div className="w-full bg-black mb-18 md:mb-0">
                 <div className="max-w-[1440px] xl:max-w-[1600px] 2xl:max-w-full  mx-auto w-full">
-                    <GetInTouch />
                     <Footer />
                 </div>
-            </div>
+            </div> */}
         </main>
     );
 }

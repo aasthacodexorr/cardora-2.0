@@ -2,9 +2,9 @@
    Home Page
    Root page of the Cardora website.
    Composes all homepage sections in order:
-   Hero → CategoryPills → PreQualify → NextRide →
-   FeaturedVehicles → Reviews → CardoraDifference →
-   GetInTouch → Footer
+   Hero → RecentlyViewedVehicles → CategoryPills →
+   PreQualify → NextRide → FeaturedVehicles →
+   Reviews → CardoraDifference → GetInTouch → Footer
 ========================= */
 
 "use client";
@@ -21,10 +21,14 @@ import {
   FeaturedVehicles,
   Reviews,
   DealershipDifference,
+  RecentlyViewedVehicles,
 } from "@/components/home";
 
 // Shared/reusable sections
 import { GetInTouch } from "@/components/common";
+import WhyCardora from "@/components/home/WhyCardora";
+import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
+import FinanceHomeStrip from "@/components/home/FinanceStrip";
 
 /*  Page Component */
 const HomePage = () => {
@@ -32,19 +36,19 @@ const HomePage = () => {
     <main className="min-h-screen bg-background overflow-hidden">
       {/* Hero section has a blue background */}
       <div className="bg-hero-bg ">
-        <Header />
         <Hero />
       </div>
 
       {/* Homepage sections */}
+      {/* <WhyCardora /> */}
+      <RecentlyViewedVehicles />
       <CategoryPills />
+      <FinanceHomeStrip  />
       <PreQualify />
       <NextRide />
       <FeaturedVehicles />
       <Reviews />
       <DealershipDifference />
-      <GetInTouch />
-      <Footer />
     </main>
   );
 };

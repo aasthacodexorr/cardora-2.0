@@ -6,14 +6,19 @@ import { getAppConfig, getSafeDealershipConfig, getSafeSchemaOrgConfig } from "@
 import { generateMetadata as generateMetadataHelper } from "@/lib/metadataHelper";
 import { CSS_VARIABLES } from "@/lib/colors";
 import { headers } from "next/headers";
+import { Footer, Header } from "@/components/layout";
+import { MainContent } from "@/components/layout/MainContent";
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 
 export async function generateMetadata(): Promise<Metadata> {
   const appConfig = await getAppConfig();
-  return generateMetadataHelper({
+  const metadata = await generateMetadataHelper({
     title: appConfig.site.home_page_title,
     description: appConfig.site.home_page_description,
     canonicalPath: "",
   });
+
+  return metadata;
 }
 
 export default async function RootLayout({
@@ -66,15 +71,47 @@ export default async function RootLayout({
       style={CSS_VARIABLES as React.CSSProperties}
     >
       <head>
+        {/* Synchronously check returning visitor before paint to prevent flash of initial text */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var v=localStorage.getItem("cardora_recently_viewed");if(v){var p=JSON.parse(v);if(Array.isArray(p)&&p.length>0&&p.some(function(item){return Boolean(item&&((item.vehicle&&(item.vehicle.inventory_id||item.vehicle.id))||item.inventory_id||item.inventoryId||item.id));})){document.documentElement.classList.add("is-returning-visitor");}}}catch(e){}})();`,
+          }}
+        />
         {/* Load form validation script before any interactive content */}
         <ScriptLoader />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrgData) }}
         />
+        {/* Meta Pixel Code */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '832054423027972');
+fbq('track', 'PageView');`,
+          }}
+        />
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: 'none' }}
+            src="https://www.facebook.com/tr?id=832054423027972&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
+        {/* End Meta Pixel Code */}
       </head>
+      {/* Cardora Google Tag Manager */}
+      <GoogleTagManager gtmId="GTM-NH98WPXG" />
       <body className="min-h-full flex flex-col">
-        <Providers config={appConfig}>{children}</Providers>
+        <Providers config={appConfig}>
+          <Header />
+          <MainContent>{children}</MainContent>
+          <Footer />
+        </Providers>
+
+        <GoogleAnalytics gaId="G-VCP4JG16RP" />
       </body>
     </html>
   );
