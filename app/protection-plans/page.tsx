@@ -207,7 +207,7 @@ const ProtectionPlans = () => {
 
       
 {/* Protection Plans - Essential Package Hero */}
-<section className="relative w-full overflow-hidden bg-white mt-20">
+<section className="relative w-full overflow-hidden bg-white lg:mt-20">
   <div className="relative mx-auto max-w-[1340px]">
     {/* Decorative Background */}
     <div className="absolute right-0 top-0 h-[370px] w-[55%] overflow-hidden pointer-events-none">
@@ -246,27 +246,27 @@ const ProtectionPlans = () => {
           from day one.
         </p>
 
-        {/* Essential Features */}
+        {/* Essential Features - 2 Columns on Mobile & Responsive */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="mt-6 grid max-w-[600px] grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2"
+          className="mt-6 grid max-w-[600px] grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5 sm:gap-y-3"
         >
           {essentialFeatures.map(({ icon: Icon, label }, index) => (
             <motion.div
               variants={itemVariants}
               key={label}
-              className={`flex min-h-[48px] items-center gap-3 ${
-                index % 2 === 0 ? "sm:border-r sm:border-gray-200 sm:pr-4" : ""
+              className={`flex min-h-[48px] items-center gap-2.5 sm:gap-3 ${
+                index % 2 === 0 ? "border-r border-gray-200 pr-2 sm:pr-4" : ""
               }`}
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ed] text-brand-green">
-                <Icon className="h-6 w-6" strokeWidth={2} />
+              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ed] text-brand-green">
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
               </div>
 
-              <span className="max-w-[175px] text-[12px] font-bold leading-[1.35] text-[#172033] sm:text-[13px]">
+              <span className="text-[11px] font-bold leading-[1.3] text-[#172033] sm:max-w-[175px] sm:text-[13px] sm:leading-[1.35]">
                 {label}
               </span>
             </motion.div>
@@ -292,11 +292,11 @@ const ProtectionPlans = () => {
     </div>
   </div>
 
-  {/* Bottom Benefits Banner */}
+  {/* Bottom Benefits Banner - Centered on Mobile/Tablet */}
   <div className="relative z-10 bg-[#e8f6fd]">
-    <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-start gap-5 px-5 py-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:px-8 lg:py-8">
+    <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-center justify-items-center text-center gap-6 px-5 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start lg:justify-items-start lg:text-left lg:gap-0 lg:px-8 lg:py-8">
       {/* Main Heading */}
-      <div className="">
+      <div className="w-full">
         <h2 className="text-2xl font-extrabold leading-tight text-[#111827] sm:text-[28px]">
           The way car buying
           <br />
@@ -305,8 +305,8 @@ const ProtectionPlans = () => {
       </div>
 
       {/* One Price */}
-      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
-        <Tag className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+      <div className="flex w-full flex-col items-center gap-2.5 border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:flex-row lg:items-start lg:gap-3 lg:pl-6 lg:pr-0">
+        <Tag className="h-12 w-12 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
         <div>
           <h3 className="text-xl font-extrabold text-[#111827]">
             One Price.
@@ -320,8 +320,8 @@ const ProtectionPlans = () => {
       </div>
 
       {/* Cash or Finance */}
-      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
-        <WalletCards className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+      <div className="flex w-full flex-col items-center gap-2.5 border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:flex-row lg:items-start lg:gap-3 lg:pl-6 lg:pr-0">
+        <WalletCards className="h-12 w-12 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
         <div>
           <h3 className="text-xl font-extrabold text-[#111827]">
             Cash or Finance.
@@ -335,11 +335,11 @@ const ProtectionPlans = () => {
       </div>
 
       {/* No Hidden Fees */}
-      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
-        <ShieldCheck className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+      <div className="flex w-full flex-col items-center gap-2.5 border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:flex-row lg:items-start lg:gap-3 lg:pl-6 lg:pr-0">
+        <ShieldCheck className="h-12 w-12 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
         <div>
           <h3 className="text-xl font-extrabold text-[#111827]">
-            No Hidden <br/> Dealer Fees.
+            No Hidden <br className="hidden lg:inline" /> Dealer Fees.
           </h3>
           <p className="mt-1 text-xs leading-4 text-[#374151]">
             No surprise admin,
