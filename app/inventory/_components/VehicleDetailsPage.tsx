@@ -44,6 +44,7 @@ import {
     ENABLE_PHASE2_MOCK,
     mockWarrantyData,
 } from "@/data/mockVehiclePhase2";
+import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -221,6 +222,10 @@ export default async function VehicleDetailsPage({
                                     <strong className="font-medium">STOCK #</strong>:{" "}
                                     <StockNumber stockNumber={vehicle?.stock_no} className="font-semibold" />
                                 </p>
+                            </div>
+
+                            <div className="-mt-4 mb-2">
+                                <FinancePromiseStrip />
                             </div>
 
                             {/* vehicle header on mobile */}
