@@ -261,9 +261,9 @@ export const PriceAndCTA = ({ vehicle }: any) => {
           </>
         )}
 
-        <div className="mt-1">
+        {/* <div className="mt-1">
           <Image src={checkout} alt="Express Checkout" />
-        </div>
+        </div> */}
 
         <div className="mt-1 space-y-3">
           <QueryParamLink
