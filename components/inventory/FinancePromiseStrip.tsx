@@ -34,7 +34,7 @@ export default function FinancePromiseStrip() {
 
         <div className="hidden sm:block h-10 w-px bg-gray-200 shrink-0" />
 
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2 lg:gap-3">
+        <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2 lg:gap-3 ">
           {promises.map(({ icon: Icon, title, description }) => (
             <div key={title} className="flex items-center sm:items-start gap-2 sm:gap-1.5 min-w-0">
               <Icon
