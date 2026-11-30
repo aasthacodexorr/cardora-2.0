@@ -68,90 +68,90 @@ const Terms = ({ vehicle }: any) => {
                     <div className="border-t border-gray-200 pt-3 sm:pt-4 mt-2">
 
                         {/* Heading */}
-                        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
-                            <ShieldCheck
-                                size={66}
-                                strokeWidth={1.8}
-                                className="text-[#00A651] shrink-0 w-11 h-11 sm:w-14 sm:h-14 lg:w-[66px] lg:h-[66px]"
-                            />
+<div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-2 sm:gap-3 mb-5">
+    <ShieldCheck
+        size={66}
+        strokeWidth={1.8}
+        className="text-[#00A651] shrink-0 w-12 h-12 sm:w-14 sm:h-14 lg:w-[66px] lg:h-[66px]"
+    />
 
-                            <div className="w-px h-8 sm:h-9 bg-gray-200 shrink-0" />
+    <div className="hidden sm:block w-px h-8 sm:h-9 bg-gray-200 shrink-0" />
 
-                            <div className="min-w-0">
-                                <h3 className="text-[21px] sm:text-[25px] lg:text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
-                                    <span className="text-[#00A651]">Essential</span> Package
-                                </h3>
+    <div className="min-w-0">
+        <h3 className="text-[22px] sm:text-[25px] lg:text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
+            <span className="text-[#00A651]">Essential</span> Package
+        </h3>
 
-                                <p className="text-[12px] sm:text-[14px] lg:text-[16px] text-[#526071] mt-0.5 leading-snug">
-                                    Added protection, confidence, and value.
-                                </p>
-                            </div>
-                        </div>
+        <p className="text-[12px] sm:text-[14px] lg:text-[16px] text-[#526071] mt-0.5 leading-snug">
+            Added protection, confidence, and value.
+        </p>
+    </div>
+</div>
 
-                        {/* Package Features */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-2 gap-y-5 lg:gap-2">
+{/* Package Features */}
+<div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 lg:gap-2">
 
-                            <div className="flex flex-row lg:flex-col items-center lg:text-center gap-1">
-                                <ShieldCheck
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-9 h-9 sm:w-10 sm:h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[11px] sm:text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    Optimum
-                                    <br />
-                                    Safety
-                                    <br />
-                                    Certification
-                                </p>
-                            </div>
+    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+        <ShieldCheck
+            size={45}
+            strokeWidth={2}
+            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+        />
+        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+            Optimum
+            <br />
+            Safety
+            <br />
+            Certification
+        </p>
+    </div>
 
-                            <div className="flex flex-row lg:flex-col items-center lg:text-center gap-1">
-                                <Award
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-9 h-9 sm:w-10 sm:h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[11px] sm:text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    5-Month /
-                                    <br />
-                                    10,000 km
-                                    <br />
-                                    Warranty
-                                </p>
-                            </div>
+    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+        <Award
+            size={45}
+            strokeWidth={2}
+            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+        />
+        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+            5-Month /
+            <br />
+            10,000 km
+            <br />
+            Warranty
+        </p>
+    </div>
 
-                            <div className="flex flex-row lg:flex-col items-center lg:text-center gap-1">
-                                <CarFront
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-9 h-9 sm:w-10 sm:h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[11px] sm:text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    24-Hour
-                                    <br />
-                                    Roadside
-                                    <br />
-                                    Assistance
-                                </p>
-                            </div>
+    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+        <CarFront
+            size={45}
+            strokeWidth={2}
+            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+        />
+        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+            24-Hour
+            <br />
+            Roadside
+            <br />
+            Assistance
+        </p>
+    </div>
 
-                            <div className="flex flex-row lg:flex-col items-center lg:text-center gap-1">
-                                <RefreshCw
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-9 h-9 sm:w-10 sm:h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[11px] sm:text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    10-Day
-                                    <br />
-                                    Exchange
-                                    <br />
-                                    Program
-                                </p>
-                            </div>
+    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+        <RefreshCw
+            size={45}
+            strokeWidth={2}
+            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+        />
+        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+            10-Day
+            <br />
+            Exchange
+            <br />
+            Program
+        </p>
+    </div>
 
-                        </div>
+</div>
 
                         {/* Learn More */}
                         <div className="mt-3 sm:mt-4 text-center">
