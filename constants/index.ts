@@ -143,7 +143,7 @@ export const getConstants = (appConfig: AppConfig) => {
 
     SITE_CONFIG: {
       urls: {
-        financeBaseUrl: `${appConfig.site.saas_api}/api/templates/render/16`,
+        financeBaseUrl: `${appConfig.site.saas_api}/api/templates/render/27`,
         financeRenderApiUrl: `${appConfig.site.saas_api}/api/templates/render/27`,
         assetBaseUrl: appConfig.site.cdn_api,
         googleMapsUrl: safeD.address_map_url_1 || safeD.address_1_bar,

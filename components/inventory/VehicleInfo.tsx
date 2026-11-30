@@ -261,23 +261,23 @@ export const PriceAndCTA = ({ vehicle }: any) => {
           </>
         )}
 
-        <div className="mt-1">
+        {/* <div className="mt-1">
           <Image src={checkout} alt="Express Checkout" />
-        </div>
+        </div> */}
 
         <div className="mt-1 space-y-3">
           <QueryParamLink
             href={financeHref}
             className="cursor-pointer my-3 font-bold w-full rounded-[10px] sm:rounded-[12px] border text-white py-[12px] sm:py-[10px] text-[15px] sm:text-[20px] hover:opacity-90 shadow-md transition-opacity bg-brand-btn-gradient border-brand-green block text-center"
           >
-            Get started
+            Get Pre-Approved
           </QueryParamLink>
 
           <button
             onClick={() => setIsModalOpen(true)}
             className="w-full bg-white cursor-pointer border-2 font-bold py-3 rounded-xl transition-colors text-[16px] sm:text-[20px] border-brand-green-alpha text-price-green hover:bg-brand-green-alpha hover:text-white hover:border-brand-green-alpha"
           >
-            Send message
+            Request Info
           </button>
         </div>
       </div>
@@ -288,14 +288,14 @@ export const PriceAndCTA = ({ vehicle }: any) => {
           href={financeHref}
           className="flex-1 text-center font-bold rounded-xl text-white py-3 text-[15px] bg-brand-btn-gradient border border-brand-green shadow-md flex items-center justify-center"
         >
-          Get started
+          Get Pre-Approved
         </QueryParamLink>
 
         <button
           onClick={() => setIsModalOpen(true)}
           className="flex-1 bg-white border-2 font-bold py-3 rounded-xl text-[15px] border-brand-green-alpha text-price-green"
         >
-          Send message
+          Request Info
         </button>
       </div>
 
