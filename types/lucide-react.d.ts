@@ -73,4 +73,6 @@ declare module 'lucide-react' {
   export const Smile:Icon;
   export const CircleArrowUp:Icon;
   export const ArrowLeft:Icon;
+  export const CreditCard:Icon;
+  export const Tag:Icon;
 }
