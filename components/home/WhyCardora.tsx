@@ -18,7 +18,7 @@ const cardoraBenefits = [
 export default function WhyCardora() {
   return (
     <section className="w-full overflow-x-auto">
-      <div className="grid h-[clamp(150px,8.3vw,170px)] w-full min-w-0 grid-cols-[26.5%_repeat(5,minmax(0,1fr))] items-center border border-[#E3EBE7] bg-[#F8FCFA] px-8 shadow-[0_2px_5px_rgba(0,0,0,0.04)] max-md:min-w-[900px]">
+      <div className="grid h-[clamp(150px,8.3vw,170px)] w-full min-w-0 grid-cols-[26.5%_repeat(5,minmax(0,1fr))] items-center border border-[#E3EBE7] bg-[#F8FCFA] px-8 shadow-[0_2px_5px_rgba(0,0,0,0.04)] max-w-[1600px] mx-auto">
         
         {/* Heading */}
         <div className="flex h-[55%] min-w-0 items-center border-r border-[#D8E1DD] pr-3">

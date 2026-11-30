@@ -27,6 +27,8 @@ import {
 // Shared/reusable sections
 import { GetInTouch } from "@/components/common";
 import WhyCardora from "@/components/home/WhyCardora";
+import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
+import FinanceHomeStrip from "@/components/home/FinanceStrip";
 
 /*  Page Component */
 const HomePage = () => {
@@ -38,9 +40,10 @@ const HomePage = () => {
       </div>
 
       {/* Homepage sections */}
-      <WhyCardora />
+      {/* <WhyCardora /> */}
       <RecentlyViewedVehicles />
       <CategoryPills />
+      <FinanceHomeStrip  />
       <PreQualify />
       <NextRide />
       <FeaturedVehicles />

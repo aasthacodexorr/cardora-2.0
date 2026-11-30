@@ -54,7 +54,7 @@ export const FinanceAdCard = () => {
       onClick={() => {
         window.location.href = setQueryParams(financeUrl);
       }}
-      className="relative min-h-[420px] lg:min-h-[120px] justify-start items-stretch bg-[#F5FAF8] text-[#10213A] px-5 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.07)] border border-[#E2ECE8] rounded-[20px]"
+      className="relative min-h-[500px] lg:min-h-[120px] justify-start items-stretch bg-[#F5FAF8] text-[#10213A] px-5 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.07)] border border-[#E2ECE8] rounded-[20px]"
     >
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#F8FCFA] via-[#F3FAF7] to-[#EAF8F2] pointer-events-none" />
@@ -229,7 +229,7 @@ export const TradeInAdCard = () => {
       onClick={() => {
         window.location.href = setQueryParams(tradeInUrl);
       }}
-      className="flex flex-col px-5 pt-4 pb-[10px] sm:px-4"
+      className="flex flex-col px-5 pt-4 pb-[10px] sm:px-4  min-h-[500px] lg:min-h-[120px]"
     >
       {/* Heading */}
       <div className="relative z-10 text-center">
@@ -387,7 +387,7 @@ export const EssentialPackageAdCard = () => {
       onClick={() => {
         window.location.href = setQueryParams("/protection-plans");
       }}
-      className="flex flex-col px-5 pt-4 pb-[20px] sm:px-6"
+      className="flex flex-col px-5 pt-4 pb-[20px] sm:px-6  min-h-[500px] lg:min-h-[120px]"
     >
       {/* Heading */}
       <div className="relative z-10">

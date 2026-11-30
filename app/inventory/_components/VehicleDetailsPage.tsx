@@ -224,7 +224,9 @@ export default async function VehicleDetailsPage({
                                 </p>
                             </div>
 
-                            <FinancePromiseStrip />
+                            <div className="-mt-4 mb-2">
+                                <FinancePromiseStrip />
+                            </div>
 
                             {/* vehicle header on mobile */}
                             <div className={`flex justify-center w-full lg:hidden -mt-4`}>
