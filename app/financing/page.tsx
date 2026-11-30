@@ -22,7 +22,7 @@ import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 
 /*  Constants */
-const MIN_HEIGHT      = 540;
+const MIN_HEIGHT      = 840;
 const FALLBACK_HEIGHT = 900;
 
 /*  Page Component */
@@ -52,7 +52,7 @@ const Finance = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
 
       <section className="py-6 md:py-10 pb-16 mb-52 lg:mt-28 mt-8">
         <div className="mx-auto max-w-[1100px] px-4 md:px-6">
