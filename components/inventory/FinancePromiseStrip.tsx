@@ -23,7 +23,7 @@ const promises = [
 
 export default function FinancePromiseStrip() {
   return (
-    <div className="w-full bg-white border-y border-gray-100 py-3 px-2">
+    <div className="w-full bg-white border-y border-gray-100 py-3">
       <div className="flex items-start gap-3 lg:gap-4">
         <h3 className="shrink-0 text-[14px] lg:text-[25px] font-extrabold tracking-tight text-[#10213A] leading-tight">
           The way car buying
