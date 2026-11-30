@@ -32,23 +32,52 @@ import { DealershipDifference } from "@/components/home";
 import Image from "next/image";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
-
+import {
+  ShieldCheck,
+  Award,
+  ClipboardCheck,
+  Droplets,
+  Disc3,
+  Sparkles,
+  FileText,
+  Tag,
+  WalletCards,
+} from "lucide-react";
 /* Static Data */
-const includes = [
-  { label: "6-month warranty" },
-  { label: "150-point inspection" },
-  { label: "Roadside assistance" },
-  { label: "10-day exchange" },
+const essentialFeatures = [
+  {
+    icon: ShieldCheck,
+    label: "Optimum Safety Certification",
+  },
+  {
+    icon: Award,
+    label: "6-Month / 10,000 km Warranty",
+  },
+  {
+    icon: ClipboardCheck,
+    label: "150+ Point Vehicle Inspection",
+  },
+  {
+    icon: Truck,
+    label: "24-Hour Roadside Assistance",
+  },
+  {
+    icon: Droplets,
+    label: "Fresh Oil & Filter Change",
+  },
+  {
+    icon: Disc3,
+    label: "Brake & Tire Service, as Required",
+  },
+  {
+    icon: FileText,
+    label: "CARFAX Vehicle History Report",
+  },
+  {
+    icon: Sparkles,
+    label: "Complete Interior & Exterior Detailing",
+  },
 ];
-
-const standBehind = [
-  "Detailed CarFax history report",
-  "No flood or frame damage",
-  "No salvage history",
-  "No odometer problems",
-  "Triple stage detailing",
-];
-
 const coveredSystems = [
   {
     icon: (props: any) => (
@@ -176,95 +205,153 @@ const ProtectionPlans = () => {
     <div className="min-h-screen bg-background">
       {/* <Header /> */}
 
-      {/* Hero Section */}
-      <section className="relative w-full pt-10 pb-0 md:pt-20 overflow-hidden bg-white px-0 lg:mt-18">
-        <div className="mx-auto max-w-[1240px] px-4 lg:px-0 flex flex-col lg:flex-row lg:items-center justify-between min-h-[450px]">
+      
+{/* Protection Plans - Essential Package Hero */}
+<section className="relative w-full overflow-hidden bg-white mt-20">
+  <div className="relative mx-auto max-w-[1340px]">
+    {/* Decorative Background */}
+    <div className="absolute right-0 top-0 h-[370px] w-[55%] overflow-hidden pointer-events-none">
+      <div className="absolute -right-20 -top-36 h-[480px] w-[650px] rounded-full bg-[#e6f7ff] opacity-90" />
+      <div className="absolute right-[-120px] top-[-210px] h-[500px] w-[600px] rounded-full border-[55px] border-[#d9f2fc] opacity-60" />
+    </div>
 
-          {/* Left Column: Title and Pills */}
-          <div className="flex flex-col justify-center space-y-6 max-w-md pb-12 md:pb-12 z-10">
-            <motion.h1
-              initial={{ opacity: 0, y: -20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
-              className="text-4xl md:text-6xl font-bold tracking-tight text-neutral-900 leading-tight md:w-xl"
-            >
-              Every Vehicle Includes
-            </motion.h1>
+    <div className="relative z-10 grid grid-cols-1 items-center gap-8 px-5 py-10 md:px-10 lg:min-h-[405px] lg:grid-cols-2 lg:gap-5 lg:px-14 lg:py-12">
+      {/* Left Content */}
+      <div className="relative z-10">
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-2 text-xs font-semibold uppercase tracking-[0.25em]"
+        >
+          Protection Plans
+        </motion.p>
 
+        <motion.h1
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#111827] sm:text-5xl lg:text-[52px]"
+        >
+          Cardora
+          <br />
+          <span className="text-brand-green">Essential</span>{" "}
+          Package<span className="text-brand-green">.</span>
+        </motion.h1>
+
+        <p className="mt-3 max-w-[490px] text-sm leading-6 text-[#303744] sm:text-base">
+          More than just a safety certification. A professionally prepared
+          vehicle with added protection, reliability, and peace of mind
+          from day one.
+        </p>
+
+        {/* Essential Features */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="mt-6 grid max-w-[600px] grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2"
+        >
+          {essentialFeatures.map(({ icon: Icon, label }, index) => (
             <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              className="flex flex-col gap-4 pt-4 pr-14 lg:pr-0"
+              variants={itemVariants}
+              key={label}
+              className={`flex min-h-[48px] items-center gap-3 ${
+                index % 2 === 0 ? "sm:border-r sm:border-gray-200 sm:pr-4" : ""
+              }`}
             >
-              {includes.map(({ label }) => (
-                <motion.div
-                  variants={itemVariants}
-                  key={label}
-                  className="flex items-center gap-3 rounded-full px-5 py-4 w-full sm:w-80 shadow-[0_2px_18px_rgba(0,0,0,0.1)] bg-[#e6f4ff]"
-                >
-                  <Check className="h-6 w-6 text-emerald-500 shrink-0" strokeWidth={2} />
-                  <span className="text-base font-medium text-neutral-800">{label}</span>
-                </motion.div>
-              ))}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ed] text-brand-green">
+                <Icon className="h-6 w-6" strokeWidth={2} />
+              </div>
+
+              <span className="max-w-[175px] text-[12px] font-bold leading-[1.35] text-[#172033] sm:text-[13px]">
+                {label}
+              </span>
             </motion.div>
-          </div>
+          ))}
+        </motion.div>
+      </div>
 
-          {/* Right Column: Car Image */}
-          <motion.div
-            initial={{ opacity: 0, x: 80 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="w-full lg:absolute lg:bottom-0 lg:right-32 2xl:right-64 lg:w-1/2 lg:w-[45%] flex justify-end items-end pointer-events-none"
-          >
-            <Image
-              src={rotateCar}
-              alt="Silver Toyota Camry Sedan"
-              loading="eager"
-              className="object-contain w-full h-auto max-h-[300px] md:max-h-[400px] lg:max-h-[480px] 2xl:max-h-[400px] object-bottom"
-            />
-          </motion.div>
+      {/* Right Vehicle Image */}
+      <motion.div
+        initial={{ opacity: 0, x: 50 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="relative flex min-h-[230px] items-center justify-center lg:min-h-[450px]"
+      >
+        <Image
+          src={rotateCar}
+          alt="Cardora Essential Package vehicle"
+          priority
+          className="relative z-10 h-full max-h-[300px] w-full object-contain lg:max-h-[870px]"
+        />
+      </motion.div>
+    </div>
+  </div>
 
+  {/* Bottom Benefits Banner */}
+  <div className="relative z-10 bg-[#e8f6fd]">
+    <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-start gap-5 px-5 py-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:px-8 lg:py-8">
+      {/* Main Heading */}
+      <div className="">
+        <h2 className="text-2xl font-extrabold leading-tight text-[#111827] sm:text-[28px]">
+          The way car buying
+          <br />
+          <span className="italic text-brand-green">should</span> be.
+        </h2>
+      </div>
+
+      {/* One Price */}
+      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
+        <Tag className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+        <div>
+          <h3 className="text-xl font-extrabold text-[#111827]">
+            One Price.
+          </h3>
+          <p className="mt-1 text-xs leading-4 text-[#374151]">
+            The price you see is
+            <br />
+            the price you pay.
+          </p>
         </div>
-      </section>
+      </div>
 
-      {/* Section 2: We stand behind our cars */}
-      <section className="w-full border-t border-neutral-100/60 py-14 md:py-20 xl:mt-20 mt-7 bg-[#e6f4ff]">
-        <div className="mx-auto xl:max-w-[1240px] px-4 md:px-1 flex flex-col items-center text-center">
-
-          <motion.h2
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="text-[26px] md:text-5xl font-bold text-neutral-900 leading-none xl:max-w-[650px]"
-          >
-            We stand behind our cars so much, you get:
-          </motion.h2>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-100px" }}
-            className="mt-14 w-full max-w-xl divide-y divide-blue-100/80 border-t border-b border-blue-100/80"
-          >
-            {standBehind.map((item) => (
-              <motion.div
-                variants={itemVariants}
-                key={item}
-                className="flex items-center justify-between py-3.5 text-left"
-              >
-                <span className="text-base font-medium text-neutral-800">{item}</span>
-                <Check className="h-4 w-4 text-emerald-500 shrink-0" strokeWidth={2.5} />
-              </motion.div>
-            ))}
-          </motion.div>
-
+      {/* Cash or Finance */}
+      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
+        <WalletCards className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+        <div>
+          <h3 className="text-xl font-extrabold text-[#111827]">
+            Cash or Finance.
+          </h3>
+          <p className="mt-1 text-xs leading-4 text-[#374151]">
+            Same great price,
+            <br />
+            your way.
+          </p>
         </div>
-      </section>
+      </div>
+
+      {/* No Hidden Fees */}
+      <div className="flex items-start gap-3 border-t border-[#b7e5f7] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-6">
+        <ShieldCheck className="h-14 w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
+        <div>
+          <h3 className="text-xl font-extrabold text-[#111827]">
+            No Hidden <br/> Dealer Fees.
+          </h3>
+          <p className="mt-1 text-xs leading-4 text-[#374151]">
+            No surprise admin,
+            <br />
+            doc, or finance fees.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 
       {/* How Cardora keeps you covered */}
       <section className="py-16 md:py-20 px-0 bg-review-blue">

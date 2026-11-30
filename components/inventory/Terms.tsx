@@ -2,17 +2,36 @@
 import { useAppConfig } from "@/app/providers";
 import { fallbackValue, defaultAppConfig } from "@/lib/appConfig";
 import { useState, useRef, useEffect } from "react";
+import {
+    ShieldCheck,
+    Award,
+    CarFront,
+    RefreshCw,
+} from "lucide-react";
+import {
+    X,
+    Truck,
+    ClipboardCheck,
+    Disc3,
+    MoveHorizontal,
+    Droplet,
+    FlaskConical,
+    Sparkles,
+    FileText,
+} from "lucide-react";
+import { createPortal } from "react-dom";
 
 
 const Terms = ({ vehicle }: any) => {
     const appConfig = useAppConfig();
     const defaultD = defaultAppConfig.dealership;
-    
+    const [showEssentialModal, setShowEssentialModal] = useState(false);
+
     const safeD = {
-      dealership_name: fallbackValue(appConfig.dealership.dealership_name, defaultD.dealership_name),
-      city_1: fallbackValue(appConfig.dealership.city_1, defaultD.city_1),
+        dealership_name: fallbackValue(appConfig.dealership.dealership_name, defaultD.dealership_name),
+        city_1: fallbackValue(appConfig.dealership.city_1, defaultD.city_1),
     };
-    
+
     const [showTermsTooltip, setShowTermsTooltip] = useState(false);
     const termsTooltipRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -37,42 +56,109 @@ const Terms = ({ vehicle }: any) => {
                 {/* Main Container Card */}
                 <div className="bg-white border border-gray-200 rounded-2xl p-5 text-gray-800">
 
-                    {/* Features Grid */}
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-4 text-[14px] font-medium tracking-tight">
 
-                        {/* 6-month warranty */}
-                        <div className="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-black" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M18.92 11.01C18.72 10.42 18.16 10 17.5 10h-11c-.66 0-1.21.42-1.42 1.01L3 16v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-4.99zM6.5 18c-.83 0-1.5-.67-1.5-1.5S5.67 15 6.5 15s1.5.67 1.5 1.5S7.33 18 6.5 18zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 13l1.5-4.5h11L19 13H5zM12 2c-1.1 0-2 .9-2 2h4c0-1.1-.9-2-2-2zm-5 4h10v1H7V6z" />
-                            </svg>
-                            <span>6-month warranty</span>
+                    {/* Essential Package */}
+                    <div className="border-t border-gray-200 pt-4 mt-2">
+
+                        {/* Heading */}
+                        <div className="flex items-center gap-3 mb-5">
+                            <ShieldCheck
+                                size={66}
+                                strokeWidth={1.8}
+                                className="text-[#00A651] shrink-0"
+                            />
+
+                            <div className="w-px h-9 bg-gray-200" />
+
+                            <div>
+                                <h3 className="text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
+                                    <span className="text-[#00A651]">Essential</span> Package
+                                </h3>
+                                <p className="text-[16px] text-[#526071] mt-0.5">
+                                    Added protection, confidence, and value.
+                                </p>
+                            </div>
                         </div>
 
-                        {/* 150-point inspection */}
-                        <div className="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                            </svg>
-                            <span>150-point inspection</span>
+                        {/* Package Features */}
+                        <div className="grid grid-cols-4 gap-2">
+
+                            <div className="flex flex-col items-center text-center gap-1">
+                                <ShieldCheck
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651]"
+                                />
+                                <p className="text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    Optimum
+                                    <br />
+                                    Safety
+                                    <br />
+                                    Certification
+                                </p>
+                            </div>
+
+                            <div className="flex flex-col items-center text-center gap-1">
+                                <Award
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651]"
+                                />
+                                <p className="text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    5-Month /
+                                    <br />
+                                    10,000 km
+                                    <br />
+                                    Warranty
+                                </p>
+                            </div>
+
+                            <div className="flex flex-col items-center text-center gap-1">
+                                <CarFront
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651]"
+                                />
+                                <p className="text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    24-Hour
+                                    <br />
+                                    Roadside
+                                    <br />
+                                    Assistance
+                                </p>
+                            </div>
+
+                            <div className="flex flex-col items-center text-center gap-1">
+                                <RefreshCw
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651]"
+                                />
+                                <p className="text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    10-Day
+                                    <br />
+                                    Exchange
+                                    <br />
+                                    Program
+                                </p>
+                            </div>
+
                         </div>
 
-                        {/* Roadside assistance */}
-                        <div className="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-black" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-                            </svg>
-                            <span>Roadside assistance</span>
-                        </div>
-
-                        {/* 10-day exchange */}
-                        <div className="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-black" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2c-1.1 0-2 .9-2 2v1.07C7.5 5.57 6 7.74 6 10.5c0 2.5 1.17 4.29 2.57 5.61L7 19h10l-1.57-2.89c1.4-1.32 2.57-3.11 2.57-5.61 0-2.76-1.5-4.93-4-5.43V4c0-1.1-.9-2-2-2zm0 11c-1.38 0-2.5-1.12-2.5-2.5S10.62 8 12 8s2.5 1.12 2.5 2.5S13.38 13 12 13z" />
-                            </svg>
-                            <span>10-day exchange</span>
+                        {/* Learn More */}
+                        <div className="mt-4 text-center">
+                            <button
+                                type="button"
+                                onClick={() => setShowEssentialModal(true)}
+                                className="flex shadow-sm w-full py-4 justify-center rounded-lg text-[15px] cursor-pointer items-center gap-1 font-bold text-[#00A651] hover:text-[#008D40] transition-colors"
+                            >
+                                Learn More
+                                <span className="text-base leading-none">→</span>
+                            </button>
                         </div>
 
                     </div>
+
 
                     {/* View terms text trigger with Interactive Black Tooltip */}
                     <div
@@ -109,8 +195,8 @@ const Terms = ({ vehicle }: any) => {
 
                         <div
                             className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-full sm:w-[420px] text-white text-[12px] py-3 rounded-lg shadow-xl z-50 transition-all duration-200 bg-dark-gray ${showTermsTooltip
-                                    ? "opacity-100 visible"
-                                    : "opacity-0 invisible"
+                                ? "opacity-100 visible"
+                                : "opacity-0 invisible"
                                 } md:group-hover:opacity-100 md:group-hover:visible`}
                             style={{ backgroundColor: '#222222' }}
                         >
@@ -124,8 +210,8 @@ const Terms = ({ vehicle }: any) => {
                                 <p>complimentary CARFAX® vehicle history report,</p>
                                 <p>inspection report, and roadside assistance.
                                     Certain conditions, limitations,</p>
-                                    <p>and exclusions may apply. Please visit the dealership for complete details.</p>
-                                
+                                <p>and exclusions may apply. Please visit the dealership for complete details.</p>
+
                             </div>
 
                             <div className="absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 -mt-1.5 bg-dark-gray" />
@@ -169,8 +255,299 @@ const Terms = ({ vehicle }: any) => {
                 </div>
             </div>
 
+            {/* Essential Package Modal */}
+            {showEssentialModal && createPortal(
+    <div
+        className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/70 px-4 py-6"
+        onClick={() => setShowEssentialModal(false)}
+    >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="essential-package-title"
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-4 sm:p-4 shadow-2xl"
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1.5">
+                              <img src="/cardora-logo.png" alt="Cardora Logo" className="w-full h-14" />
+                            </div>
 
+                            <button
+                                type="button"
+                                onClick={() => setShowEssentialModal(false)}
+                                className="w-8 h-8 flex cursor-pointer items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
+                                aria-label="Close modal"
+                            >
+                                <X size={19} />
+                            </button>
+                        </div>
 
+                        {/* Title and Price */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                            <div>
+                                <h2
+                                    id="essential-package-title"
+                                    className="text-[23px] sm:text-[26px] font-extrabold tracking-tight leading-tight text-[#10213A]"
+                                >
+                                    Cardora <span className="text-[#00A651]">Essential Package</span>
+                                </h2>
+                                <p className="text-[10px] sm:text-[11px] text-[#526071] mt-1">
+                                    More than just a safety certification. A professionally prepared vehicle,
+                                    <br className="hidden sm:block" />
+                                    with added protection, reliability, and peace of mind from day one.
+                                </p>
+                            </div>
+
+                            <div className="shrink-0 flex items-center justify-center gap-3 bg-[#E3F7ED] rounded-xl px-4 py-2">
+                                <div className="text-[13px] font-extrabold text-[#10213A]">
+                                    FROM
+                                    <div className="h-[2px] w-full bg-[#00A651] mt-1" />
+                                </div>
+                                <div className="w-px h-9 bg-gray-300" />
+                                <span className="text-[29px] font-black tracking-tight text-[#10213A]">
+                                    $1,799
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Package Features */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4">
+
+                            {/* Row 1 */}
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <ShieldCheck size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        Optimum Safety Certification
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Enhanced safety standards for peace of mind. Beyond Ontario's minimum.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Award size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        6-Month / 10,000 km Warranty
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Coverage and reliability with confidence and protection.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Truck size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        24-Hour Roadside Assistance
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Help when you need it, anytime, anywhere.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Row 2 */}
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <ClipboardCheck size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        150+ Point Vehicle Inspection
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        A detailed multi-point inspection for quality and reliability.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Disc3 size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        Brake & Tire Service, as Required
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Brakes, rotors, and tires replaced if worn beyond our standards.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <MoveHorizontal size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        4-Wheel Alignment Check
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Alignment inspection for a smoother, safer drive.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Row 3 */}
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Droplet size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        Fresh Oil & Filter Change
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        A new oil and filter for a clean, healthy engine.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <FlaskConical size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        All Fluids Topped Up
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Key fluids checked and topped up for optimal performance.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 border-b border-gray-200 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Sparkles size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        Complete Interior & Exterior Detailing
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        A clean, refreshed vehicle inside and out.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Row 4 */}
+                            <div className="flex items-start gap-2 py-2.5 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <FileText size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        CARFAX Vehicle History Report
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Know your vehicle's history with a full CARFAX report.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <Sparkles size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        Standard Cosmetic Reconditioning*
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Minor cosmetic touch-ups to enhance the vehicle's condition.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-2 py-2.5 min-w-0">
+                                <div className="w-[42px] h-[35px] shrink-0 rounded-lg bg-[#E7F8EE] flex items-center justify-center">
+                                    <RefreshCw size={24} className="text-[#00A651]" />
+                                </div>
+                                <div>
+                                    <h4 className="text-[10px] font-extrabold text-[#10213A] leading-tight">
+                                        10-Day / 1,000 km Worry-Free Exchange Program*
+                                    </h4>
+                                    <p className="text-[10px] text-gray-600 leading-[1.3] mt-0.5">
+                                        Love it or exchange it within 10 days (up to 1,000 km).
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {/* Safety Standards */}
+                        <div className="mt-3 rounded-xl bg-[#EFF8F3] p-3">
+                            <div className="grid grid-cols-[1fr_1.2fr_1.2fr] items-center gap-2">
+
+                                <div className="border-r border-gray-300 pr-2">
+                                    <h3 className="text-[12px] sm:text-[14px] font-black leading-[1.2] text-[#10213A]">
+                                        SAFETY
+                                        <br />
+                                        STANDARDS
+                                        <br />
+                                        THAT GO FURTHER.
+                                    </h3>
+                                </div>
+
+                                <div className="min-w-0">
+                                    <div className="h-7 flex items-center justify-center rounded-t-md bg-[#8C9AA5] text-white text-[10px] sm:text-[9px] font-bold text-center px-1">
+                                        Ontario Safety Minimum
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-1 bg-white px-2 py-2 border-b border-gray-200">
+                                        <span className="text-[9px] font-bold text-[#10213A]">Tires</span>
+                                        <span className="text-[9px] text-[#10213A] whitespace-nowrap">2 mm minimum</span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-1 bg-white px-2 py-2">
+                                        <span className="text-[9px] font-bold text-[#10213A]">Brakes</span>
+                                        <span className="text-[9px] text-[#10213A] whitespace-nowrap">1.5 mm minimum</span>
+                                    </div>
+                                </div>
+
+                                <div className="min-w-0">
+                                    <div className="h-7 flex items-center justify-center rounded-t-md bg-[#00A651] text-white text-[10px] sm:text-[9px] font-bold text-center px-1">
+                                        Cardora Optimum Safety Standard
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-1 bg-[#DDF8D4] px-2 py-2 border-b border-white">
+                                        <span className="text-[9px] font-bold text-[#10213A]">Tires</span>
+                                        <span className="text-[10px] font-extrabold text-[#008D40] whitespace-nowrap">4 mm minimum</span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-1 bg-[#DDF8D4] px-2 py-2">
+                                        <span className="text-[9px] font-bold text-[#10213A]">Brakes</span>
+                                        <span className="text-[10px] font-extrabold text-[#008D40] whitespace-nowrap">4 mm minimum</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {/* Disclaimer */}
+                        <p className="mt-2 text-center text-[10px] leading-[1.4] italic text-gray-500 px-2">
+                            *Standard cosmetic reconditioning is included. Additional cosmetic requests may be subject to extra charges.
+                            Warranty, roadside assistance and exchange program are subject to applicable terms and conditions.
+                        </p>
+
+                    </div>
+                 </div>,
+    document.body
+)}
         </>
 
     );
