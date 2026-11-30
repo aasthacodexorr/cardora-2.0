@@ -11,24 +11,13 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { getFeaturedVehicles } from "@/lib/featuredVehicles";
 import { useAppConfig } from "@/app/providers";
-import cardoraImg from "@/assets/brand/defaultImage.webp";
-
-type DisplayVehicle = {
-  id: string;
-  image: string;
-  title: string;
-  km: string;
-  price: string;
-};
-
-const defaultImg = cardoraImg?.src;
+import { HitCard, type HitCardHit } from "@/components/inventory";
 
 export default function FeaturedVehicles() {
   const appConfig = useAppConfig();
-  const [vehicles, setVehicles] = useState<DisplayVehicle[]>([]);
+  const [vehicles, setVehicles] = useState<HitCardHit[]>([]);
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -57,32 +46,22 @@ export default function FeaturedVehicles() {
           return;
         }
 
-        const displayVehicles: DisplayVehicle[] = data.map((vehicle) => {
-          // Get image from static_images or fallback
-          let imageUrl = "";
-          if (vehicle.static_images?.length) {
-            imageUrl =
-              vehicle.static_images.find((img) => img.active === "1")?.image_url ||
-              vehicle.static_images[0].image_url;
-          }
+        const displayVehicles: HitCardHit[] = data.map((vehicle) => {
+          let imageUrl =
+            vehicle.static_images?.find((img) => img.active === "1")?.image_url ||
+            vehicle.static_images?.[0]?.image_url ||
+            "";
 
-          // Prepend CDN URL if relative path
           if (imageUrl?.startsWith("/")) {
             imageUrl = `${appConfig.site.cdn_api}${imageUrl}`;
           }
 
-          const displayPrice = vehicle.price || vehicle.selling_price || 0;
-          const displayKm = vehicle.odometer || 0;
-
           return {
+            ...vehicle,
             id: vehicle.id,
-            image: imageUrl,
-            title: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
-            km: `${displayKm.toLocaleString()} ${vehicle.km_miles === "Miles" ? "Miles" : "KM"}`,
-            price: `$${displayPrice.toLocaleString("en-US", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}`,
+            inventory_id: vehicle.id,
+            price: vehicle.price ?? vehicle.selling_price ?? 0,
+            image_urls: imageUrl,
           };
         });
 
@@ -212,7 +191,7 @@ export default function FeaturedVehicles() {
 
           <div
             ref={scrollRef}
-            className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full snap-x snap-mandatory"
+            className="flex overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain"
           >
             <div
               className={`flex w-full py-2 ${
@@ -220,58 +199,16 @@ export default function FeaturedVehicles() {
               }`}
             >
               {displayVehicles.map((v, index) => {
-                const isPlaceholder =
-                  !v.image ||
-                  v.image === defaultImg ||
-                  (typeof v.image === "string" &&
-                    (v.image.includes("default-placeholder") ||
-                      v.image.includes("1659125544_f21e016f7d07e43069d9") ||
-                      v.image.includes("1691004750_0b3143a68b415b9465e9")));
-
                 return (
                   <div
-                    key={`${v.id}-${index}`}
+                    key={`${v.inventory_id}-${index}`}
                     data-slide
-                    className={`snap-center shrink-0 lg:flex-shrink-0 px-2 md:px-3 ${
-                      slidesToShow === 1 ? "w-full" : slidesToShow === 2 ? "w-1/2" : "w-1/3"
-                    }`}
+                    className="w-full shrink-0 snap-start px-2 md:w-1/2 md:px-3 lg:w-1/3"
                   >
-                    <article className="rounded-[20px] border border-border-standard bg-white overflow-hidden hover:shadow-md transition-shadow h-full flex flex-col">
-                      <div className="relative w-full aspect-[4/3] overflow-hidden rounded-t-[19px] bg-white">
-                        <Image
-                          src={v.image || defaultImg}
-                          alt={v.title}
-                          fill
-                          sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 400px"
-                          className={`w-full h-full ${
-                            isPlaceholder ? "object-cover" : "object-contain"
-                          } transition-transform duration-500 hover:scale-105`}
-                          priority={index < 3}
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.src = defaultImg;
-                            target.classList.remove("object-contain");
-                            target.classList.add("object-cover");
-                          }}
-                        />
-                      </div>
-
-                    <div className="p-5 flex flex-col flex-1 justify-between">
-                      <div>
-                        <h3 className="text-[18px] font-bold text-foreground line-clamp-1">
-                          {v.title}
-                        </h3>
-                        <p className="text-[14px] text-foreground/70 mt-1">{v.km}</p>
-                      </div>
-                      <div>
-                        <div className="border-t border-border my-4" />
-                        <p className="text-[22px] font-bold text-price-green">{v.price}</p>
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              );
-            })}
+                    <HitCard hit={v} showRecentlyViewedBadge={false} />
+                  </div>
+                );
+              })}
             </div>
           </div>
 
