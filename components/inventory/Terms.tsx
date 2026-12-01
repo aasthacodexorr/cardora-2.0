@@ -59,99 +59,99 @@ const Terms = ({ vehicle }: any) => {
 
     return (
         <>
-            <div className="w-full font-sans mt-5 sm:mt-6 lg:mt-8">
+            <div className="w-full font-sans mt-5 sm:mt-6 lg:mt-0">
 
                 {/* Main Container Card */}
                 <div className="bg-white border border-gray-200 rounded-2xl p-3 sm:p-4 lg:p-5 text-gray-800">
 
                     {/* Essential Package */}
-                    <div className="border-t border-gray-200 pt-3 sm:pt-4 mt-2">
+                    <div className="">
 
                         {/* Heading */}
-<div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-2 sm:gap-3 mb-5">
-    <ShieldCheck
-        size={66}
-        strokeWidth={1.8}
-        className="text-[#00A651] shrink-0 w-12 h-12 sm:w-14 sm:h-14 lg:w-[66px] lg:h-[66px]"
-    />
+                        <div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-2 sm:gap-3 mb-5">
+                            <ShieldCheck
+                                size={66}
+                                strokeWidth={1.8}
+                                className="text-[#00A651] shrink-0 w-12 h-12 sm:w-14 sm:h-14 lg:w-[66px] lg:h-[66px]"
+                            />
 
-    <div className="hidden sm:block w-px h-8 sm:h-9 bg-gray-200 shrink-0" />
+                            <div className="hidden sm:block w-px h-8 sm:h-9 bg-gray-200 shrink-0" />
 
-    <div className="min-w-0">
-        <h3 className="text-[22px] sm:text-[25px] lg:text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
-            <span className="text-[#00A651]">Essential</span> Package
-        </h3>
+                            <div className="min-w-0">
+                                <h3 className="text-[22px] sm:text-[25px] lg:text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
+                                    <span className="text-[#00A651]">Essential</span> Package
+                                </h3>
 
-        <p className="text-[12px] sm:text-[14px] lg:text-[16px] text-[#526071] mt-0.5 leading-snug">
-            Added protection, confidence, and value.
-        </p>
-    </div>
-</div>
+                                <p className="text-[12px] sm:text-[14px] lg:text-[16px] text-[#526071] mt-0.5 leading-snug">
+                                    Added protection, confidence, and value.
+                                </p>
+                            </div>
+                        </div>
 
-{/* Package Features */}
-<div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 lg:gap-2">
+                        {/* Package Features */}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 lg:gap-2">
 
-    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
-        <ShieldCheck
-            size={45}
-            strokeWidth={2}
-            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-        />
-        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-            Optimum
-            <br />
-            Safety
-            <br />
-            Certification
-        </p>
-    </div>
+                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                                <ShieldCheck
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+                                />
+                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    Optimum
+                                    <br />
+                                    Safety
+                                    <br />
+                                    Certification
+                                </p>
+                            </div>
 
-    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
-        <Award
-            size={45}
-            strokeWidth={2}
-            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-        />
-        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-            5-Month /
-            <br />
-            10,000 km
-            <br />
-            Warranty
-        </p>
-    </div>
+                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                                <Award
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+                                />
+                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    5-Month /
+                                    <br />
+                                    10,000 km
+                                    <br />
+                                    Warranty
+                                </p>
+                            </div>
 
-    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
-        <CarFront
-            size={45}
-            strokeWidth={2}
-            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-        />
-        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-            24-Hour
-            <br />
-            Roadside
-            <br />
-            Assistance
-        </p>
-    </div>
+                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                                <CarFront
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+                                />
+                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    24-Hour
+                                    <br />
+                                    Roadside
+                                    <br />
+                                    Assistance
+                                </p>
+                            </div>
 
-    <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
-        <RefreshCw
-            size={45}
-            strokeWidth={2}
-            className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-        />
-        <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-            10-Day
-            <br />
-            Exchange
-            <br />
-            Program
-        </p>
-    </div>
+                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                                <RefreshCw
+                                    size={45}
+                                    strokeWidth={2}
+                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
+                                />
+                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
+                                    10-Day
+                                    <br />
+                                    Exchange
+                                    <br />
+                                    Program
+                                </p>
+                            </div>
 
-</div>
+                        </div>
 
                         {/* Learn More */}
                         <div className="mt-3 sm:mt-4 text-center">
@@ -177,66 +177,10 @@ const Terms = ({ vehicle }: any) => {
                             }
                         }}
                     >
-                        <button
-                            type="button"
-                            onClick={() => setShowTermsTooltip(!showTermsTooltip)}
-                            className="inline-flex items-center gap-1 cursor-pointer py-1"
-                        >
-                            <span className="text-[12px] sm:text-[13px] lg:text-[14px] text-gray-500 font-medium underline underline-offset-2">
-                                View terms
-                            </span>
-
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="w-3.5 h-3.5 text-gray-400"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                            >
-                                <path
-                                    fillRule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                                    clipRule="evenodd"
-                                />
-                            </svg>
-                        </button>
-
-                        <div
-                            className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-[calc(100vw-40px)] sm:w-[420px] text-white text-[11px] sm:text-[12px] py-3 rounded-lg shadow-xl z-50 transition-all duration-200 bg-dark-gray ${
-                                showTermsTooltip
-                                    ? "opacity-100 visible"
-                                    : "opacity-0 invisible"
-                            } md:group-hover:opacity-100 md:group-hover:visible`}
-                            style={{ backgroundColor: "#222222" }}
-                        >
-                            <div className="lg:text-center text-start px-3 sm:px-4 lg:px-0">
-                                <p className="font-bold underline mb-1 text-center">
-                                    Buy with confidence.
-                                </p>
-
-                                <p>
-                                    Every {safeD.dealership_name} vehicle includes a 6-month powertrain warranty,
-                                </p>
-                                <p>
-                                    10-day exchange policy, 150-point inspection,
-                                </p>
-                                <p>
-                                    complimentary CARFAX® vehicle history report,
-                                </p>
-                                <p>
-                                    inspection report, and roadside assistance.
-                                    Certain conditions, limitations,
-                                </p>
-                                <p>
-                                    and exclusions may apply. Please visit the dealership for complete details.
-                                </p>
-                            </div>
-
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 -mt-1.5 bg-dark-gray" />
-                        </div>
                     </div>
 
                     {/* Divider */}
-                    <div className="my-3 sm:my-4 border-t border-gray-200 w-full" />
+                    {/* <div className="my-3 sm:my-4 border-t border-gray-200 w-full" /> */}
 
                     {/* Google Reviews */}
                     <div className="flex items-center justify-center gap-2">
