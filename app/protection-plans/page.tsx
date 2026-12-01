@@ -43,6 +43,7 @@ import {
   Tag,
   WalletCards,
 } from "lucide-react";
+import FinanceHomeStrip from "@/components/home/FinanceStrip";
 /* Static Data */
 const essentialFeatures = [
   {
@@ -293,68 +294,8 @@ const ProtectionPlans = () => {
   </div>
 
   {/* Bottom Benefits Banner - Centered on Mobile/Tablet */}
-<div className="relative z-10 bg-[#e8f6fd]">
-  <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-center gap-6 px-5 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch lg:gap-0 lg:px-8 lg:py-8">
-    {/* Main Heading */}
-    <div className="flex w-full items-center justify-center text-center lg:justify-start lg:text-left">
-      <h2 className="text-[34px] font-bold leading-tight text-[#111827] sm:text-[28px] lg:font-extrabold">
-        The way car buying
-        <br />
-        <span className="italic text-brand-green">should</span> be.
-      </h2>
-    </div>
-
-    {/* One Price */}
-    <div className="flex w-full items-center justify-center border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:px-6">
-      <div className="flex w-[275px] sm:w-auto items-center gap-3 text-left">
-        <Tag className="h-14 w-14 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
-        <div>
-          <h3 className="text-2xl font-extrabold text-[#111827]">
-            One Price.
-          </h3>
-          <p className="mt-1 text-lg leading-4 text-[#374151]">
-            The price you see is
-            <br />
-            the price you pay.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    {/* Cash or Finance */}
-    <div className="flex w-full items-center justify-center border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:px-6">
-      <div className="flex w-[275px] sm:w-auto items-center gap-3 text-left">
-        <WalletCards className="h-14 w-14 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
-        <div>
-          <h3 className="text-2xl font-extrabold text-[#111827]">
-            Cash or Finance.
-          </h3>
-          <p className="mt-1 text-lg leading-4 text-[#374151]">
-            Same great price,
-            <br />
-            your way.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    {/* No Hidden Fees */}
-    <div className="flex w-full items-center justify-center border-t border-[#b7e5f7] pt-5 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0 lg:px-6">
-      <div className="flex w-[275px] sm:w-auto items-center gap-3 text-left">
-        <ShieldCheck className="h-14 w-14 lg:h-14 lg:w-14 shrink-0 text-brand-green" strokeWidth={1.7} />
-        <div>
-          <h3 className="text-2xl font-extrabold text-[#111827]">
-            No Hidden <br className="hidden lg:inline" /> Dealer Fees.
-          </h3>
-          <p className="mt-1 text-lg leading-4 text-[#374151]">
-            No surprise admin,
-            <br />
-            doc, or finance fees.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
+<div className="relative z-10 bg-[#e8f6fd] -mt-10 mb-5">
+ <FinanceHomeStrip/>
 </div>
 </section>
 
