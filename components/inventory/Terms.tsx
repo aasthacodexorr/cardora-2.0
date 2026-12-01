@@ -91,7 +91,7 @@ const Terms = ({ vehicle }: any) => {
                         {/* Package Features */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 lg:gap-2">
 
-                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
                                 <ShieldCheck
                                     size={45}
                                     strokeWidth={2}
@@ -106,7 +106,7 @@ const Terms = ({ vehicle }: any) => {
                                 </p>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
                                 <Award
                                     size={45}
                                     strokeWidth={2}
@@ -121,7 +121,7 @@ const Terms = ({ vehicle }: any) => {
                                 </p>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
                                 <CarFront
                                     size={45}
                                     strokeWidth={2}
@@ -136,7 +136,7 @@ const Terms = ({ vehicle }: any) => {
                                 </p>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-center gap-1.5">
+                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
                                 <RefreshCw
                                     size={45}
                                     strokeWidth={2}

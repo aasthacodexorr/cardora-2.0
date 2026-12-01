@@ -470,10 +470,9 @@ const CustomInfiniteHits = ({ hitComponent: HitComponent }: any) => {
         return aIsSold ? 1 : -1;
       }
       
-      // If both have same status, maintain original order by created_at (newer first)
-      const aCreated = new Date(a.created_at).getTime() || 0;
-      const bCreated = new Date(b.created_at).getTime() || 0;
-      return bCreated - aCreated;
+      // Preserve the search engine's order within each status group so the
+      // selected sort (for example, price low to high) remains effective.
+      return 0;
     });
   };
   
