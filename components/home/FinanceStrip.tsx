@@ -39,7 +39,7 @@ export default function FinanceHomeStrip() {
           <div className="hidden lg:block h-[105px] w-px bg-gray-200 shrink-0" />
 
           {/* Promises */}
-          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-5">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-2">
             {promises.map(({ icon: Icon, title, description }, index) => (
               <div
                 key={title}
@@ -50,7 +50,7 @@ export default function FinanceHomeStrip() {
                 }`}
               >
                 {/* Icon */}
-                <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-[54px] lg:h-[54px] shrink-0 flex items-center justify-center">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-[50px] lg:h-[50px] shrink-0 flex items-center justify-center">
                   <Icon
                     className="w-full h-full text-[#00A651]"
                     strokeWidth={1.9}
@@ -59,11 +59,11 @@ export default function FinanceHomeStrip() {
 
                 {/* Text */}
                 <div className="min-w-0">
-                  <h4 className="text-[20px] sm:text-[15px] lg:text-[18px] xl:text-[20px] font-extrabold text-[#10213A] leading-tight">
+                  <h4 className="text-[20px] sm:text-[15px] lg:text-[18px] xl:text-[19px] font-extrabold text-[#10213A] leading-tight">
                     {title}
                   </h4>
 
-                  <p className="mt-1 text-[16px] sm:text-[11px] lg:text-[12px] xl:text-[13px] text-[#526071] leading-snug">
+                  <p className="mt-1 text-[16px] sm:text-[11px] lg:text-[12px] xl:text-[14px] text-[#526071] leading-snug">
                     {description}
                   </p>
                 </div>

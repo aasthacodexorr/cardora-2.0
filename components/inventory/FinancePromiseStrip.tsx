@@ -24,7 +24,7 @@ const promises = [
 export default function FinancePromiseStrip() {
   return (
     <div className="w-full bg-white">
-      <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-3 lg:gap-4">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-3 lg:gap-4">
         <h3 className="shrink-0 text-[38px] sm:text-[14px] lg:text-[25px] font-bold lg:font-extrabold tracking-tight text-[#10213A] leading-tight">
           The way car buying
           <span className="text-[#00A651] italic ml-1">
@@ -32,7 +32,7 @@ export default function FinancePromiseStrip() {
           </span>
         </h3>
 
-        <div className="hidden sm:block h-10 w-px bg-gray-200 shrink-0" />
+        <div className="hidden sm:block h-24 w-px bg-gray-200 shrink-0" />
 
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-2">
             {promises.map(({ icon: Icon, title, description }, index) => (
