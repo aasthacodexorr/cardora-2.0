@@ -36,7 +36,7 @@ export default function FinanceHomeStrip() {
           </h3>
 
           {/* Desktop Divider */}
-          <div className="hidden lg:block h-[105px] w-px bg-gray-200 shrink-0" />
+          <div className="hidden lg:block h-[95px] w-px bg-gray-200 shrink-0" />
 
           {/* Promises */}
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-2">
