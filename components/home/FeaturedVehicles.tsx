@@ -25,7 +25,7 @@ export default function FeaturedVehicles() {
 
   const hasMoreThanThree = vehicles.length > 3;
   // Only duplicate if we have more than 3 vehicles to support infinite carousel looping
-  const displayVehicles =  [...vehicles, ...vehicles, ...vehicles]
+  const displayVehicles =  [...vehicles]
 
   useEffect(() => {
     const handleResize = () => {
@@ -172,13 +172,13 @@ export default function FeaturedVehicles() {
   if (loading || vehicles.length === 0) return null;
 
   return (
-    <section className="w-full bg-background mt-[36px] mb-[35px] overflow-hidden font-carmax">
-      <div className="max-w-[1280px] mx-auto px-4 md:px-3 py-10 lg:py-12 relative">
-        <h2 className="text-[28px] lg:text-[44px] lg:font-bold text-foreground tracking-tight text-center mb-12 lg:mb-8">
+    <section className="w-full bg-background mt-12 mb-0 lg:mt-[35px] lg:mb-[2px] overflow-hidden font-carmax">
+      <div className="max-w-[1280px] mx-auto px-1.5 md:px-3 py-0 lg:py-1 relative">
+        <h2 className="text-[22px] lg:text-[44px] px-4 font-bold text-foreground tracking-tight lg:text-center text-start mb-2 lg:mb-2">
           Shop featured vehicles
         </h2>
 
-        <div className="relative mt-5 lg:mt-0 px-4 md:px-0">
+        <div className="relative mt-3 lg:mt-0 px-4 md:px-0">
           {hasMoreThanThree && (
             <button
               onClick={() => scroll("left")}
@@ -203,7 +203,9 @@ export default function FeaturedVehicles() {
                   <div
                     key={`${v.inventory_id}-${index}`}
                     data-slide
-                    className="w-full shrink-0 snap-start px-2 md:w-1/2 md:px-3 lg:w-1/3"
+                    className={`${
+                      vehicles.length > 1 ? "w-1/2" : "w-full"
+                    } shrink-0 snap-start px-0 md:w-1/2 md:px-3 lg:w-1/3`}
                   >
                     <HitCard hit={v} showRecentlyViewedBadge={false} />
                   </div>
