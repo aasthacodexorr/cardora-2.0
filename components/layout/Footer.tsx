@@ -167,9 +167,16 @@ const Footer = () => {
           </div>
 
           {/* Column 2: About Us, Follow Us, Contact Us */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
             {[columns[2], columns[5]].map((col) => (
-              <div key={col.title}>
+              <div
+                key={col.title}
+                className={
+                  col.title === "Follow Us"
+                    ? "lg:col-start-2 lg:col-span-2 lg:-translate-x-[10%] lg:text-center"
+                    : ""
+                }
+              >
                 <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
                   {col.title}
                 </h3>
@@ -210,7 +217,7 @@ const Footer = () => {
               </div>
             ))}
 
-            <div>
+            <div className="lg:col-start-4">
               <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
                 Contact Us
               </h3>
