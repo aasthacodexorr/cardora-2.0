@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 interface MetadataGeneratorOptions {
   title: string;
+  ogTitle?: string;
   description: string;
   additionalReplacements?: Record<string, string>;
   canonicalPath?: string;
@@ -52,6 +53,9 @@ export async function generateMetadata(
   const safeD = getSafeDealershipConfig(appConfig.dealership);
 
   const title = replacePlaceholders(options.title, safeD, options.additionalReplacements);
+  const ogTitle = options.ogTitle
+    ? replacePlaceholders(options.ogTitle, safeD, options.additionalReplacements)
+    : title;
   const description = replacePlaceholders(options.description, safeD, options.additionalReplacements);
 
   let host = "www.cardora.ca";
@@ -86,7 +90,7 @@ export async function generateMetadata(
       follow: true,
     },
     openGraph: {
-      title,
+      title: ogTitle,
       description,
       url: canonicalUrl,
       siteName: options.siteName || safeD.dealership_name || "Cardora",
@@ -96,7 +100,7 @@ export async function generateMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: ogTitle,
       description,
       images: resolvedImages,
     },
