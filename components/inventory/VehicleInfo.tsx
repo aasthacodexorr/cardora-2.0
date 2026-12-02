@@ -268,14 +268,14 @@ export const PriceAndCTA = ({ vehicle }: any) => {
         <div className="mt-1 space-y-3">
           <QueryParamLink
             href={financeHref}
-            className="cursor-pointer my-3 font-bold w-full rounded-[10px] sm:rounded-[12px] border text-white py-[12px] sm:py-[6px] text-[15px] sm:text-[16px] hover:opacity-90 shadow-md transition-opacity bg-brand-btn-gradient border-brand-green block text-center"
+            className="cursor-pointer my-3 font-bold w-full rounded-[10px] sm:rounded-[12px] border text-white py-[12px] sm:py-[8px] text-[15px] sm:text-[16px] hover:opacity-90 shadow-md transition-opacity bg-brand-btn-gradient border-brand-green block text-center"
           >
             Get Pre-Approved
           </QueryParamLink>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="w-full bg-white cursor-pointer border-2 font-bold py-3 rounded-xl transition-colors text-[16px] sm:py-[6px] sm:text-[16px] border-brand-green-alpha text-price-green hover:bg-brand-green-alpha hover:text-white hover:border-brand-green-alpha"
+            className="w-full bg-white cursor-pointer border-2 font-bold py-3 rounded-xl transition-colors text-[16px] sm:py-[8px] sm:text-[16px] border-brand-green-alpha text-price-green hover:bg-brand-green-alpha hover:text-white hover:border-brand-green-alpha"
           >
             Request Info
           </button>
