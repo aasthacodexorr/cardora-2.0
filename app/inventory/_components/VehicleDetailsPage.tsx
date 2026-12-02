@@ -333,9 +333,11 @@ export default async function VehicleDetailsPage({
                         {/* Right column: sticky sidebar (desktop) */}
                         {showSidebar && (
                             <div className="hidden lg:block lg:w-[450px] xl:w-[450px] 2xl:w-[520px]">
-                                <div className="sticky top-6 h-fit space-y-5">
-                                    <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
-                                        <VehicleHeader vehicle={vehicle} />
+                                <div className="border border-gray-200 rounded-t-xl bg-white overflow-hidden">
+                                    <VehicleHeader vehicle={vehicle} />
+                                </div>
+                                <div className="sticky top-16 h-fit space-y-5">
+                                    <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
                                         <PriceAndCTA vehicle={vehicle} />
                                     </div>
                                     <Terms vehicle={vehicle} />
