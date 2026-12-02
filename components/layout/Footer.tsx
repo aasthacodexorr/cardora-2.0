@@ -74,7 +74,6 @@ const Footer = () => {
         { label: "Skip the Dealership", href: "/skip-the-dealership", external: false },
         { label: "Certified", href: "/certified", external: false },
         { label: "About Us", href: "/about-us", external: false },
-        { label: "Contact Us", href: "/contact-us", external: false },
       ],
     },
     {
@@ -86,6 +85,17 @@ const Footer = () => {
         { label: "Used Cars in Kitchener", href: "/inventory/used-cars-kitchener", external: false },
         { label: "Used Cars in Barrie", href: "/inventory/used-cars-barrie", external: false },
         { label: "Used Cars in Hamilton", href: "/inventory/used-cars-hamilton", external: false },
+      ],
+    },
+    {
+      title: "Sell My Car",
+      links: [
+        { label: "Sell My Car in Toronto", href: "/trade-in-my-car-in-toronto", external: false },
+        { label: "Sell My Car in Brampton", href: "/trade-in-my-car-in-brampton", external: false },
+        { label: "Sell My Car in Mississauga", href: "/trade-in-my-car-in-mississauga", external: false },
+        { label: "Sell My Car in Kitchener", href: "/trade-in-my-car-in-kitchener", external: false },
+        { label: "Sell My Car in Barrie", href: "/trade-in-my-car-in-barrie", external: false },
+        { label: "Sell My Car in Hamilton", href: "/trade-in-my-car-in-hamilton", external: false },
       ],
     },
     {
@@ -110,72 +120,117 @@ const Footer = () => {
       <div className="mx-auto max-w-[1600px] px-5 lg:px-10 pb-5">
 
         {/* Link columns grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10">
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
-                {col.title}
-              </h3>
-              <ul className="space-y-3">
-                {col.links.map((link) => (
-                  <li key={link.label}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[12px] uppercase text-white transition-colors"
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        className="text-[12px] uppercase text-white transition-colors"
-                        onClick={(e) => {
-                          if (
-                            pathname.startsWith("/inventory") &&
-                            link.href.startsWith("/inventory")
-                          ) {
-                            e.preventDefault();
-                            window.location.href = link.href;
-                          } else if (pathname === link.href || pathname === `${link.href}/`) {
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }
-                        }}
-                      >
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="space-y-10">
+          {/* Column 1: Popular Makes, Popular Car Types, Browse by Location, Sell My Car */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
+            {[columns[0], columns[1], columns[3], columns[4]].map((col) => (
+              <div key={col.title}>
+                <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+                  {col.title}
+                </h3>
+                <ul className="space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] uppercase text-white transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-[12px] uppercase text-white transition-colors"
+                          onClick={(e) => {
+                            if (
+                              pathname.startsWith("/inventory") &&
+                              link.href.startsWith("/inventory")
+                            ) {
+                              e.preventDefault();
+                              window.location.href = link.href;
+                            } else if (pathname === link.href || pathname === `${link.href}/`) {
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
 
-          {/* Contact / address column */}
-          <div>
-            <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
-              Contact Us
-            </h3>
-            <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 text-white/85 shrink-0 mt-0.5" />
-              
-              {/* Entire address element acts as a link now */}
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white block"
-              >
-                <address className="not-italic text-[15px] leading-relaxed cursor-pointer">
-                  {safeD.full_address_1.trim()},
-                  <br />
-                  {safeD.city_1}, {safeD.province_1}
-                  <br />
-                  {safeD.postal_code_1}
-                </address>
-              </a>
+          {/* Column 2: About Us, Follow Us, Contact Us */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
+            {[columns[2], columns[5]].map((col) => (
+              <div key={col.title}>
+                <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+                  {col.title}
+                </h3>
+                <ul className="space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] uppercase text-white transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-[12px] uppercase text-white transition-colors"
+                          onClick={(e) => {
+                            if (
+                              pathname.startsWith("/inventory") &&
+                              link.href.startsWith("/inventory")
+                            ) {
+                              e.preventDefault();
+                              window.location.href = link.href;
+                            } else if (pathname === link.href || pathname === `${link.href}/`) {
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <div>
+              <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+                Contact Us
+              </h3>
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-white/85 shrink-0 mt-0.5" />
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white block"
+                >
+                  <address className="not-italic text-[15px] leading-relaxed cursor-pointer">
+                    {safeD.full_address_1.trim()},
+                    <br />
+                    {safeD.city_1}, {safeD.province_1}
+                    <br />
+                    {safeD.postal_code_1}
+                  </address>
+                </a>
+              </div>
             </div>
           </div>
         </div>
