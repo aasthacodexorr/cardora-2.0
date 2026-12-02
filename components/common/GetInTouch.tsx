@@ -10,6 +10,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import callIcon from "@/assets/icons/call_icon.svg";
 import messageIcon from "@/assets/icons/message_icon.svg";
@@ -17,13 +18,18 @@ import envelopIcon from "@/assets/icons/envelop_icon.svg";
 import whatsappIcon from "@/assets/icons/whatsapp_icon.svg";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
+import { getTradeInLocationByPathname } from "@/lib/tradeInLocationPages";
 
 /*  Component */
 const GetInTouch = () => {
   const appConfig = useAppConfig();
+  const pathname = usePathname();
   const { BUSINESS_HOURS_SALES, BUSINESS_HOURS_SERVICES } = getConstants(appConfig);
   const [tab, setTab] = useState<"Sales" | "Service">("Sales");
   const d = appConfig.dealership;
+  const tradeInLocation = getTradeInLocationByPathname(pathname);
+  const sectionHeading =
+    tradeInLocation?.contactHeading ?? "Get in touch with us, we're here to help";
 
   /* Contact cards with mapped values from config */
   const contactCards = [
@@ -65,7 +71,7 @@ const GetInTouch = () => {
           {/* Left: business hours */}
           <div>
             <h2 className="text-[28px] lg:text-[30px] font-bold leading-tight max-[767px]:text-[20px]">
-              Get in touch with us, we're here to help
+              {sectionHeading}
             </h2>
 
             <div className="mt-8 rounded-xl bg-transparent p-[10px] border border-border-darkCharcoal">
