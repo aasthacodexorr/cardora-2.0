@@ -369,7 +369,7 @@ export default async function VehicleDetailsPage({
             </section>
 
             {/* Disclaimers & Info banner footer base */}
-            <div className="w-full text-left text-xs md:text-[12px] px-3 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-16 italic text-black">
+            <div className="w-full text-left text-xs md:text-[12px] px-3 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-28 md:pb-16 italic text-black">
                 <div className="max-w-[1440px] xl:max-w-[1600px] mx-auto">
                     Every reasonable effort is made to ensure the accuracy of the information listed above. Vehicle pricing, incentives, options (including standard equipment), and technical specifications listed for the {vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim} may not match the exact vehicle displayed. {appConfig.site.inventory_pricing_verbage} Please confirm with a sales representative the accuracy of this information.
                 </div>

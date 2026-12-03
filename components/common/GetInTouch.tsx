@@ -70,7 +70,7 @@ const GetInTouch = () => {
 
           {/* Left: business hours */}
           <div>
-            <h2 className="text-[28px] lg:text-[30px] font-bold leading-tight max-[767px]:text-[20px]">
+            <h2 className="text-[28px] lg:text-[30px] font-bold leading-tight max-[767px]:text-[24px]">
               {sectionHeading}
             </h2>
 

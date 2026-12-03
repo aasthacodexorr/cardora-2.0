@@ -114,12 +114,12 @@ export default function RecentlyViewedVehicles() {
             </h2>
           </div>
 
-          <div className="px-4 md:px-0">
+          <div>
             <div className="flex overflow-x-auto pb-4 pt-1 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain">
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="w-full shrink-0 snap-start px-2 md:w-1/2 md:px-0 lg:w-1/3"
+                  className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/3"
                 >
                   <div className="h-[380px] animate-pulse rounded-2xl border border-border/40 bg-card p-4" />
                 </div>
@@ -168,7 +168,7 @@ export default function RecentlyViewedVehicles() {
           )}
         </div>
 
-        <div className="px-4 md:px-0">
+        <div>
           <div
             ref={carouselRef}
             className="flex overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain"
@@ -177,7 +177,7 @@ export default function RecentlyViewedVehicles() {
               <div
                 key={String(vehicle.inventory_id ?? vehicle.id ?? index)}
                 data-card-item
-                className="w-full shrink-0 snap-start px-2 md:w-1/2 md:px-3 lg:w-1/3"
+                className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/3 lg:px-3"
               >
                 <HitCard
                   hit={vehicle}
