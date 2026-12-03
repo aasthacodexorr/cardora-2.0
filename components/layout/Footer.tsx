@@ -125,7 +125,7 @@ const Footer = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
             {[columns[0], columns[1], columns[3], columns[4]].map((col) => (
               <div key={col.title}>
-                <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+                <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
                   {col.title}
                 </h3>
                 <ul className="space-y-3">
@@ -136,14 +136,14 @@ const Footer = () => {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[12px] uppercase text-white transition-colors"
+                          className="text-[16px] uppercase text-white transition-colors"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="text-[12px] uppercase text-white transition-colors"
+                          className="text-[16px] uppercase text-white transition-colors"
                           onClick={(e) => {
                             if (
                               pathname.startsWith("/inventory") &&
@@ -177,10 +177,16 @@ const Footer = () => {
                     : ""
                 }
               >
-                <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+                <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
                   {col.title}
                 </h3>
-                <ul className="space-y-3">
+                <ul
+                  className={
+                    col.title === "Follow Us"
+                      ? "w-fit mx-0 space-y-3 text-start lg:mx-auto"
+                      : "space-y-3"
+                  }
+                >
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {link.external ? (
@@ -188,14 +194,14 @@ const Footer = () => {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[12px] uppercase text-white transition-colors"
+                          className="text-[16px] uppercase text-white transition-colors text-start"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="text-[12px] uppercase text-white transition-colors"
+                          className="text-[16px] uppercase text-white transition-colors text-start"
                           onClick={(e) => {
                             if (
                               pathname.startsWith("/inventory") &&
@@ -218,18 +224,18 @@ const Footer = () => {
             ))}
 
             <div className="lg:col-start-4">
-              <h3 className="text-[13px] font-bold tracking-[1px] uppercase mb-5 text-white">
+              <h3 className="text-[18px] font-bold tracking-[1px] uppercase mb-5 text-white">
                 Contact Us
               </h3>
               <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-white/85 shrink-0 mt-0.5" />
+                <MapPin className="h-7 w-7 text-white/85 shrink-0 mt-0.5" />
                 <a
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white block"
                 >
-                  <address className="not-italic text-[15px] leading-relaxed cursor-pointer">
+                  <address className="not-italic text-[18px] leading-relaxed cursor-pointer">
                     {safeD.full_address_1.trim()},
                     <br />
                     {safeD.city_1}, {safeD.province_1}
@@ -248,7 +254,7 @@ const Footer = () => {
       </div>
 
       {/* Copyright bar */}
-      <div className="pt-6 px-10 pb-5 flex flex-col md:flex-row gap-4 justify-between max-[767px]:justify-center max-[767px]:items-center">
+      <div className="pt-6 px-8 lg:px-10 pb-5 flex flex-col md:flex-row gap-4 justify-between max-[767px]:justify-center max-[767px]:items-center">
         <div className="text-[13px] text-white uppercase text-center md:text-start">
           © {new Date().getFullYear()} {safeD.dealership_name}. <br />
           <span className="flex items-center gap-2">

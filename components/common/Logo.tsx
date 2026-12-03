@@ -24,7 +24,7 @@ const Logo = () => {
       src={localLogo}
       alt={`${safeD.dealership_name} Logo`}
       width={200}
-      height={60}
+      height={43}
       priority
       className="h-[48px] w-auto object-contain"
     />
