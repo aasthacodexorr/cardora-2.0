@@ -174,7 +174,7 @@ export default function FeaturedVehicles() {
   return (
     <section className="w-full bg-background mt-12 mb-0 lg:mt-[35px] lg:mb-[2px] overflow-hidden font-carmax">
       <div className="max-w-[1280px] mx-auto px-1.5 md:px-3 py-0 lg:py-1 relative">
-        <h2 className="text-[22px] lg:text-[44px] px-4 font-bold text-foreground tracking-tight lg:text-center text-start mb-2 lg:mb-2">
+        <h2 className="font-sans text-left text-[28px] lg:text-[44px] px-4 font-bold text-foreground tracking-tight  text-start mb-2 lg:mb-2">
           Shop featured vehicles
         </h2>
 
@@ -194,9 +194,7 @@ export default function FeaturedVehicles() {
             className="flex overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain"
           >
             <div
-              className={`flex w-full py-2 ${
-                !hasMoreThanThree && vehicles.length === 1 ? "justify-center" : ""
-              }`}
+              className="flex w-full py-2"
             >
               {displayVehicles.map((v, index) => {
                 return (
