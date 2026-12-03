@@ -31,6 +31,7 @@ import VehicleSpecificationsAccordion from "@/components/inventory/Faq";
 import Terms from "@/components/inventory/Terms";
 import AboutVehicle from "@/components/inventory/AboutVehicle";
 import { PriceAndCTA, VehicleHeader } from "@/components/inventory/VehicleInfo";
+import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 import CoverageModal from "@/components/inventory/CoverageModal";
 import TradeInLink from "@/components/inventory/TradeInLink";
 import RecentlyViewedTracker from "@/components/inventory/RecentlyViewedTracker";
@@ -204,18 +205,23 @@ export default async function VehicleDetailsPage({
             <section className="w-full bg-background lg:mt-24">
                 <div className="w-full pt-[2px] flex-1  mx-auto">
                     {/* SECTION ROW: Controls the boundaries of the sticky sidebar */}
-                    <div className="flex flex-col gap-8 max-w-[1440px] mt-10 xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full">
+                    <div className="flex flex-col gap-8 max-w-[1440px] mt-7 lg:mt-2 xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full">
 
                         {/* Left column: gallery + specs + description */}
                         <div className={`flex flex-col gap-8 items-start flex-1 w-full ${showSidebar ? "lg:flex-1" : "mx-auto"}`}>
                             {/* Image gallery */}
-                            <ImageGallery
-                                images={images}
-                                title={titleText}
-                                inventoryId={id}
-                                isSold={isSold}
-                                centered={!showSidebar}
-                            />
+                            <div className="w-full">
+                                <div className="flex justify-end lg:hidden">
+                                    <VDPWishlistButton vehicle={vehicle} className="!pb-2" />
+                                </div>
+                                <ImageGallery
+                                    images={images}
+                                    title={titleText}
+                                    inventoryId={id}
+                                    isSold={isSold}
+                                    centered={!showSidebar}
+                                />
+                            </div>
 
                             <div className="text-[12px] font-light border-b border-gray-200">
                                 <p>
@@ -369,7 +375,7 @@ export default async function VehicleDetailsPage({
             </section>
 
             {/* Disclaimers & Info banner footer base */}
-            <div className="w-full text-left text-xs md:text-[12px] px-3 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-28 md:pb-16 italic text-black">
+            <div className="w-full text-left text-xs md:text-[12px] px-3 md:px-10 bg-neutral-mediumDarkGray/10 pt-10 pb-16 md:pb-16 italic text-black">
                 <div className="max-w-[1440px] xl:max-w-[1600px] mx-auto">
                     Every reasonable effort is made to ensure the accuracy of the information listed above. Vehicle pricing, incentives, options (including standard equipment), and technical specifications listed for the {vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim} may not match the exact vehicle displayed. {appConfig.site.inventory_pricing_verbage} Please confirm with a sales representative the accuracy of this information.
                 </div>
