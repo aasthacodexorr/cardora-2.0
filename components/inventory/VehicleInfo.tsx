@@ -311,10 +311,9 @@ export const PriceAndCTA = ({ vehicle }: any) => {
 // 2. This sub-component stays completely decoupled and lightweight
 export const VehicleHeader = ({ vehicle }: any) => (
   <div className="relative rounded-t-xl px-5 py-10 lg:py-5 text-center w-full bg-light-blue tracking-wide">
-    <VDPWishlistButton
-      vehicle={vehicle}
-      className="absolute top-1 right-2 !p-2 "
-    />
+    <div className="absolute top-1 right-2 hidden lg:block">
+      <VDPWishlistButton vehicle={vehicle} className="!p-2" />
+    </div>
     <h1 className="px- text-[30px] font-bold text-gray-900 leading-tight tracking-wide">
       {vehicle?.year} {vehicle?.make} {vehicle?.model}
     </h1>
