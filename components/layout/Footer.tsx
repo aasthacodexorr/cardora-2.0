@@ -16,7 +16,13 @@ import { useAppConfig } from "@/app/providers";
 import { usePathname } from "next/navigation";
 import { fallbackValue, defaultAppConfig } from "@/lib/appConfig";
 
-import { POPULAR_MAKES, POPULAR_CAR_TYPES, getMakeUrl, getInventoryUrlByRefinement } from "@/lib/inventoryUrls";
+import {
+  POPULAR_MAKES,
+  POPULAR_CAR_TYPES,
+  getMakeUrl,
+  getInventoryUrlByRefinement,
+  isVehicleDetailSlug,
+} from "@/lib/inventoryUrls";
 import { getConstants } from "@/constants";
 import { GetInTouch } from "../common";
 
@@ -112,6 +118,11 @@ const Footer = () => {
   // FIX: Prioritize the share link (address_1_bar) over the embed url for redirection
   const mapsUrl = safeD.address_1_bar || safeD.address_2_bar || safeD.address_map_url_1;
   const pathname = usePathname();
+  const isVehicleDetailsPage = isVehicleDetailSlug(
+    pathname.startsWith("/inventory/")
+      ? pathname.slice("/inventory/".length).split("/")
+      : []
+  );
 
   return (
     <>
@@ -254,7 +265,11 @@ const Footer = () => {
       </div>
 
       {/* Copyright bar */}
-      <div className="pt-6 px-8 lg:px-10 pb-5 flex flex-col md:flex-row gap-4 justify-between max-[767px]:justify-center max-[767px]:items-center">
+      <div
+        className={`pt-6 px-8 lg:px-10 flex flex-col md:flex-row gap-4 justify-between max-[767px]:justify-center max-[767px]:items-center ${
+          isVehicleDetailsPage ? "pb-24 lg:pb-5" : "pb-5"
+        }`}
+      >
         <div className="text-[13px] text-white uppercase text-center md:text-start">
           © {new Date().getFullYear()} {safeD.dealership_name}. <br />
           <span className="flex items-center gap-2">
