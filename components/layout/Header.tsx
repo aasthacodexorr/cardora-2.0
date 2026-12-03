@@ -55,7 +55,7 @@ const Header = () => {
     <>
       {/*  Desktop Header */}
       <header className={`hidden lg:block fixed top-0 z-50 w-full shadow-[0_2px_10px_rgba(0,0,0,0.05)] px-8 bg-white`}>
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between py-[12px]">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between py-[18px] ">
 
           {/* Logo */}
           <div className="flex-[0.2] [&_img]:w-full [&_img]:object-[initial] [&_img]:h-auto [&_img]:max-w-[165px]">
@@ -118,13 +118,13 @@ const Header = () => {
       </header>
 
       {/*  Mobile Header */}
-      <div className="lg:hidden h-[86px]" aria-hidden="true" />
+      <div className="lg:hidden h-[86px" aria-hidden="true" />
 
       <header className="lg:hidden fixed top-0 left-0 w-full shadow-none z-50 bg-neutral-offWhite">
         {pathname === "/certified" ? (
           <>
             {/* Cardora Quality - Compact mobile header */}
-            <div className="flex items-center justify-between pl-[12px] pr-[20px] py-[8px]">
+            <div className="flex items-center justify-between pl-[12px] pr-[20px] py-[18px]">
               {/* Logo */}
               <Link
                 href="/"
@@ -255,12 +255,12 @@ const Header = () => {
         ) : (
           <>
             {/* Existing mobile header */}
-            <div className="flex items-center justify-between pl-[12px] pr-[29px] py-[5px]">
+            <div className="flex items-center justify-between pl-[12px] pr-[29px] py-[18px]">
               {/* Logo */}
               <Link
                 href="/"
                 aria-label="Cardora home"
-                className="[&_img]:max-w-[125px] [&_img]:h-auto"
+                className="[&_img]:max-w-[145px] [&_img]:h-auto"
               >
                 <Logo />
               </Link>
