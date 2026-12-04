@@ -96,12 +96,12 @@ const Footer = () => {
     {
       title: "Sell My Car",
       links: [
-        { label: "Sell My Car in Toronto", href: "/trade-in-my-car-in-toronto", external: false },
-        { label: "Sell My Car in Brampton", href: "/trade-in-my-car-in-brampton", external: false },
-        { label: "Sell My Car in Mississauga", href: "/trade-in-my-car-in-mississauga", external: false },
-        { label: "Sell My Car in Kitchener", href: "/trade-in-my-car-in-kitchener", external: false },
-        { label: "Sell My Car in Barrie", href: "/trade-in-my-car-in-barrie", external: false },
-        { label: "Sell My Car in Hamilton", href: "/trade-in-my-car-in-hamilton", external: false },
+        { label: "Sell My Car in Toronto", href: "/Sell-my-car-toronto", external: false },
+        { label: "Sell My Car in Brampton", href: "/Sell-my-car-brampton", external: false },
+        { label: "Sell My Car in Mississauga", href: "/Sell-my-car-mississauga", external: false },
+        { label: "Sell My Car in Kitchener", href: "/Sell-my-car-kitchener", external: false },
+        { label: "Sell My Car in Barrie", href: "/Sell-my-car-barrie", external: false },
+        { label: "Sell My Car in Hamilton", href: "/Sell-my-car-hamilton", external: false },
       ],
     },
     {

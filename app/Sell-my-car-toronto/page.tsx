@@ -7,6 +7,6 @@ export async function generateMetadata() {
   return generateTradeInLocationMetadata("toronto");
 }
 
-export default function TradeInTorontoPage() {
+export default function SellMyCarTorontoPage() {
   return <TradeInLocationPage cityKey="toronto" />;
 }

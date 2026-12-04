@@ -8,6 +8,7 @@ export { HitCard, type HitCardProps, type HitCardHit } from "./HitCard";
 export { RecentlyViewedTag } from "./RecentlyViewedTag";
 export { ImageGallery } from "./ImageGallery";
 export { default as AboutVehicle } from "./AboutVehicle";
+export { default as AskAnythingCard } from "./AskAnythingCard";
 export { default as Faq }  from "./Faq";
 export { default as FinanceCalculator } from "./FinanceCalculator";
 export { default as Terms } from "./Terms";
