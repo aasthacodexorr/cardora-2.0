@@ -86,4 +86,8 @@ declare module 'lucide-react' {
   export const WalletCards:Icon;
   export const Timer:Icon;
   export const Handshake:Icon;
+  export const ArrowUp:Icon;
+  export const CheckCircle2:Icon;
+  export const Headset:Icon;
+  export const Send:Icon;
 }

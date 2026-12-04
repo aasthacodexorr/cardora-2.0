@@ -1,7 +1,7 @@
 /* =========================
    Trade-In Page View (Shared)
    Renders the Sell / Trade-In page for both the main /trade-in-my-car route
-   and city-specific /trade-in-my-car-in-{city} location pages.
+   and city-specific /Sell-my-car-{city} location pages.
 ========================= */
 
 "use client";
