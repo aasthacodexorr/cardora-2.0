@@ -30,6 +30,7 @@ import Image from "next/image";
 import VehicleSpecificationsAccordion from "@/components/inventory/Faq";
 import Terms from "@/components/inventory/Terms";
 import AboutVehicle from "@/components/inventory/AboutVehicle";
+import AskAnythingCard from "@/components/inventory/AskAnythingCard";
 import { PriceAndCTA, VehicleHeader } from "@/components/inventory/VehicleInfo";
 import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 import CoverageModal from "@/components/inventory/CoverageModal";
@@ -236,11 +237,12 @@ export default async function VehicleDetailsPage({
 
                             {/* vehicle header on mobile */}
                             <div className={`flex justify-center w-full lg:hidden -mt-4`}>
-                                <div className="w-full">
+                                <div className="w-full space-y-5">
                                     <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
                                         <VehicleHeader vehicle={vehicle} />
                                         <PriceAndCTA vehicle={vehicle} />
                                     </div>
+                                    <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </div>
                             </div>
@@ -346,6 +348,7 @@ export default async function VehicleDetailsPage({
                                     <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
                                         <PriceAndCTA vehicle={vehicle} />
                                     </div>
+                                    <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </div>
                             </div>
