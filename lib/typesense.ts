@@ -11,7 +11,6 @@ import {
   isFeatureMatch,
 } from "@/constants/popularFeatures";
 import type { PopularFeatureTag } from "@/types/vehicle";
-import { dedupeInventoryRecords } from "@/lib/inventoryRecords";
 import {
   parseMakeModelSelections,
   readRouteState,
@@ -163,7 +162,7 @@ function getMakeModelBranches(request: any) {
       facetFilters: withoutMakeOrModel,
       filters: [params.filters, branchFilter].filter(Boolean).join(" && "),
       page: 0,
-      perPage: Math.max(perPage, 1) * (page + 1),
+      perPage: Math.max(perPage, 1) * Math.max(page, 1),
     },
   }));
 }
@@ -174,14 +173,8 @@ function mergeSearchResults(results: any[], request: any, branchCount: number) {
   const params = request.params || {};
   const page = Number(params.page) || 0;
   const perPage = Number(params.hitsPerPage || params.perPage) || 20;
-  const allHits = results.flatMap((result) => result.hits || []);
-  const hits = dedupeInventoryRecords(allHits);
-  const duplicateHits = allHits.length - hits.length;
-  const nbHits = Math.max(
-    0,
-    results.reduce((total, result) => total + (result.nbHits || 0), 0) -
-      duplicateHits
-  );
+  const hits = results.flatMap((result) => result.hits || []);
+  const nbHits = results.reduce((total, result) => total + (result.nbHits || 0), 0);
 
   const facets = new Map<string, Record<string, number>>();
   results.forEach((result) => {
