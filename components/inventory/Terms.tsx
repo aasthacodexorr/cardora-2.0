@@ -90,43 +90,43 @@ const Terms = ({ vehicle }: any) => {
 
                         {/* Package Features */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="flex min-h-[72px] items-center gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E7F8EE]">
-                                    <ShieldCheck size={27} strokeWidth={2} className="text-[#00A651]" />
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex w-10 h-10 lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <ShieldCheck size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-bold leading-tight text-[#10213A]">Optimum Safety Certification</p>
-                                    <p className="mt-1 text-[10px] leading-tight text-[#526071]">Complete inspection for your peace of mind</p>
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">Optimum Safety Certification</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Complete inspection for your peace of mind</p>
                                 </div>
                             </div>
 
-                            <div className="flex min-h-[72px] items-center gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E7F8EE]">
-                                    <Award size={27} strokeWidth={2} className="text-[#00A651]" />
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <Award size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-bold leading-tight text-[#10213A]">6-Month / 10,000 km Warranty</p>
-                                    <p className="mt-1 text-[10px] leading-tight text-[#526071]">Coverage when you need it most</p>
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">6-Month / 10,000 km Warranty</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Coverage when you need it most</p>
                                 </div>
                             </div>
 
-                            <div className="flex min-h-[72px] items-center gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E7F8EE]">
-                                    <CarFront size={27} strokeWidth={2} className="text-[#00A651]" />
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <CarFront size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-bold leading-tight text-[#10213A]">24-Hour Roadside Assistance</p>
-                                    <p className="mt-1 text-[10px] leading-tight text-[#526071]">Help anytime, anywhere</p>
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">24-Hour Roadside Assistance</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Help anytime, anywhere</p>
                                 </div>
                             </div>
 
-                            <div className="flex min-h-[72px] items-center gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E7F8EE]">
-                                    <RefreshCw size={27} strokeWidth={2} className="text-[#00A651]" />
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <RefreshCw size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-bold leading-tight text-[#10213A]">10-Day Exchange Program</p>
-                                    <p className="mt-1 text-[10px] leading-tight text-[#526071]">Drive with confidence</p>
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">10-Day Exchange Program</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Drive with confidence</p>
                                 </div>
                             </div>
                         </div>
