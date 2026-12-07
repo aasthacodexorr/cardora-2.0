@@ -47,6 +47,7 @@ import {
     mockWarrantyData,
 } from "@/data/mockVehiclePhase2";
 import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
+import StickyVehicleSidebar from "@/components/inventory/StickyVehicleSidebar";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -341,16 +342,18 @@ export default async function VehicleDetailsPage({
                         {/* Right column: sticky sidebar (desktop) */}
                         {showSidebar && (
                             <div className="hidden lg:block lg:w-[450px] xl:w-[450px] 2xl:w-[520px]">
-                                <div className="border border-gray-200 rounded-t-xl bg-white overflow-hidden">
-                                    <VehicleHeader vehicle={vehicle} />
-                                </div>
-                                <div className="sticky top-16 h-fit space-y-5">
-                                    <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
-                                        <PriceAndCTA vehicle={vehicle} />
+                                <StickyVehicleSidebar>
+                                    <div>
+                                        <div className="border border-gray-200 rounded-t-xl bg-white overflow-hidden">
+                                            <VehicleHeader vehicle={vehicle} />
+                                        </div>
+                                        <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
+                                            <PriceAndCTA vehicle={vehicle} />
+                                        </div>
                                     </div>
                                     <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
-                                </div>
+                                </StickyVehicleSidebar>
                             </div>
                         )}
                     </div>
