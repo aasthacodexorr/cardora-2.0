@@ -214,6 +214,8 @@ const HeroSearchPanelContent = () => {
     const value = event.target.value;
     setSearchQuery(value);
     setShowDropdown(true);
+    setSuggestions([]);
+    setIsLoading(Boolean(value.trim()));
 
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     requestControllerRef.current?.abort();
@@ -346,61 +348,77 @@ const HeroSearchPanelContent = () => {
     <div
       className={`relative w-full max-w-[820px] ${showDropdown ? "z-[60]" : "z-20"}`}
     >
-      <div ref={searchPanelRef} className="relative">
-        <div
-          className={`relative rounded-[24px] bg-white p-2.5 sm:p-3 ${
+      <div
+        ref={searchPanelRef}
+        className={`relative rounded-[24px] ${
+          showDropdown
+            ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+            : ""
+        }`}
+      >
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSearch();
+          }}
+          className={`flex items-center gap-2 border border-gray-200 bg-white p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,166,81,0.15)] sm:pl-5 ${
             showDropdown
-              ? "rounded-b-none shadow-none"
-              : "shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+              ? "rounded-t-[24px] rounded-b-none border-b-0"
+              : "rounded-full"
           }`}
         >
-          <form
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              handleSearch();
-            }}
-            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,166,81,0.15)] sm:pl-5"
+          <Search aria-hidden="true" size={20} className="shrink-0 text-gray-500" />
+          <input
+            type="search"
+            role="combobox"
+            aria-label="Search available vehicles by year, make, or model"
+            aria-expanded={showDropdown}
+            aria-controls={
+              !showDropdown
+                ? undefined
+                : searchQuery.trim()
+                ? "home-vehicle-suggestions"
+                : "home-search-dropdown"
+            }
+            placeholder="Search by year, make, or model"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onFocus={() => setShowDropdown(true)}
+            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:py-3.5 sm:text-base"
+          />
+          <button
+            type="submit"
+            aria-label="Search cars"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#00A651] bg-[#00A651] text-white transition-colors hover:bg-gray-200 hover:text-[#00A651] sm:h-12 sm:w-12"
           >
-            <Search aria-hidden="true" size={20} className="shrink-0 text-gray-500" />
-            <input
-              type="search"
-              role="combobox"
-              aria-label="Search available vehicles by year, make, or model"
-              aria-expanded={showDropdown}
-              aria-controls={
-                !showDropdown
-                  ? undefined
-                  : searchQuery.trim()
-                  ? "home-vehicle-suggestions"
-                  : "home-search-dropdown"
-              }
-              placeholder="Search by year, make, or model"
-              value={searchQuery}
-              onChange={handleInputChange}
-              onFocus={() => setShowDropdown(true)}
-              className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:py-3.5 sm:text-base"
-            />
-            <button
-              type="submit"
-              aria-label="Search cars"
-              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#00A651] bg-[#00A651] text-white transition-colors hover:bg-gray-200 hover:text-[#00A651] sm:h-12 sm:w-12"
-            >
-              <ArrowRight size={20} />
-            </button>
-          </form>
-        </div>
+            <ArrowRight size={20} />
+          </button>
+        </form>
 
         {showDropdown && searchQuery.trim() && (
           <div
             id="home-vehicle-suggestions"
             role="listbox"
             aria-label="Available vehicle suggestions"
-            className="absolute left-0 right-0 top-full z-50 max-h-[340px] overflow-y-auto rounded-b-[24px] bg-white px-2 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.2)] sm:px-3"
+            className="absolute left-0 right-0 top-full z-[70] max-h-[340px] overflow-y-auto rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-2 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-3"
           >
             <p className="mb-1 px-3 text-xs font-medium text-gray-400">
-              {isLoading ? "Finding available vehicles..." : "Suggestions"}
+              Suggestions
             </p>
+            {isLoading && (
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => handleSearch()}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-gray-900 transition-colors hover:bg-gray-100"
+              >
+                <Search size={16} aria-hidden="true" className="shrink-0 text-gray-500" />
+                <span>Search for &quot;{searchQuery.trim()}&quot;</span>
+              </button>
+            )}
             {!isLoading && suggestions.length === 0 && (
               <p className="px-3 py-3 text-sm text-gray-500">
                 No available vehicles found. Try another make or model.
@@ -420,9 +438,6 @@ const HeroSearchPanelContent = () => {
                   <Search size={16} aria-hidden="true" className="shrink-0 text-[#00A651]" />
                   <span className="truncate">{suggestion.label}</span>
                 </span>
-                <span className="shrink-0 text-xs capitalize text-gray-500">
-                  {suggestion.kind}
-                </span>
               </button>
             ))}
           </div>
@@ -432,7 +447,7 @@ const HeroSearchPanelContent = () => {
           <div
             id="home-search-dropdown"
             aria-label="Search suggestions"
-            className="absolute left-0 right-0 top-full z-50 rounded-b-[24px] bg-white px-3 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.2)] sm:px-4"
+            className="absolute left-0 right-0 top-full z-[70] rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-3 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-4"
           >
             {recentSearches.length > 0 && (
               <div className="mb-4">
