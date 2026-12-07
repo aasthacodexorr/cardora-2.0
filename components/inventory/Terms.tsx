@@ -89,68 +89,46 @@ const Terms = ({ vehicle }: any) => {
                         </div>
 
                         {/* Package Features */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-5 lg:gap-2">
-
-                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
-                                <ShieldCheck
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    Optimum
-                                    <br />
-                                    Safety
-                                    <br />
-                                    Certification
-                                </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex w-10 h-10 lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <ShieldCheck size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">Optimum Safety Certification</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Complete inspection for your peace of mind</p>
+                                </div>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
-                                <Award
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    5-Month /
-                                    <br />
-                                    10,000 km
-                                    <br />
-                                    Warranty
-                                </p>
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <Award size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">6-Month / 10,000 km Warranty</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Coverage when you need it most</p>
+                                </div>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
-                                <CarFront
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    24-Hour
-                                    <br />
-                                    Roadside
-                                    <br />
-                                    Assistance
-                                </p>
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <CarFront size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">24-Hour Roadside Assistance</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Help anytime, anywhere</p>
+                                </div>
                             </div>
 
-                            <div className="flex lg:flex-col items-center justify-center text-start lg:text-center gap-1.5">
-                                <RefreshCw
-                                    size={45}
-                                    strokeWidth={2}
-                                    className="text-[#00A651] w-10 h-10 lg:w-[45px] lg:h-[45px]"
-                                />
-                                <p className="text-[12px] lg:text-[14px] font-bold text-[#10213A] leading-[1.25]">
-                                    10-Day
-                                    <br />
-                                    Exchange
-                                    <br />
-                                    Program
-                                </p>
+                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
+                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
+                                    <RefreshCw size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">10-Day Exchange Program</p>
+                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Drive with confidence</p>
+                                </div>
                             </div>
-
                         </div>
 
                         {/* Learn More */}
@@ -246,19 +224,11 @@ const Terms = ({ vehicle }: any) => {
                             aria-modal="true"
                             aria-labelledby="essential-package-title"
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-3 sm:p-4 shadow-2xl"
+                            className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-3  shadow-2xl"
                         >
 
                             {/* Header */}
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                    <img
-                                        src="/cardora-logo.png"
-                                        alt="Cardora Logo"
-                                        className="w-[125px] h-11 sm:w-[150px] sm:h-14 lg:w-full lg:h-14 object-contain object-left"
-                                    />
-                                </div>
-
+                            <div className="flex items-center justify-end gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setShowEssentialModal(false)}
