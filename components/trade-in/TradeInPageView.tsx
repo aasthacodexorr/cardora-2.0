@@ -22,7 +22,27 @@ const STEP_ICONS = [CarFrontIcon, FileText, Mail, CalendarCheck];
 const DEFAULT_STEPS = [
   {
     title: "Find your car",
-    description: "Enter your VIN or vehicle details to find the car you want to sell or trade.",
+    duration: "About 1 minute",
+    description:
+      "Enter your VIN or vehicle details to find the car you want to sell or trade.",
+  },
+  {
+    title: "Tell us about your car",
+    duration: "About 4 minutes",
+    description:
+      "Answer some quick questions about your car and its condition, and provide your details so we can contact you.",
+  },
+  {
+    title: "We'll send you an offer",
+    duration: "About 2 minutes",
+    description:
+      "If no additional information is required, you'll receive our offer for your car in one business day.",
+  },
+  {
+    title: "Book an inspection and get paid",
+    duration: "About 1 minute",
+    description:
+      "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
   },
   {
     title: "Tell us about your car",
@@ -205,7 +225,7 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
     locationData?.howItWorks.imageAlt ?? "Customer trading in their car at cardora";
   const steps = locationData?.howItWorks.steps ?? DEFAULT_STEPS;
   const faqHeading =
-    locationData?.faq.heading ?? "Popular sell or trade in questions";
+    locationData?.faq.heading ?? "Frequently asked";
   const faqs = locationData?.faq.items ?? DEFAULT_FAQS;
 
   return (
@@ -431,38 +451,82 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
               variants={slideInLeft}
               className="w-full h-[500px] md:h-full"
             >
-              <Image
-                src={sell}
-                alt={howItWorksAlt}
-                width={1280}
-                height={1896}
-                loading="lazy"
-                className="h-full w-full rounded-[24px] md:rounded-[32px] object-cover"
-              />
-            </motion.div>
+              <TopViewCar className="w-[46px] md:w-[58px] h-auto" />
+            </div>
 
-            {/* Right Column: Static Content Block */}
-            <div className="lg:pr-16">
-              <h2 className="text-[28px] md:text-[36px] font-bold tracking-tight text-zinc-900 lg:text-[44px]">
-                {howItWorksHeading}
-              </h2>
+            {steps.map((step, index) => {
+              const isRight = index % 2 === 1;
+              const isLast = index === steps.length - 1;
+              return (
+                <motion.div
+                  key={step.title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-60px" }}
+                  variants={fadeInUp}
+                  transition={{ delay: index * 0.08 }}
+                  className={`relative z-[1] grid items-center grid-cols-[76px_1fr] md:grid-cols-[1fr_120px_1fr] ${
+                    isLast ? "mb-0" : "mb-10 md:mb-20"
+                  }`}
+                >
+                  <div
+                    className={`col-start-2 rounded-2xl bg-white border border-zinc-200/80 p-6 sm:p-7 shadow-[0_12px_40px_-20px_rgba(13,13,17,0.12)] ${
+                      isRight ? "md:col-start-3" : "md:col-start-1"
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-[17px] mb-3.5">
+                      {index + 1}
+                    </div>
+                    <h3 className="text-[19px] md:text-[22px] font-bold tracking-tight text-zinc-900">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-[15px] md:text-[17px] leading-relaxed text-zinc-600">
+                      {step.description}
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/25 px-3 py-1.5 text-xs font-bold text-zinc-900">
+                      <Clock className="w-3 h-3 text-primary" />
+                      {step.duration}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-              <div className="mt-4 space-y-4">
-                {steps.map((step, index) => {
-                  const Icon = STEP_ICONS[index] ?? CarFrontIcon;
-                  return (
-                    <div
-                      key={step.title}
-                      className="flex items-start justify-between rounded-2xl border border-zinc-100 bg-white px-4 md:px-6 py-4 shadow-lg gap-4"
-                    >
-                      <div>
-                        <h3 className="text-[19px] md:text-[22px] font-bold text-zinc-900">
-                          {step.title}
-                        </h3>
-                        <p className="text-[15px] md:text-[17px] leading-relaxed text-black mt-1">
-                          {step.description}
-                        </p>
-                      </div>
+      {/* Why Cardora — Dark 3-Card Value Proposition + Market Range Visual */}
+      <section className="w-full bg-[#0D0D11] text-white py-16 sm:py-24">
+        <div className="max-w-[1160px] mx-auto px-6">
+          <SectionHeader
+            eyebrow="Why Cardora"
+            title="Fast. Easy. Transparent."
+            // subtitle='That&apos;s the whole pitch. No "we pay the most" promises, just a clean process and a number you can trust.'
+            dark
+          />
+
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5">
+            {WHY_CARDS.map((card, index) => (
+              <motion.div
+                key={card.eyebrow}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-60px" }}
+                variants={fadeInUp}
+                transition={{ delay: index * 0.08 }}
+                className="h-full rounded-2xl bg-[#1A1A20] border border-white/10 p-7 sm:p-8 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.12em] text-primary">
+                    {card.eyebrow}
+                  </div>
+                  <h3 className="mt-3 text-[19px] md:text-[22px] font-bold tracking-tight text-white">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2.5 text-[15px] md:text-[17px] leading-relaxed text-white/60">
+                    {card.description}
+                  </p>
+                </div>
 
                       <div className="flex h-8 w-8 md:h-9 md:w-9 flex-shrink-0 items-center justify-center text-zinc-500">
                         <Icon className="h-full w-full stroke-[1.5]" />
@@ -499,11 +563,17 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
           </section>
         )}
 
-      {/* FAQs — Header layout remains static, list nodes stagger into viewport view */}
-      <section className="w-full lg:mb-18 mb-6 lg:mt-10 px-3 lg:px-24">
-        <div className="mx-auto max-w-[1400px] px-2 md:px-9 py-8 lg:py-0">
-          <div className="flex items-center gap-3 mb-6 md:mb-10">
-            <h2 className="text-[28px] md:text-[36px] lg:text-[44px] font-semibold text-foreground leading-tight">
+      {/* FAQs */}
+      <section className="w-full bg-[#fafaf9] lg:mb-0 mb-6 lg:mt-0 px-3 lg:px-24">
+        <div className="mx-auto max-w-[1400px] px-2 md:px-9 py-10 md:py-0 md:pb-20">
+          <div className="mb-8 md:mb-12 text-center">
+            <div className="mb-3 flex items-center justify-center gap-2">
+              <span className="h-[3px] w-5 bg-brand" aria-hidden="true" />
+              <span className="text-[12px] font-bold tracking-[0.12em] text-slate-600">
+                QUESTIONS
+              </span>
+            </div>
+            <h2 className="text-[30px] md:text-[36px] font-bold tracking-tight text-black leading-tight">
               {faqHeading}
             </h2>
           </div>
@@ -514,35 +584,30 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
             variants={containerVariants}
-            className="space-y-1"
+            className="mx-auto max-w-[760px] space-y-3"
           >
             {faqs.map((faq, i) => (
               <motion.div
                 key={faq.q}
                 variants={fadeInUp}
-                className="border overflow-hidden bg-white border-border-light"
+                className="overflow-hidden rounded-2xl border border-[#dfe1e5] bg-white"
               >
                 <button
+                  type="button"
+                  aria-expanded={openFaq === i}
+                  aria-controls={`trade-in-faq-answer-${i}`}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className={`w-full flex items-center justify-between px-4 md:px-6 text-left cursor-pointer transition-colors duration-200 ${
-                    openFaq !== i ? "bg-background-light" : "bg-white"
-                  }`}
+                  className="flex min-h-[68px] w-full cursor-pointer items-center justify-between px-5 md:px-6 text-left transition-colors duration-200"
                 >
-                  <span
-                    className={`font-bold leading-none transition-colors duration-200 ${
-                      openFaq !== i
-                        ? "py-5 md:py-6 text-neutral-darkGray4"
-                        : "py-4 md:py-5 text-neutral-darkGray2"
-                    } text-[18px] md:text-[20px] pr-4`}
-                  >
+                  <span className="pr-4 text-[16px] md:text-[18px] font-bold leading-snug text-black">
                     {faq.q}
                   </span>
                   <motion.div
                     animate={{ rotate: openFaq === i ? 180 : 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
-                    className="flex-shrink-0 text-foreground/60"
+                    className="shrink-0 text-slate-500"
                   >
-                    <ChevronDown className="h-5 w-5" />
+                    <ChevronDown className="h-4 w-4" />
                   </motion.div>
                 </button>
 
@@ -555,9 +620,10 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: "easeInOut" }}
+                      id={`trade-in-faq-answer-${i}`}
                       className="overflow-hidden bg-white"
                     >
-                      <div className="px-4 md:px-6 pb-5 text-[16px] md:text-[16px] leading-normal text-neutral-darkGray3">
+                      <div className="px-5 md:px-6 pb-5 text-[14px] md:text-[15px] leading-relaxed text-slate-600">
                         {faq.a}
                       </div>
                     </motion.div>
