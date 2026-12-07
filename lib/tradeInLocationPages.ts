@@ -125,12 +125,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "toronto",
     city: "Toronto",
     province: "Ontario",
-    slug: "/sell-my-car-toronto",
+    slug: "/Sell-my-car-toronto",
     title: "Sell My Car Toronto | Get an Online Offer | Cardora",
     description:
       "Sell your car in Toronto without the dealership runaround. Enter your VIN, get Cardora’s offer within one business day, book an inspection and get paid.",
     ogTitle: "Sell My Car in Toronto | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-toronto",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-toronto",
     hero: {
       h1: "Sell My Car in Toronto, Without the Runaround",
       subLine:
@@ -212,12 +212,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "brampton",
     city: "Brampton",
     province: "Ontario",
-    slug: "/sell-my-car-brampton",
+    slug: "/Sell-my-car-brampton",
     title: "Sell My Car Brampton | Cardora, 8050 Dixie Rd",
     description:
       "Sell your car in Brampton at Cardora, 8050 Dixie Rd. Share your car’s details online, get an offer within one business day and get paid at inspection.",
     ogTitle: "Sell My Car in Brampton | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-brampton",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-brampton",
     hero: {
       h1: "Sell My Car in Brampton, Right Here on Dixie Rd",
       subLine:
@@ -298,12 +298,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "mississauga",
     city: "Mississauga",
     province: "Ontario",
-    slug: "/sell-my-car-mississauga",
+    slug: "/Sell-my-car-mississauga",
     title: "Sell My Car Mississauga | Get an Online Offer | Cardora",
     description:
       "Sell your car in Mississauga, simplified. Send your car’s details to Cardora, receive an offer within one business day and get paid after a quick inspection.",
     ogTitle: "Sell My Car in Mississauga | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-mississauga",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-mississauga",
     hero: {
       h1: "Sell My Car in Mississauga: A Simpler Way to Sell or Trade",
       subLine:
@@ -384,12 +384,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "kitchener",
     city: "Kitchener",
     province: "Ontario",
-    slug: "/sell-my-car-kitchener",
+    slug: "/Sell-my-car-kitchener",
     title: "Sell My Car Kitchener | Get an Online Offer | Cardora",
     description:
       "Sell your car from Kitchener-Waterloo with Cardora. Get your offer online within one business day, then make one trip for the inspection and get paid.",
     ogTitle: "Sell My Car in Kitchener | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-kitchener",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-kitchener",
     hero: {
       h1: "Sell My Car in Kitchener: Get Your Offer Before You Drive",
       subLine:
@@ -472,12 +472,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "barrie",
     city: "Barrie",
     province: "Ontario",
-    slug: "/sell-my-car-barrie",
+    slug: "/Sell-my-car-barrie",
     title: "Sell My Car Barrie | Get an Online Offer | Cardora",
     description:
       "Sell your car from Barrie with Cardora. Send your vehicle details online, receive an offer within one business day and get paid after one inspection visit.",
     ogTitle: "Sell My Car in Barrie | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-barrie",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-barrie",
     hero: {
       h1: "Sell My Car in Barrie: Offer First, Drive Later",
       subLine:
@@ -558,12 +558,12 @@ export const tradeInLocationPages: Record<string, TradeInLocationPageConfig> = {
     cityKey: "hamilton",
     city: "Hamilton",
     province: "Ontario",
-    slug: "/sell-my-car-hamilton",
+    slug: "/Sell-my-car-hamilton",
     title: "Sell My Car Hamilton | Get an Online Offer | Cardora",
     description:
       "Sell your car in Hamilton the easy way. Get Cardora’s offer online within one business day, book one inspection and get paid on the spot.",
     ogTitle: "Sell My Car in Hamilton | Cardora",
-    canonicalUrl: "https://cardora.ca/sell-my-car-hamilton",
+    canonicalUrl: "https://cardora.ca/Sell-my-car-hamilton",
     hero: {
       h1: "Sell My Car in Hamilton: Fast, Secure and Online",
       subLine:
