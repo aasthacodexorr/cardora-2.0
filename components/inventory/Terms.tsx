@@ -224,19 +224,11 @@ const Terms = ({ vehicle }: any) => {
                             aria-modal="true"
                             aria-labelledby="essential-package-title"
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-3 sm:p-4 shadow-2xl"
+                            className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-3  shadow-2xl"
                         >
 
                             {/* Header */}
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                    <img
-                                        src="/cardora-logo.png"
-                                        alt="Cardora Logo"
-                                        className="w-[125px] h-11 sm:w-[150px] sm:h-14 lg:w-full lg:h-14 object-contain object-left"
-                                    />
-                                </div>
-
+                            <div className="flex items-center justify-end gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setShowEssentialModal(false)}
