@@ -172,7 +172,7 @@ export default function FeaturedVehicles() {
   if (loading || vehicles.length === 0) return null;
 
   return (
-    <section className="w-full bg-background mt-12 mb-0 lg:mt-[35px] lg:mb-[2px] overflow-hidden font-carmax">
+    <section className="w-full bg-background mt-12 mb-0 lg:mt-[40px] lg:mb-[2px] overflow-hidden font-carmax">
       <div className="max-w-[1280px] mx-auto px-1.5 md:px-3 py-0 lg:py-1 relative">
         <h2 className="font-sans text-left text-[28px] lg:text-[44px] px-4 font-bold text-foreground tracking-tight  text-start mb-2 lg:mb-2">
           Shop featured vehicles
