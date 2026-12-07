@@ -348,7 +348,7 @@ export default async function VehicleDetailsPage({
                                     <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
                                         <PriceAndCTA vehicle={vehicle} />
                                     </div>
-                                    {/* <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} /> */}
+                                    <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </div>
                             </div>
