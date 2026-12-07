@@ -19,22 +19,28 @@ import type { TradeInLocationPageConfig } from "@/lib/tradeInLocationPages";
 
 const DEFAULT_STEPS = [
   {
-    title: "Look up your car",
-    description:
-      "VIN and mileage in, instant estimate out, along with the market range it came from so you can see how we got there.",
+    title: "Find your car",
     duration: "About 1 minute",
+    description:
+      "Enter your VIN or vehicle details to find the car you want to sell or trade.",
   },
   {
-    title: "Add the details",
-    description:
-      "A few questions about condition and history, plus phone photos of the car and your title. If there's a loan, just tell us who the lender is.",
+    title: "Tell us about your car",
     duration: "About 4 minutes",
+    description:
+      "Answer some quick questions about your car and its condition, and provide your details so we can contact you.",
   },
   {
-    title: "Get your firm offer",
+    title: "We'll send you an offer",
+    duration: "About 2 minutes",
     description:
-      "Our team reviews and firms up your number so it's ready to use. Add it when you build your deal, and we handle the trade-in paperwork, including loan payoff, as part of the sale.",
-    duration: "Within hours",
+      "If no additional information is required, you'll receive our offer for your car in one business day.",
+  },
+  {
+    title: "Book an inspection and get paid",
+    duration: "About 1 minute",
+    description:
+      "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
   },
 ];
 
@@ -412,7 +418,7 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
     })
   );
   const faqHeading =
-    locationData?.faq.heading ?? "Popular sell or trade in questions";
+    locationData?.faq.heading ?? "Frequently asked";
   const faqs = locationData?.faq.items ?? DEFAULT_FAQS;
 
   const scrollToHero = () => {
@@ -704,7 +710,7 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
           <SectionHeader
             eyebrow="Why Cardora"
             title="Fast. Easy. Transparent."
-            subtitle='That&apos;s the whole pitch. No "we pay the most" promises, just a clean process and a number you can trust.'
+            // subtitle='That&apos;s the whole pitch. No "we pay the most" promises, just a clean process and a number you can trust.'
             dark
           />
 
@@ -823,11 +829,17 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
           </section>
         )}
 
-      {/* FAQs — Header layout remains static, list nodes stagger into viewport view */}
-      <section className="w-full lg:mb-18 mb-6 lg:mt-10 px-3 lg:px-24">
-        <div className="mx-auto max-w-[1400px] px-2 md:px-9 py-8 lg:py-0">
-          <div className="flex items-center justify-center gap-3 mb-6 md:mb-10">
-            <h2 className="text-[28px] md:text-[36px] lg:text-[44px] font-semibold text-foreground leading-tight">
+      {/* FAQs */}
+      <section className="w-full bg-[#fafaf9] lg:mb-0 mb-6 lg:mt-0 px-3 lg:px-24">
+        <div className="mx-auto max-w-[1400px] px-2 md:px-9 py-10 md:py-0 md:pb-20">
+          <div className="mb-8 md:mb-12 text-center">
+            <div className="mb-3 flex items-center justify-center gap-2">
+              <span className="h-[3px] w-5 bg-brand" aria-hidden="true" />
+              <span className="text-[12px] font-bold tracking-[0.12em] text-slate-600">
+                QUESTIONS
+              </span>
+            </div>
+            <h2 className="text-[30px] md:text-[36px] font-bold tracking-tight text-black leading-tight">
               {faqHeading}
             </h2>
           </div>
@@ -838,35 +850,30 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
             variants={containerVariants}
-            className="space-y-1"
+            className="mx-auto max-w-[760px] space-y-3"
           >
             {faqs.map((faq, i) => (
               <motion.div
                 key={faq.q}
                 variants={fadeInUp}
-                className="border overflow-hidden bg-white border-border-light"
+                className="overflow-hidden rounded-2xl border border-[#dfe1e5] bg-white"
               >
                 <button
+                  type="button"
+                  aria-expanded={openFaq === i}
+                  aria-controls={`trade-in-faq-answer-${i}`}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className={`w-full flex items-center justify-between px-4 md:px-6 text-left cursor-pointer transition-colors duration-200 ${
-                    openFaq !== i ? "bg-background-light" : "bg-white"
-                  }`}
+                  className="flex min-h-[68px] w-full cursor-pointer items-center justify-between px-5 md:px-6 text-left transition-colors duration-200"
                 >
-                  <span
-                    className={`font-bold leading-none transition-colors duration-200 ${
-                      openFaq !== i
-                        ? "py-5 md:py-6 text-neutral-darkGray4"
-                        : "py-4 md:py-5 text-neutral-darkGray2"
-                    } text-[18px] md:text-[20px] pr-4`}
-                  >
+                  <span className="pr-4 text-[16px] md:text-[18px] font-bold leading-snug text-black">
                     {faq.q}
                   </span>
                   <motion.div
                     animate={{ rotate: openFaq === i ? 180 : 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
-                    className="flex-shrink-0 text-foreground/60"
+                    className="shrink-0 text-slate-500"
                   >
-                    <ChevronDown className="h-5 w-5" />
+                    <ChevronDown className="h-4 w-4" />
                   </motion.div>
                 </button>
 
@@ -879,9 +886,10 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: "easeInOut" }}
+                      id={`trade-in-faq-answer-${i}`}
                       className="overflow-hidden bg-white"
                     >
-                      <div className="px-4 md:px-6 pb-5 text-[16px] md:text-[16px] leading-normal text-neutral-darkGray3">
+                      <div className="px-5 md:px-6 pb-5 text-[14px] md:text-[15px] leading-relaxed text-slate-600">
                         {faq.a}
                       </div>
                     </motion.div>
