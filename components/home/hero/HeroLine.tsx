@@ -18,7 +18,7 @@ const HeroLine = ({
   imageSizeClass,
 }: ExtendedHeroLineProps) => {
   const carTransition = { type: "spring" as const, stiffness: 90, damping: 15, delay: 0.1 };
-  const defaultSizeClass = "w-[120px] sm:w-[160px] md:w-[200px] lg:w-[220px]";
+  const defaultSizeClass = "w-[120px] sm:w-[160px] md:w-[200px] lg:w-[150px] xl:w-[220px]";
 
   return (
     <div className={HERO_LINE_CLASS}>
