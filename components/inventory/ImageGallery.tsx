@@ -187,8 +187,8 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
   };
 
   return (
-    <div className={`flex flex-col lg:flex-row gap-[2px] w-full max-w-full lg:max-h-[500px] xl:max-h-[700px] overflow-hidden ${centered ? "justify-center" : "justify-start"}`}>
-      <LightGallery
+    <div className={`flex flex-col lg:flex-row gap-2 w-full max-w-full lg:max-h-[500px] xl:max-h-[700px] overflow-hidden ${centered ? "justify-center" : "justify-start"}`}>      
+    <LightGallery
         onInit={(detail) => {
           lightboxRef.current = detail.instance;
         }}
@@ -232,16 +232,15 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
         ]}
       />
 
-      <div className="flex flex-col rounded-2xl overflow-hidden">
-        {/* Clickable Main view triggers lightGallery (unless the click follows a swipe) */}
+        <div className="flex flex-col min-w- w-full overflow-hidden rounded-2xl">
+          {/* Clickable Main view triggers lightGallery (unless the click follows a swipe) */}
         <div
           ref={mainImageRef}
           onClick={() => {
             if (justDraggedRef.current) return;
             lightboxRef.current?.openGallery(activeIndex);
           }}
-          className="relative rounded-2xl xl:min-w-[775px] xl:max-w-[750px] 2xl:min-w-[850px] overflow-hidden bg-gray-100 shadow-sm cursor-zoom-in aspect-[4/3] w-full touch-pan-y"
-        >
+          className="relative w-full min-w-0 max-w-full flex-1 overflow-hidden rounded-2xl bg-gray-100 shadow-sm cursor-zoom-in aspect-[4/3] touch-pan-y"        >
           {wasViewedBeforeCurrentVisit(inventoryId) && (
             <RecentlyViewedTag variant="overlay" />
           )}
@@ -287,7 +286,7 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
                   priority
                   draggable={false}
                   onError={() => handleImageError(activeIndex)}
-                  className={`object-cover pointer-events-none ${isSold ? "grayscale opacity-90" : ""}`}
+                  className={`object-cover  pointer-events-none ${isSold ? "grayscale opacity-90" : ""}`}
                 />
               </motion.div>
             </AnimatePresence>

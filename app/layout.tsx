@@ -71,6 +71,10 @@ export default async function RootLayout({
       style={CSS_VARIABLES as React.CSSProperties}
     >
       <head>
+        <meta
+          name="google-site-verification"
+          content="e4sprQwZFTQi3NsLRxuK2eNvPVd4unLAeK9FIwxbSUs"
+        />
         {/* Synchronously check returning visitor before paint to prevent flash of initial text */}
         <script
           dangerouslySetInnerHTML={{
