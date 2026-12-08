@@ -1,13 +1,3 @@
-/* =========================
-   Hero Component (Home)
-   Homepage hero section.
-   - Left side: animated headline with inline car images, or
-     personalized Welcome Back message for returning visitors
-   - Right side: search panel with text input, "Browse all Cars"
-     button, and a "Get a valuation" sell CTA
-   Handles search input and navigates to /inventory on submit.
-========================= */
-
 "use client";
 
 import HeroHeadline from "./HeroHeadline";
@@ -19,12 +9,9 @@ const Hero = () => {
   useVisitorTracking();
 
   return (
-    <section className="w-full px-3.5 md:px-8 lg:mt-18 bg-hero-bg">
-      <div className="mx-auto flex flex-col items-center gap-8 md:gap-12 max-w-[1600px]
-                      lg:flex-row lg:items-center lg:justify-center lg:pt-[87px] lg:pb-[75px]
-                      md:pt-[60px] md:pb-[60px]
-                      pt-[40px] pb-[30px]">
-        <div className="w-full">
+    <section className="w-full bg-hero-bg px-3.5 md:px-8 lg:mt-18">
+      <div className="mx-auto flex max-w-[1600px] flex-col items-center gap-8 py-[48px] md:gap-12 md:py-[72px] lg:flex-row lg:items-center lg:justify-center lg:py-[130px]">
+        <div className="w-full min-w-0 flex-1">
           <div className="w-full hero-headline-default">
             <HeroHeadline />
           </div>
@@ -32,7 +19,9 @@ const Hero = () => {
             <HeroWelcomeBack />
           </div>
         </div>
-        <HeroSearchPanel />
+        <div className="w-full min-w-0 flex-1">
+          <HeroSearchPanel />
+        </div>
       </div>
     </section>
   );

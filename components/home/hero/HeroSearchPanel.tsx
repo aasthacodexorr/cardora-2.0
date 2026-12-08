@@ -1,35 +1,178 @@
 "use client";
 
-import { useState, useEffect, Suspense, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  Suspense,
+  useCallback,
+  useRef,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAppConfig } from "@/app/providers";
-import { Search } from "lucide-react";
-import { getInventoryUrlByQuery } from "@/lib/inventoryUrls";
+import { ArrowRight, CarFront, Search, Sparkles, X } from "lucide-react";
+import {
+  getInventoryUrlByBodyType,
+  getInventoryUrlByMake,
+  getInventoryUrlByQuery,
+} from "@/lib/inventoryUrls";
+import { getInventoryRecordKey } from "@/lib/inventoryRecords";
 
+type SuggestionKind = "vehicle" | "make" | "model";
+
+type SearchSuggestion = {
+  id: string;
+  label: string;
+  query: string;
+  kind: SuggestionKind;
+};
+
+type SearchHit = {
+  document?: {
+    id?: string | number;
+    inventory_id?: string | number;
+    stock_no?: string | number;
+    year?: string | number;
+    year_search?: string | number;
+    make?: string;
+    model?: string;
+    status?: string;
+  };
+};
+
+type SearchResponse = {
+  hits?: SearchHit[];
+};
+
+const QUICK_LINKS = [
+  { label: "Shop cars", href: "/inventory", icon: CarFront },
+  { label: "Sell your car", href: "/trade-in-my-car" },
+  { label: "Get financing", href: "/financing" },
+  { label: "New arrivals", href: "/inventory", icon: Sparkles },
+] as const;
+
+const POPULAR_MAKES = ["Toyota", "Honda", "Ford", "Hyundai"];
+const RECENT_SEARCHES_STORAGE_KEY = "cardora:recent-searches";
+const RECENT_SEARCHES_CHANGE_EVENT = "cardora:recent-searches-change";
+const MAX_RECENT_SEARCHES = 5;
+
+const subscribeToRecentSearches = (onStoreChange: () => void) => {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(RECENT_SEARCHES_CHANGE_EVENT, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(RECENT_SEARCHES_CHANGE_EVENT, onStoreChange);
+  };
+};
+
+const getRecentSearchesSnapshot = () => {
+  try {
+    return window.localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY) || "[]";
+  } catch (error) {
+    console.error("Unable to read recent searches:", error);
+    return "[]";
+  }
+};
+
+const getServerRecentSearchesSnapshot = () => "[]";
+
+const getSuggestions = (hits: SearchHit[]): SearchSuggestion[] => {
+  const vehicles = new Map<string, SearchSuggestion>();
+  const makes = new Map<string, SearchSuggestion>();
+  const models = new Map<string, SearchSuggestion>();
+  const seenRecords = new Set<string>();
+
+  hits.forEach(({ document }) => {
+    if (!document) return;
+
+    const make = document.make?.trim();
+    const model = document.model?.trim();
+    const year = String(document.year || document.year_search || "").trim();
+    if (!make && !model) return;
+
+    const recordKey = getInventoryRecordKey(document);
+    if (recordKey && seenRecords.has(recordKey)) return;
+    if (recordKey) seenRecords.add(recordKey);
+
+    if (make && model) {
+      const label = [year, make, model].filter(Boolean).join(" ");
+      const id = `vehicle:${label.toLowerCase()}`;
+      if (!vehicles.has(id)) {
+        vehicles.set(id, { id, label, query: label, kind: "vehicle" });
+      }
+    }
+
+    if (make) {
+      const id = `make:${make.toLowerCase()}`;
+      if (!makes.has(id)) {
+        makes.set(id, { id, label: make, query: make, kind: "make" });
+      }
+    }
+
+    if (model) {
+      const id = `model:${model.toLowerCase()}`;
+      if (!models.has(id)) {
+        models.set(id, { id, label: model, query: model, kind: "model" });
+      }
+    }
+  });
+
+  return [
+    ...Array.from(vehicles.values()).slice(0, 5),
+    ...Array.from(makes.values()).slice(0, 1),
+    ...Array.from(models.values()).slice(0, 2),
+  ].slice(0, 8);
+};
 
 const HeroSearchPanelContent = () => {
   const appConfig = useAppConfig();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
+  const recentSearchesSnapshot = useSyncExternalStore(
+    subscribeToRecentSearches,
+    getRecentSearchesSnapshot,
+    getServerRecentSearchesSnapshot
+  );
+  const recentSearches = useMemo(() => {
+    try {
+      const parsedSearches: unknown = JSON.parse(recentSearchesSnapshot);
+      if (!Array.isArray(parsedSearches)) {
+        throw new Error("Recent searches storage must contain an array.");
+      }
+
+      return parsedSearches
+        .filter((search): search is string => typeof search === "string")
+        .map((search) => search.trim())
+        .filter(Boolean)
+        .slice(0, MAX_RECENT_SEARCHES);
+    } catch (error) {
+      console.error("Unable to parse recent searches:", error);
+      return [];
+    }
+  }, [recentSearchesSnapshot]);
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const [showDropdown, setShowDropdown] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchPanelRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("q") || "";
-    if (q) {
-      setSearchQuery(q);
-    }
-  }, []);
+  const requestControllerRef = useRef<AbortController | null>(null);
 
   const fetchSuggestions = useCallback(async (query: string) => {
-    if (!query.trim() || query.length < 1) {
+    const normalizedQuery = query.trim();
+    requestControllerRef.current?.abort();
+
+    if (!normalizedQuery) {
       setSuggestions([]);
       setIsLoading(false);
       return;
     }
+
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
 
     try {
       setIsLoading(true);
@@ -38,183 +181,349 @@ const HeroSearchPanelContent = () => {
       const port = Number(appConfig.site.typesense_port) || 443;
       const searchKey = appConfig.site.inventory_search_only_key;
       const collection = appConfig.site.collection;
-      
-      const searchUrl = `${protocol}://${host}:${port}/collections/${collection}/documents/search?q=${encodeURIComponent(query)}&query_by=make,model,year_search,trim,vin,stock_no,exterior_color&facet_by=make,model,year&limit=20&per_page=5&num_typos=0`;
-      
+      const searchUrl =
+        `${protocol}://${host}:${port}/collections/${collection}/documents/search` +
+        `?q=${encodeURIComponent(normalizedQuery)}` +
+        "&query_by=make,model,year_search,trim,vin,stock_no,exterior_color" +
+        "&filter_by=status:=instock&per_page=20&num_typos=0" +
+        "&include_fields=id,inventory_id,stock_no,year,year_search,make,model,status";
+
       const response = await fetch(searchUrl, {
-        headers: {
-          "X-TYPESENSE-API-KEY": searchKey,
-        },
+        headers: { "X-TYPESENSE-API-KEY": searchKey },
+        signal: controller.signal,
       });
 
       if (!response.ok) {
-        throw new Error(`Search failed: ${response.statusText}`);
+        throw new Error(`Search suggestions failed: ${response.status} ${response.statusText}`);
       }
 
-      const results = await response.json();
-
-      // Extract unique makes, models, and years
-      const uniqueSuggestions = new Set<string>();
-      
-      // From facet distributions
-      if (results.facet_distributions) {
-        if (results.facet_distributions.make) {
-          Object.keys(results.facet_distributions.make).forEach(make => {
-            if (make && make.trim()) uniqueSuggestions.add(make);
-          });
-        }
-        if (results.facet_distributions.model) {
-          Object.keys(results.facet_distributions.model).forEach(model => {
-            if (model && model.trim()) uniqueSuggestions.add(model);
-          });
-        }
-        if (results.facet_distributions.year) {
-          Object.keys(results.facet_distributions.year).forEach(year => {
-            if (year && year.trim()) uniqueSuggestions.add(year);
-          });
-        }
+      const results = (await response.json()) as SearchResponse;
+      if (!controller.signal.aborted) {
+        setSuggestions(getSuggestions(results.hits || []));
       }
-
-      // From direct hits
-      if (results.hits && Array.isArray(results.hits)) {
-        results.hits.slice(0, 15).forEach((hit: any) => {
-          if (hit.document) {
-            if (hit.document.make) uniqueSuggestions.add(hit.document.make);
-            if (hit.document.model) uniqueSuggestions.add(hit.document.model);
-            if (hit.document.year) uniqueSuggestions.add(String(hit.document.year));
-          }
-        });
-      }
-
-      setSuggestions(Array.from(uniqueSuggestions).slice(0, 8));
     } catch (error) {
-      console.error("Error fetching suggestions:", error);
+      if (controller.signal.aborted) return;
+      console.error("Error fetching vehicle suggestions:", error);
       setSuggestions([]);
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   }, [appConfig]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
     setSearchQuery(value);
-    setShowSuggestions(true);
+    setShowDropdown(true);
+    setSuggestions([]);
+    setIsLoading(Boolean(value.trim()));
 
-    // Debounce the search request to prevent flickering
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    requestControllerRef.current?.abort();
 
     debounceTimerRef.current = setTimeout(() => {
-      fetchSuggestions(value);
-    }, 300);
+      void fetchSuggestions(value);
+    }, 250);
   };
 
   useEffect(() => {
     return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      requestControllerRef.current?.abort();
     };
   }, []);
 
-  const handleSearch = () => {
-    if (!searchQuery.trim()) {
-      router.push(`/inventory/`);
+  useEffect(() => {
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !searchPanelRef.current?.contains(event.target)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+    };
+  }, []);
+
+  const saveRecentSearches = (searches: string[]) => {
+    try {
+      window.localStorage.setItem(
+        RECENT_SEARCHES_STORAGE_KEY,
+        JSON.stringify(searches)
+      );
+      window.dispatchEvent(new Event(RECENT_SEARCHES_CHANGE_EVENT));
+    } catch (error) {
+      console.error("Unable to save recent searches:", error);
+    }
+  };
+
+  const rememberRecentSearch = (search: string) => {
+    const normalizedSearch = search.trim();
+    if (!normalizedSearch) return;
+
+    saveRecentSearches(
+      [
+        normalizedSearch,
+        ...recentSearches.filter(
+          (item) => item.toLowerCase() !== normalizedSearch.toLowerCase()
+        ),
+      ].slice(0, MAX_RECENT_SEARCHES)
+    );
+  };
+
+  const handleSearch = (query = searchQuery) => {
+    const normalizedQuery = query.trim();
+    setShowDropdown(false);
+    rememberRecentSearch(normalizedQuery);
+    router.push(
+      normalizedQuery
+        ? getInventoryUrlByQuery(normalizedQuery, appConfig)
+        : "/inventory"
+    );
+  };
+
+  const handleSuggestionClick = (suggestion: SearchSuggestion) => {
+    setSearchQuery(suggestion.query);
+    handleSearch(suggestion.query);
+  };
+
+  const handlePopularMakeClick = (make: string) => {
+    rememberRecentSearch(make);
+    router.push(getInventoryUrlByMake(make, appConfig));
+  };
+
+  const handlePopularBodyTypeClick = () => {
+    rememberRecentSearch("SUVs");
+    router.push(getInventoryUrlByBodyType("SUV", appConfig));
+  };
+
+  const handleRecentSearchClick = (search: string) => {
+    const popularMake = POPULAR_MAKES.find(
+      (make) => make.toLowerCase() === search.toLowerCase()
+    );
+    if (popularMake) {
+      rememberRecentSearch(popularMake);
+      router.push(getInventoryUrlByMake(popularMake, appConfig));
       return;
     }
 
-    setShowSuggestions(false);
-    router.push(getInventoryUrlByQuery(searchQuery.trim(), appConfig));
+    if (search.toLowerCase() === "suv" || search.toLowerCase() === "suvs") {
+      rememberRecentSearch("SUVs");
+      router.push(getInventoryUrlByBodyType("SUV", appConfig));
+      return;
+    }
+
+    handleSearch(search);
   };
 
-  const handleSuggestionClick = (suggestion: string) => {
-    setSearchQuery(suggestion);
-    setShowSuggestions(false);
-    router.push(getInventoryUrlByQuery(suggestion.trim(), appConfig));
-  };
+  const renderPopularSearches = () => (
+    <>
+      <p className="mb-2 px-1 text-md font-medium text-gray-400">Popular searches</p>
+      <div className="flex flex-wrap gap-2">
+        {POPULAR_MAKES.map((make) => (
+          <button
+            key={make}
+            type="button"
+            onClick={() => handlePopularMakeClick(make)}
+            className="cursor-pointer rounded-full bg-gray-100 px-3.5 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-emerald-100 hover:text-emerald-800"
+          >
+            {make}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={handlePopularBodyTypeClick}
+          className="cursor-pointer rounded-full bg-gray-100 px-3.5 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-emerald-100 hover:text-emerald-800"
+        >
+          SUVs
+        </button>
+      </div>
+    </>
+  );
 
   return (
-    <div className="w-full max-w-[550px] flex justify-center rounded-[10px] lg:mt-4 lg:pt-2 bg-prequalify-blue relative z-40">
-      <div className="rounded-[10px] p-4 lg:p-[30px_25px_18px] w-full">
-        {/* Search input */}
-        <div className="flex items-center bg-white overflow-visible shadow relative rounded-[10px] z-40">
-          <div className="relative bg-white overflow-hidden rounded-[10px] left-3 w-6 ">
-           <Search size={15} fontWeight="normal"/>
+    <div
+      className={`relative w-full max-w-[820px] ${showDropdown ? "z-[60]" : "z-20"}`}
+    >
+      <div
+        ref={searchPanelRef}
+        className={`relative rounded-[24px] ${
+          showDropdown
+            ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+            : ""
+        }`}
+      >
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSearch();
+          }}
+          className={`flex items-center gap-2 border border-gray-200 bg-white p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,166,81,0.15)] sm:pl-5 ${
+            showDropdown
+              ? "rounded-t-[24px] rounded-b-none border-b-0"
+              : "rounded-full"
+          }`}
+        >
+          <Search aria-hidden="true" size={20} className="shrink-0 text-gray-500" />
+          <input
+            type="search"
+            role="combobox"
+            aria-label="Search available vehicles by year, make, or model"
+            aria-expanded={showDropdown}
+            aria-controls={
+              !showDropdown
+                ? undefined
+                : searchQuery.trim()
+                ? "home-vehicle-suggestions"
+                : "home-search-dropdown"
+            }
+            placeholder="Search by year, make, or model"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onFocus={() => setShowDropdown(true)}
+            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:py-3.5 sm:text-base"
+          />
+          <button
+            type="submit"
+            aria-label="Search cars"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#00A651] bg-[#00A651] text-white transition-colors hover:bg-gray-200 hover:text-[#00A651] sm:h-12 sm:w-12"
+          >
+            <ArrowRight size={20} />
+          </button>
+        </form>
+
+        {showDropdown && searchQuery.trim() && (
+          <div
+            id="home-vehicle-suggestions"
+            role="listbox"
+            aria-label="Available vehicle suggestions"
+            className="absolute left-0 right-0 top-full z-[70] max-h-[340px] overflow-y-auto rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-2 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-3"
+          >
+            <p className="mb-1 px-3 text-xs font-medium text-gray-400">
+              Suggestions
+            </p>
+            {isLoading && (
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => handleSearch()}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-gray-900 transition-colors hover:bg-gray-100"
+              >
+                <Search size={16} aria-hidden="true" className="shrink-0 text-gray-500" />
+                <span>Search for &quot;{searchQuery.trim()}&quot;</span>
+              </button>
+            )}
+            {!isLoading && suggestions.length === 0 && (
+              <p className="px-3 py-3 text-sm text-gray-500">
+                No available vehicles found. Try another make or model.
+              </p>
+            )}
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion.id}
+                type="button"
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-[#00A651] transition-colors hover:bg-gray-100"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Search size={16} aria-hidden="true" className="shrink-0 text-[#00A651]" />
+                  <span className="truncate">{suggestion.label}</span>
+                </span>
+              </button>
+            ))}
           </div>
-          <div className="relative flex-1">
-            <input
-              type="text"
-              placeholder="Search for Any Makes or Model"
-              value={searchQuery}
-              onChange={handleInputChange}
-              onFocus={() => searchQuery && setShowSuggestions(true)}
-              onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              className="w-full px-3 py-4 outline-none text-base lg:text-sm"
-            />
-            
-            {/* Dropdown suggestions */}
-            {showSuggestions && suggestions?.length > 0 && (
-              <div className="absolute cursor-pointer left-0 right-0 top-[100%] mt-1 bg-white border-2 border-gray-300 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto">
-                {suggestions?.map((suggestion, index) => (
+        )}
+
+        {showDropdown && !searchQuery.trim() && (
+          <div
+            id="home-search-dropdown"
+            aria-label="Search suggestions"
+            className="absolute left-0 right-0 top-full z-[70] rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-3 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-4"
+          >
+            {recentSearches.length > 0 && (
+              <div className="mb-4">
+                <div className="mb-1 flex items-center justify-between px-1">
+                  <p className="text-md font-medium text-gray-400">Recent searches</p>
                   <button
-                    key={index}
-                    onClick={() => handleSuggestionClick(suggestion)}
-                    className="w-full text-left px-4 py-3 hover:bg-green-50 transition-colors text-base font-medium text-gray-800 border-b border-gray-200 last:border-b-0"
+                    type="button"
+                    onClick={() => saveRecentSearches([])}
+                    className="cursor-pointer rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100"
                   >
-                    <div className="flex cursor-pointer items-center gap-3">
-                      <Search size={16} className="text-green-600" />
-                      <span>{suggestion}</span>
-                    </div>
+                    Clear
                   </button>
-                ))}
+                </div>
+                <ul>
+                  {recentSearches.map((search) => (
+                    <li
+                      key={search}
+                      className="flex items-center justify-between rounded-lg transition-colors hover:bg-gray-100"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleRecentSearchClick(search)}
+                        className="min-w-0 flex-1 cursor-pointer truncate px-2 py-2 text-left text-sm text-[#10213A]"
+                      >
+                        {search}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${search} from recent searches`}
+                        onClick={() =>
+                          saveRecentSearches(
+                            recentSearches.filter((item) => item !== search)
+                          )
+                        }
+                        className="mr-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-200"
+                      >
+                        <X size={16} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
+            {renderPopularSearches()}
           </div>
-          <button
-            onClick={handleSearch}
-            className="bg-brand-green cursor-pointer text-white px-6 font-medium hover:opacity-90 absolute right-2 h-[34px] flex justify-center items-center rounded-[5px] z-10"
-          >
-            Go
-          </button>
-        </div>
-
-        {/* OR divider */}
-        <div className="flex items-center gap-4 lg:my-5 my-4">
-          <div className="h-px bg-black/20 flex-1" />
-          <span className="text-md text-black">or</span>
-          <div className="h-px bg-black/20 flex-1" />
-        </div>
-
-        {/* Browse all Cars button */}
-        <Link
-          href={`/inventory/`}
-          className="block text-center text-white font-medium text-base w-full hover:opacity-90 transition-opacity rounded-[12px] py-3 px-[30px] bg-brand-btn-gradient"
-        >
-          Browse all Cars
-        </Link>
-
-        {/* Sell / valuation CTA */}
-        <p className="text-center mt-2 mb-3 text-base text-black p-0 bg-transparent cursor-pointer">
-          <Link
-            href="/financing"
-            className="cursor-pointer text-black bg-transparent p-2 text-[14.5px] transition-colors hover:text-brand-green"
-          >
-            Looking to sell your car? Get a valuation
-          </Link>
-        </p>
+        )}
       </div>
+
+      <nav
+        aria-label="Quick links"
+        className="mt-4 flex flex-wrap items-center justify-center gap-2"
+      >
+        {QUICK_LINKS.map(({ label, href, ...link }) => {
+          return (
+            <Link
+              key={label}
+              href={href}
+              className="flex items-center justify-center rounded-full border border-brand2 bg-white px-2.5 pt-1.5 pb-1 text-sm text-brand2 transition-all duration-200 hover:bg-brand-btn-gradient hover:text-white"
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 };
 
-const HeroSearchPanel = () => {
-  return (
-    <Suspense fallback={<div className="w-full max-w-[550px] h-[300px] rounded-[10px] bg-prequalify-blue" />}>
-      <HeroSearchPanelContent />
-    </Suspense>
-  );
-};
+const HeroSearchPanel = () => (
+  <Suspense
+    fallback={
+      <div className="h-[150px] w-full max-w-[820px] animate-pulse rounded-[24px] bg-white/80" />
+    }
+  >
+    <HeroSearchPanelContent />
+  </Suspense>
+);
 
 export default HeroSearchPanel;

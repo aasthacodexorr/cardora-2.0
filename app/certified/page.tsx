@@ -21,6 +21,16 @@ const SCENES = [
 ];
 
 const TOTAL_FRAMES = 750;
+// Decoded frames kept in memory around the current scroll position (~8 MB each).
+// Touch devices get a small window: iOS Safari crashes the tab at roughly 1-1.5 GB.
+const FRAME_KEEP_BEHIND_MOBILE = 15;
+const FRAME_KEEP_AHEAD_MOBILE = 30;
+const FRAME_KEEP_BEHIND_DESKTOP = 40;
+const FRAME_KEEP_AHEAD_DESKTOP = 80;
+// Canvas resolution cap on touch devices, see the canvas resize handler
+const TOUCH_MAX_DPR = 1.5;
+const IS_TOUCH_DEVICE = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 // Fraction of viewport height to push portrait (mobile) frames upward, on the hero screen only
 const PORTRAIT_SHIFT_UP = 0;
 // Shift is held in full until this frame, then eases to 0 by the end frame (next scene starts at 74)
@@ -99,10 +109,18 @@ function LoopVideo({ src, poster, className }: { src: string; poster: string; cl
         if (entry.isIntersecting) video.play().catch(() => {});
         else video.pause();
       },
-      { rootMargin: "200px" }
+      { rootMargin: "100px" }
     );
     observer.observe(video);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // The overlays mount/unmount these videos as the user scrolls. iOS Safari keeps decoding a
+      // removed <video> until it is garbage-collected, so they pile up and eat CPU. Stop it and
+      // drop its source so the decoder is released right away.
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
   }, []);
 
   return (
@@ -114,7 +132,8 @@ function LoopVideo({ src, poster, className }: { src: string; poster: string; cl
       loop
       muted
       playsInline
-      preload="auto"
+      // "metadata" so the five clips don't all buffer at once on page load; play() fetches the rest
+      preload="metadata"
       // Fallback for browsers that occasionally stall at the end instead of looping
       onEnded={(e) => {
         e.currentTarget.currentTime = 0;
@@ -189,11 +208,12 @@ export default function CardoraQualityPage() {
   const [currentStep, setCurrentStep] = useState(0);
 
   // Master frame cache & dynamic top boundary colors
-  const framesRef = useRef<(HTMLImageElement | null)[]>([]);
+  const framesRef = useRef<(ImageBitmap | null)[]>([]);
   const topColorsRef = useRef<(string | null)[]>([]);
-  const isFrameCachedRef = useRef(false);
   // Frame the scroll engine is currently showing, so the loader can stream frames around it first
   const currentFrameRef = useRef(0);
+  // Loader workers waiting for the scroll position to change; woken by the render loop
+  const frameWaitersRef = useRef<(() => void)[]>([]);
 
   // Portrait (mobile) frames detection on phone-sized portrait viewport
   const [usePortraitFrames, setUsePortraitFrames] = useState<boolean | null>(null);
@@ -222,12 +242,21 @@ export default function CardoraQualityPage() {
     }
   }, []);
 
-  // PARALLEL HIGH-PRECISION 750-FRAME PRELOADER & BACKGROUND STREAMER
+  // FRAME LOADER
+  // Two pipelines:
+  //  1. Downloader: fetches the encoded webp bytes of all 750 frames once and keeps them as Blobs
+  //     (~37 KB each, ~28 MB in total), nearest to the scroll position first.
+  //  2. Decoder: turns only the frames around the scroll position into ImageBitmaps (~8 MB each)
+  //     and closes the ones that fall out of the window.
+  // Holding every frame decoded needs ~6 GB, which makes iOS Safari kill the tab. Decoding from
+  // in-memory Blobs means an evicted frame never waits on the network again, and createImageBitmap
+  // decodes off the main thread, so scrolling isn't blocked while frames are prepared.
   useEffect(() => {
     if (usePortraitFrames === null) return;
     let isMounted = true;
-    const frames: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(null);
+    const frames: (ImageBitmap | null)[] = new Array(TOTAL_FRAMES).fill(null);
     const topColors: (string | null)[] = new Array(TOTAL_FRAMES).fill(null);
+    const blobs: (Blob | null)[] = new Array(TOTAL_FRAMES).fill(null);
     framesRef.current = frames;
     topColorsRef.current = topColors;
 
@@ -237,78 +266,147 @@ export default function CardoraQualityPage() {
     const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
     const usePortrait = usePortraitFrames;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    // Frames kept decoded in the scroll direction / against it
+    const keepAhead = isTouch ? FRAME_KEEP_AHEAD_MOBILE : FRAME_KEEP_AHEAD_DESKTOP;
+    const keepBehind = isTouch ? FRAME_KEEP_BEHIND_MOBILE : FRAME_KEEP_BEHIND_DESKTOP;
 
-    const loadSingleFrame = (idx: number, priority: "high" | "low" = "high"): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (frames[idx]) {
-          resolve(true);
-          return;
-        }
-        const img = new window.Image();
-        img.crossOrigin = "anonymous";
-        img.decoding = "async";
-        img.fetchPriority = priority;
-        img.src = getFrameUrl(idx, usePortrait);
-
-        img.onload = async () => {
-          // Decode off main thread before frame can be drawn so scrolling remains liquid smooth
-          try {
-            await img.decode();
-          } catch { }
-          if (!isMounted) {
-            resolve(false);
-            return;
-          }
-          frames[idx] = img;
-          try {
-            if (sampleCtx) {
-              sampleCtx.drawImage(
-                img,
-                Math.floor((img.naturalWidth || 1920) / 2),
-                4,
-                1,
-                1,
-                0,
-                0,
-                1,
-                1
-              );
-              const pData = sampleCtx.getImageData(0, 0, 1, 1).data;
-              topColors[idx] = `rgb(${pData[0]}, ${pData[1]}, ${pData[2]})`;
-            }
-          } catch {
-            topColors[idx] = "#000000";
-          }
-          resolve(true);
-        };
-
-        img.onerror = () => {
-          resolve(false);
-        };
-      });
+    // ---- Downloader ----
+    const inFlight = new Map<number, Promise<Blob | null>>();
+    const fetchBlob = (idx: number, priority: "high" | "low"): Promise<Blob | null> => {
+      const have = blobs[idx];
+      if (have) return Promise.resolve(have);
+      const pending = inFlight.get(idx);
+      if (pending) return pending;
+      const init: RequestInit & { priority?: "high" | "low" } = { priority };
+      const p = fetch(getFrameUrl(idx, usePortrait), init)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => {
+          if (b && isMounted) blobs[idx] = b;
+          return b;
+        })
+        .catch(() => null)
+        .finally(() => inFlight.delete(idx));
+      inFlight.set(idx, p);
+      return p;
     };
 
-    // High-performance streaming: Critical frames first, nearest remaining frames streamed dynamically
+    // ---- Decoder ----
+    // On touch devices frames are decoded straight at the size they are drawn on the canvas
+    // (cover-fit), so each bitmap is ~3-4 MB instead of ~8 MB and drawing it is a plain copy.
+    // Fewer/lighter allocations = far fewer garbage-collection pauses while scrolling.
+    const srcW = usePortrait ? 1080 : 1920;
+    const srcH = usePortrait ? 1920 : 1080;
+    const decodeSizeFor = (): ImageBitmapOptions | undefined => {
+      const canvas = canvasRef.current;
+      if (!isTouch || !canvas || !canvas.width || !canvas.height) return undefined;
+      const scale = Math.max(canvas.width / srcW, canvas.height / srcH);
+      if (scale >= 1) return undefined;
+      return {
+        resizeWidth: Math.ceil(srcW * scale),
+        resizeHeight: Math.ceil(srcH * scale),
+        resizeQuality: "medium",
+      };
+    };
+    const failures = new Uint8Array(TOTAL_FRAMES);
+    const decoding = new Set<number>();
+    const decodeFrame = async (idx: number, priority: "high" | "low") => {
+      if (frames[idx]) return;
+      const blob = await fetchBlob(idx, priority);
+      if (!blob || !isMounted || frames[idx]) {
+        if (!blob) failures[idx]++;
+        return;
+      }
+      let bmp: ImageBitmap;
+      try {
+        const size = decodeSizeFor();
+        // Fall back to a full-size decode if this browser rejects the resize options
+        bmp = size
+          ? await createImageBitmap(blob, size).catch(() => createImageBitmap(blob))
+          : await createImageBitmap(blob);
+      } catch {
+        failures[idx]++;
+        return;
+      }
+      if (!isMounted || frames[idx]) {
+        bmp.close();
+        return;
+      }
+      frames[idx] = bmp;
+      if (!topColors[idx]) {
+        try {
+          if (sampleCtx) {
+            sampleCtx.drawImage(bmp, Math.floor(bmp.width / 2), 4, 1, 1, 0, 0, 1, 1);
+            const pData = sampleCtx.getImageData(0, 0, 1, 1).data;
+            topColors[idx] = `rgb(${pData[0]}, ${pData[1]}, ${pData[2]})`;
+          }
+        } catch {
+          topColors[idx] = "#000000";
+        }
+      }
+    };
+
+    // Scroll direction, so the window extends further the way the user is heading
+    let lastCur = 0;
+    let dir = 1;
+    const windowBounds = () => {
+      const cur = currentFrameRef.current;
+      if (cur > lastCur) dir = 1;
+      else if (cur < lastCur) dir = -1;
+      lastCur = cur;
+      const lo = dir > 0 ? cur - keepBehind : cur - keepAhead;
+      const hi = dir > 0 ? cur + keepAhead : cur + keepBehind;
+      return { cur, lo: Math.max(0, lo), hi: Math.min(TOTAL_FRAMES - 1, hi) };
+    };
+
+    const evictFarFrames = (lo: number, hi: number) => {
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        const bmp = frames[i];
+        if (bmp && (i < lo || i > hi)) {
+          frames[i] = null; // top colour is kept, it is only a string
+          bmp.close(); // frees the ~8 MB bitmap immediately
+        }
+      }
+    };
+
+    // On touch devices every other frame is decoded first, then the gaps are filled. A fast flick
+    // skips several frames per screen refresh anyway, so this halves the decode work (and the 8 MB
+    // allocations that trigger garbage-collection pauses) exactly when scrolling is fastest.
+    const strides = isTouch ? [2, 1] : [1];
+    const nextToDecode = (cur: number, lo: number, hi: number): number => {
+      const usable = (i: number, stride: number) =>
+        i >= lo && i <= hi && i % stride === 0 && !frames[i] && !decoding.has(i) && failures[i] < 3;
+      for (const stride of strides) {
+        for (let offset = 0; offset <= keepAhead; offset++) {
+          const ahead = cur + dir * offset;
+          if (usable(ahead, stride)) return ahead;
+          const behind = cur - dir * Math.ceil(offset / 2);
+          if (usable(behind, stride)) return behind;
+        }
+      }
+      return -1;
+    };
+
+    const waitForScroll = () =>
+      new Promise<void>((resolve) => {
+        frameWaitersRef.current.push(resolve);
+        // Safety net in case no frame change ever arrives (e.g. user stops on this frame)
+        setTimeout(resolve, 1000);
+      });
+
     async function loadAllFrames() {
       try {
-        const runQueue = async (indices: number[], concurrency: number, priority: "high" | "low") => {
-          let currentIndex = 0;
-          const workers = Array.from({ length: concurrency }, async () => {
-            while (currentIndex < indices.length && isMounted) {
-              const idx = indices[currentIndex++];
-              await loadSingleFrame(idx, priority);
-            }
-          });
-          await Promise.all(workers);
-        };
-
-        // Phase 1: Critical start frames (0..24) loaded first so initial scene is razor sharp immediately
-        const criticalIndices: number[] = [];
-        for (let i = 0; i < 25; i++) criticalIndices.push(i);
-        await runQueue(criticalIndices, 8, "high");
+        // Phase 1: first frames decoded straight away so the hero is sharp immediately
+        const critical = Array.from({ length: 25 }, (_, i) => i);
+        let c = 0;
+        await Promise.all(
+          Array.from({ length: 6 }, async () => {
+            while (c < critical.length && isMounted) await decodeFrame(critical[c++], "high");
+          })
+        );
         if (!isMounted) return;
 
-        // Background streaming starts only once document is complete and idle
+        // Background work starts only once the document has loaded and the main thread is idle
         await new Promise<void>((resolve) => {
           if (document.readyState === "complete") resolve();
           else window.addEventListener("load", () => resolve(), { once: true });
@@ -322,32 +420,45 @@ export default function CardoraQualityPage() {
         });
         if (!isMounted) return;
 
-        // Phase 2: Stream remaining frames picking nearest to where user is scrolling
-        const requested = new Uint8Array(TOTAL_FRAMES);
-        for (const i of criticalIndices) requested[i] = 1;
-        const nextNearest = (): number => {
+        // Phase 2a: download every frame's bytes, nearest to the user first
+        const fetchTried = new Uint8Array(TOTAL_FRAMES);
+        const nextToFetch = (): number => {
           const cur = currentFrameRef.current;
           for (let offset = 0; offset < TOTAL_FRAMES; offset++) {
-            const ahead = cur + offset;
-            if (ahead < TOTAL_FRAMES && !requested[ahead]) return ahead;
-            const behind = cur - Math.ceil(offset / 2);
-            if (behind >= 0 && !requested[behind]) return behind;
+            const ahead = cur + dir * offset;
+            if (ahead >= 0 && ahead < TOTAL_FRAMES && !fetchTried[ahead]) return ahead;
+            const behind = cur - dir * offset;
+            if (behind >= 0 && behind < TOTAL_FRAMES && !fetchTried[behind]) return behind;
           }
           return -1;
         };
-        const streamWorkers = Array.from({ length: 12 }, async () => {
+        const downloaders = Array.from({ length: isTouch ? 4 : 8 }, async () => {
           while (isMounted) {
-            const idx = nextNearest();
+            const idx = nextToFetch();
             if (idx < 0) break;
-            requested[idx] = 1;
-            const nearUser = Math.abs(idx - currentFrameRef.current) < 30;
-            await loadSingleFrame(idx, nearUser ? "high" : "low");
+            fetchTried[idx] = 1;
+            const near = Math.abs(idx - currentFrameRef.current) <= keepAhead;
+            await fetchBlob(idx, near ? "high" : "low");
           }
         });
-        await Promise.all(streamWorkers);
-        if (!isMounted) return;
 
-        isFrameCachedRef.current = true;
+        // Phase 2b: keep the window around the scroll position decoded
+        const decoders = Array.from({ length: isTouch ? 2 : 4 }, async () => {
+          while (isMounted) {
+            const { cur, lo, hi } = windowBounds();
+            evictFarFrames(lo, hi);
+            const idx = nextToDecode(cur, lo, hi);
+            if (idx < 0) {
+              await waitForScroll(); // window is full, sleep until the frame under the user changes
+              continue;
+            }
+            decoding.add(idx);
+            await decodeFrame(idx, "high");
+            decoding.delete(idx);
+          }
+        });
+
+        await Promise.all([...downloaders, ...decoders]);
       } catch (err) {
         console.error("Frame sequence loader error", err);
       }
@@ -357,6 +468,10 @@ export default function CardoraQualityPage() {
 
     return () => {
       isMounted = false;
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        frames[i]?.close();
+        frames[i] = null;
+      }
     };
   }, [usePortraitFrames]);
 
@@ -369,7 +484,10 @@ export default function CardoraQualityPage() {
         const portrait = w < 768 && h > w;
         const srcW = portrait ? 1080 : 1920;
         const srcH = portrait ? 1920 : 1080;
-        const dpr = Math.min(window.devicePixelRatio || 1, Math.max(1, srcW / w, srcH / h));
+        // Touch screens are capped at 1.5x: a 3x canvas has 4x the pixels to paint and decode for every
+        // frame. The frame is a photo (all text is DOM on top), so the difference isn't visible on a phone.
+        const maxDpr = IS_TOUCH_DEVICE() ? TOUCH_MAX_DPR : Infinity;
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr, Math.max(1, srcW / w, srcH / h));
         const pw = Math.round(w * dpr);
         const ph = Math.round(h * dpr);
         if (canvasRef.current.width !== pw) canvasRef.current.width = pw;
@@ -399,12 +517,14 @@ export default function CardoraQualityPage() {
     let lastStep = 0;
 
     // Track previously drawn frame, canvas dimensions and topColor to prevent unnecessary canvas repainting
-    let lastDrawnImg: HTMLImageElement | null = null;
+    const smoothingQuality: ImageSmoothingQuality = IS_TOUCH_DEVICE() ? "medium" : "high";
+    let lastDrawnImg: ImageBitmap | null = null;
     let lastDrawnW = -1;
     let lastDrawnH = -1;
     let lastDrawnTopColor = "";
     let lastDrawnShift = -1;
     let lastFrameTop = "";
+    let lastBarHeight = "";
     let lastTime = performance.now();
 
 
@@ -448,10 +568,18 @@ export default function CardoraQualityPage() {
       const currentFrameNumber = targetFrameIndex + 1;
 
       // Update current frame pointer so loader streams upcoming frames first
-      currentFrameRef.current = Math.min(
+      const loaderFrame = Math.min(
         TOTAL_FRAMES - 1,
         Math.max(0, Math.floor(targetProgress * (TOTAL_FRAMES - 1)))
       );
+      if (loaderFrame !== currentFrameRef.current) {
+        currentFrameRef.current = loaderFrame;
+        const waiters = frameWaitersRef.current;
+        if (waiters.length) {
+          frameWaitersRef.current = [];
+          for (const wake of waiters) wake();
+        }
+      }
 
       // Determine active scene index based on continuous scroll progress
       const sceneIdx = Math.min(SCENES.length - 1, Math.floor(smoothProgress * SCENES.length));
@@ -461,8 +589,11 @@ export default function CardoraQualityPage() {
       }
 
       if (scrollBarRef.current) {
-        const uiProgress = getUiProgress(smoothProgress);
-        scrollBarRef.current.style.height = `${uiProgress * 100}%`;
+        const barHeight = `${(getUiProgress(smoothProgress) * 100).toFixed(2)}%`;
+        if (barHeight !== lastBarHeight) {
+          lastBarHeight = barHeight;
+          scrollBarRef.current.style.height = barHeight;
+        }
       }
 
       const isHeroActive = currentFrameNumber <= 45;
@@ -580,12 +711,13 @@ export default function CardoraQualityPage() {
           lastDrawnShift = portraitShiftPx;
 
           ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
+          // "medium" on touch: the frames are only scaled ~1.2x there, and "high" costs a lot per draw on iOS
+          ctx.imageSmoothingQuality = smoothingQuality;
           ctx.filter = "none";
           ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-          const vWidth = img.naturalWidth || 1920;
-          const vHeight = img.naturalHeight || 1080;
+          const vWidth = img.width || 1920;
+          const vHeight = img.height || 1080;
           const cWidth = canvas.width;
           const cHeight = canvas.height;
 

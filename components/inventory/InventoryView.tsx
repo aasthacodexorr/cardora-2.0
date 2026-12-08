@@ -55,9 +55,28 @@ import { InventoryGridSkeleton, InventoryLoadMoreSkeleton } from "@/components/i
 import { AD_CARDS } from "@/components/inventory/AdCard";
 import { useDrawer } from "@/context/DrawerContext";
 import { CircleArrowUp } from "lucide-react";
+import { dedupeInventoryRecords } from "@/lib/inventoryRecords";
 
 const AD_BLOCK_CYCLE = 6 + 7 + 8;
 const AD_SLOT_TO_INDEX: Record<number, number> = { 6: 0, 13: 1, 0: 2 };
+
+const getUniqueHitCount = (results?: {
+  nbHits?: number;
+  hits?: Array<{
+    inventory_id?: unknown;
+    stock_no?: unknown;
+    objectID?: unknown;
+    id?: unknown;
+  }>;
+} | null) => {
+  const count = Number(results?.nbHits) || 0;
+  const resultHits = results?.hits;
+  if (!Array.isArray(resultHits)) return count;
+  return Math.max(
+    0,
+    count - (resultHits.length - dedupeInventoryRecords(resultHits).length)
+  );
+};
 
 type DisplayItem =
   | { kind: "hit"; hit: any }
@@ -366,7 +385,7 @@ const CustomHitsCount = () => {
   const { results } = useHits();
   return (
     <span className="text-[13px] font-normal text-white leading-none uppercase p-0 tracking-tight">
-      {results?.nbHits || 0} Matching Vehicles Found
+      {getUniqueHitCount(results)} Matching Vehicles Found
     </span>
   );
 };
@@ -476,7 +495,7 @@ const CustomInfiniteHits = ({ hitComponent: HitComponent }: any) => {
     });
   };
   
-  const hits = sortHitsBySoldStatus(rawHits);
+  const hits = sortHitsBySoldStatus(dedupeInventoryRecords(rawHits));
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const loadingMoreRef = useRef(false);
   const preservedScrollYRef = useRef<number | null>(null);
@@ -639,7 +658,7 @@ const LocationResultsCount = () => {
   if (!results || results.__isArtificial || status === "loading") {
     return <span className="text-gray-400">· &nbsp; results</span>;
   }
-  const count = results?.nbHits || 0;
+  const count = getUniqueHitCount(results);
   return <span>· {count.toLocaleString()} results</span>;
 };
 
