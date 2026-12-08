@@ -24,8 +24,15 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<"asIs" | "price" | null>(null);
   const [showSticky, setShowSticky] = useState(false);
+  const [priceTooltipPosition, setPriceTooltipPosition] = useState<{
+    top: number;
+    left: number;
+    placement: "above" | "below";
+  } | null>(null);
 
   const inlineContainerRef = useRef<HTMLDivElement>(null);
+  const priceTooltipTriggerRef = useRef<HTMLButtonElement>(null);
+  const tooltipHoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savingsAmount =
   Number(vehicle?.price || 0) - Number(vehicle?.special_price || 0);
 
@@ -73,7 +80,10 @@ export const PriceAndCTA = ({ vehicle }: any) => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
-      if (!target.closest("[data-price-tooltip]")) {
+      if (
+        !target.closest("[data-price-tooltip]") &&
+        !target.closest("[data-price-tooltip-content]")
+      ) {
         setActiveTooltip(null);
       }
     };
@@ -84,6 +94,64 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTooltip !== "price") {
+      return;
+    }
+
+    const updateTooltipPosition = () => {
+      const trigger = priceTooltipTriggerRef.current;
+      if (!trigger) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const tooltipWidth = Math.min(240, window.innerWidth - 32);
+      const placement = rect.top >= 110 ? "above" : "below";
+      const center = rect.left + rect.width / 2;
+
+      setPriceTooltipPosition({
+        top: placement === "above" ? rect.top - 8 : rect.bottom + 8,
+        left: Math.max(
+          16 + tooltipWidth / 2,
+          Math.min(center, window.innerWidth - 16 - tooltipWidth / 2)
+        ),
+        placement,
+      });
+    };
+
+    updateTooltipPosition();
+    window.addEventListener("resize", updateTooltipPosition);
+    window.addEventListener("scroll", updateTooltipPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updateTooltipPosition);
+      window.removeEventListener("scroll", updateTooltipPosition, true);
+    };
+  }, [activeTooltip]);
+
+  useEffect(
+    () => () => {
+      if (tooltipHoverTimeoutRef.current) {
+        clearTimeout(tooltipHoverTimeoutRef.current);
+      }
+    },
+    []
+  );
+
+  const clearTooltipHoverTimeout = () => {
+    if (tooltipHoverTimeoutRef.current) {
+      clearTimeout(tooltipHoverTimeoutRef.current);
+      tooltipHoverTimeoutRef.current = null;
+    }
+  };
+
+  const scheduleTooltipClose = () => {
+    clearTooltipHoverTimeout();
+    tooltipHoverTimeoutRef.current = setTimeout(() => {
+      setActiveTooltip(null);
+      tooltipHoverTimeoutRef.current = null;
+    }, 120);
+  };
 
   // 3. Toggle tooltip
   const toggleTooltip = (tooltip: "asIs" | "price") => {
@@ -191,9 +259,19 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                             {/* Info icon next to price */}
                             <div data-price-tooltip className="relative inline-flex items-center group">
                               <button
+                                ref={priceTooltipTriggerRef}
                                 type="button"
-                                onClick={() => toggleTooltip("price")}
+                                onClick={() => {
+                                  clearTooltipHoverTimeout();
+                                  setActiveTooltip("price");
+                                }}
+                                onMouseEnter={() => {
+                                  clearTooltipHoverTimeout();
+                                  setActiveTooltip("price");
+                                }}
+                                onMouseLeave={scheduleTooltipClose}
                                 aria-label="Price information"
+                                aria-expanded={activeTooltip === "price"}
                                 className="flex items-center justify-center p-0.5"
                               >
                                 <svg
@@ -210,15 +288,6 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                                 </svg>
                               </button>
 
-                              <span
-                                className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 normal-case font-normal tracking-normal w-[240px] max-w-[calc(100vw-32px)] bg-black px-3 py-2 text-xs text-white shadow-lg z-[100] rounded-md transition-opacity duration-200 ${
-                                  activeTooltip === "price"
-                                    ? "opacity-100 visible"
-                                    : "opacity-0 invisible"
-                                } group-hover:opacity-100 group-hover:visible`}
-                              >
-                                {appConfig?.site?.inventory_pricing_verbage || "Price does not include taxes and licensing fees."}
-                              </span>
                             </div>
                           </div>
 
@@ -281,6 +350,30 @@ export const PriceAndCTA = ({ vehicle }: any) => {
           </button>
         </div>
       </div>
+
+      {activeTooltip === "price" &&
+        priceTooltipPosition &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <span
+            data-price-tooltip-content
+            role="tooltip"
+            onMouseEnter={clearTooltipHoverTimeout}
+            onMouseLeave={scheduleTooltipClose}
+            className={`fixed z-[10000] w-[240px] max-w-[calc(100vw-32px)] rounded-md bg-black px-3 py-2 text-xs font-normal normal-case tracking-normal text-white shadow-lg ${
+              priceTooltipPosition.placement === "above"
+                ? "-translate-x-1/2 -translate-y-full"
+                : "-translate-x-1/2"
+            }`}
+            style={{
+              top: priceTooltipPosition.top,
+              left: priceTooltipPosition.left,
+            }}
+          >
+            {appConfig?.site?.inventory_pricing_verbage || "Price does not include taxes and licensing fees."}
+          </span>,
+          document.body
+        )}
 
       {/* Dynamic Sticky Mobile Action Bar */}
       <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-3 shadow-2xl lg:hidden flex gap-3 transition-transform duration-300 ease-in-out ${showSticky ? "translate-y-0" : "translate-y-full"}`}>
