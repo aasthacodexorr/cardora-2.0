@@ -1,23 +1,21 @@
 /* =========================
    Trade-In Page View (Shared)
    Renders the Sell / Trade-In page for both the main /trade-in-my-car route
-   and city-specific /Sell-my-car-{city} location pages.
+   and city-specific /sell-my-car-{city} location pages.
 ========================= */
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown, FileText, Mail, CalendarCheck, CarFrontIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Clock } from "lucide-react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import Image from "next/image";
 
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
-import sell from "@/assets/pages/sell.jpg";
+import whiteSuv from "@/assets/cars/car-white-suv 1.png";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
 import type { TradeInLocationPageConfig } from "@/lib/tradeInLocationPages";
-
-const STEP_ICONS = [CarFrontIcon, FileText, Mail, CalendarCheck];
 
 const DEFAULT_STEPS = [
   {
@@ -44,20 +42,81 @@ const DEFAULT_STEPS = [
     description:
       "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
   },
+];
+
+const WHY_CARDS = [
   {
-    title: "Tell us about your car",
+    eyebrow: "FAST",
+    title: "A minute to a number",
     description:
-      "Answer some quick questions about your car and its condition, and provide your details so we can contact you.",
+      "Instant estimate from your VIN, and a firm offer within hours instead of a week of listings, lowballs, and no-shows.",
   },
   {
-    title: "We'll send you an offer",
+    eyebrow: "EASY",
+    title: "All from your couch",
     description:
-      "If no additional information is required, you'll receive our offer for your car in one business day.",
+      "Photos, ownership, and payoff details straight from your phone. We take care of the paperwork and pay off your lender directly.",
   },
   {
-    title: "Book an inspection and get paid",
+    eyebrow: "TRANSPARENT",
+    title: "The range, not just a number",
     description:
-      "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
+      "Every estimate comes with the market range behind it. One offer, the same at every step on Cardora. No desk, no re-negotiation.",
+    hasRangeBar: true,
+  },
+];
+
+function BanknoteIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="12" x="2" y="6" rx="2" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M6 12h.01M18 12h.01" />
+    </svg>
+  );
+}
+
+function BadgePercentIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+      <path d="m15 9-6 6" />
+      <path d="M9 9h.01" />
+      <path d="M15 15h.01" />
+    </svg>
+  );
+}
+
+const PAYOFF_CARDS = [
+  {
+    icon: BanknoteIcon,
+    title: "Lower your down payment",
+    description:
+      "Your trade-in value applies directly to the car you're buying, shrinking what you pay out of pocket. As you shop, every payment estimate already includes it.",
+  },
+  {
+    icon: BadgePercentIcon,
+    title: "Pay less sales tax",
+    description:
+      "In Ontario, you're only taxed on the difference between your next car and your trade. On a $15,000 trade, that can be four figures back in your pocket.",
   },
 ];
 
@@ -137,14 +196,101 @@ const graphicVariants: Variants = {
   },
 };
 
-const slideInLeft: Variants = {
-  hidden: { opacity: 0, x: -30 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.65, ease: "easeOut" },
-  },
-};
+/** Top-down car silhouette SVG pointing downward along the timeline road. */
+function TopViewCar({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 128"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Side mirrors */}
+      <rect x="2" y="80" width="7" height="10" rx="3" fill="#E4E4E7" stroke="#18181B" strokeWidth="1.5" />
+      <rect x="55" y="80" width="7" height="10" rx="3" fill="#E4E4E7" stroke="#18181B" strokeWidth="1.5" />
+      {/* Wheels */}
+      <rect x="5" y="20" width="5" height="20" rx="2" fill="#18181B" />
+      <rect x="54" y="20" width="5" height="20" rx="2" fill="#18181B" />
+      <rect x="5" y="86" width="5" height="20" rx="2" fill="#18181B" />
+      <rect x="54" y="86" width="5" height="20" rx="2" fill="#18181B" />
+      {/* Main body */}
+      <rect
+        x="8"
+        y="6"
+        width="48"
+        height="116"
+        rx="16"
+        fill="#FFFFFF"
+        stroke="#18181B"
+        strokeWidth="2"
+      />
+      {/* Hood lines */}
+      <path d="M18 92 L20 112 M46 92 L44 112" stroke="#D4D4D8" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Rear window */}
+      <path
+        d="M16 20 C16 16, 48 16, 48 20 L45 36 C45 38, 19 38, 19 36 Z"
+        fill="#18181B"
+      />
+      {/* Cabin roof */}
+      <rect x="15" y="38" width="34" height="36" rx="8" fill="#F4F4F5" stroke="#D4D4D8" strokeWidth="1.2" />
+      <rect x="19" y="42" width="26" height="24" rx="5" fill="#27272A" opacity="0.85" />
+      {/* Front windshield (bottom since car drives downward) */}
+      <path
+        d="M15 74 L49 74 L47 93 C47 96, 17 96, 17 93 Z"
+        fill="#18181B"
+      />
+      {/* Taillights (top) */}
+      <rect x="12" y="8" width="11" height="4" rx="2" fill="#EF4444" />
+      <rect x="41" y="8" width="11" height="4" rx="2" fill="#EF4444" />
+      {/* Headlights (bottom) */}
+      <rect x="12" y="116" width="11" height="4" rx="2" fill="#FEF08A" />
+      <rect x="41" y="116" width="11" height="4" rx="2" fill="#FEF08A" />
+    </svg>
+  );
+}
+
+/** Shared centered section header with eyebrow pill, title, and subtitle. */
+function SectionHeader({
+  eyebrow,
+  title,
+  subtitle,
+  dark = false,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className="max-w-[560px] mx-auto text-center">
+      <div
+        className={`inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.14em] ${
+          dark ? "text-white/50" : "text-zinc-500"
+        }`}
+      >
+        <span className="h-[3px] w-[22px] rounded-full bg-primary" />
+        <span>{eyebrow}</span>
+      </div>
+      <h2
+        className={`mt-3 text-[28px] md:text-[36px] lg:text-[44px] font-bold tracking-tight leading-tight text-balance ${
+          dark ? "text-white" : "text-zinc-900"
+        }`}
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p
+          className={`mt-3 text-[16px] md:text-[18px] leading-relaxed ${
+            dark ? "text-white/55" : "text-zinc-500"
+          }`}
+        >
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 20 },
@@ -175,6 +321,9 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
   const { SITE_CONFIG } = getConstants(appConfig);
   const [mode, setMode] = useState<"vehicle" | "vin">("vehicle");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const roadRef = useRef<HTMLDivElement | null>(null);
+  const carRef = useRef<HTMLDivElement | null>(null);
+  const [carTop, setCarTop] = useState(0);
 
   const TRADE_FORMS = {
     vehicle: {
@@ -219,19 +368,67 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
     };
   }, []);
 
+  /* Scroll-driven car position along the vertical dashed road */
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const updateCarPosition = () => {
+      rafId = null;
+      const roadEl = roadRef.current;
+      if (!roadEl) return;
+
+      const rect = roadEl.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const carHeight = carRef.current?.offsetHeight ?? 116;
+      const maxTop = Math.max(0, roadEl.offsetHeight - carHeight - 24);
+
+      // Progress 0 when road top reaches 65% of viewport, 1 when road bottom reaches 65%
+      const anchor = viewportHeight * 0.6;
+      const rawProgress = (anchor - rect.top) / Math.max(1, rect.height);
+      const clamped = Math.min(1, Math.max(0, rawProgress));
+      setCarTop(Math.round(clamped * maxTop));
+    };
+
+    const handleScrollOrResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateCarPosition);
+    };
+
+    updateCarPosition();
+    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
+    window.addEventListener("resize", handleScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
+    };
+  }, []);
+
   const heroTitle = locationData?.hero.h1 ?? "Sell my car the easy way.";
-  const howItWorksHeading = locationData?.howItWorks.heading ?? "How it works";
-  const howItWorksAlt =
-    locationData?.howItWorks.imageAlt ?? "Customer trading in their car at cardora";
-  const steps = locationData?.howItWorks.steps ?? DEFAULT_STEPS;
+  const howItWorksHeading =
+    locationData?.howItWorks.heading ?? "The road to your offer";
+  const steps = (locationData?.howItWorks.steps ?? DEFAULT_STEPS).map(
+    (step, idx) => ({
+      ...step,
+      duration:
+        "duration" in step && typeof step.duration === "string"
+          ? step.duration
+          : DEFAULT_STEPS[idx]?.duration ?? "Quick step",
+    })
+  );
   const faqHeading =
     locationData?.faq.heading ?? "Frequently asked";
   const faqs = locationData?.faq.items ?? DEFAULT_FAQS;
 
+  const scrollToHero = () => {
+    document.getElementById("trade-hero")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Hero / Quote form — Animated on Initial Page Entry */}
-      <section className="w-full relative px-2 lg:px-24 lg:mt-18">
+      <section id="trade-hero" className="w-full relative px-2 lg:px-24 lg:mt-18">
         <div className="mx-auto max-w-[1400px] px-2 md:px-9 pt-10 lg:pt-20 items-center lg:items-start relative z-10 flex flex-col lg:flex-row justify-between gap-6 lg:gap-10 pb-5">
           {/* Left: Animated Heading Typography Complex */}
           <motion.div
@@ -439,17 +636,29 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
         </motion.div>
       </section>
 
-      {/* How it works — Image slides from left, right text block remains static */}
-      <section className="w-full lg:px-24 mx-auto -mt-5 lg:-mt-0">
-        <div className="mx-auto lg:max-w-[1400px] px-4 lg:px-0 py-10 lg:py-24">
-          <div className="grid grid-cols-1 items-start gap-6 lg:gap-0 lg:pl-10 lg:grid-cols-[1fr_1.1fr] lg:gap-12 xl:min-h-180">
-            {/* Left Column: Animated Image Block */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-100px" }}
-              variants={slideInLeft}
-              className="w-full h-[500px] md:h-full"
+      {/* How it works — Vertical Road Timeline + Scroll-Driven Car Animation */}
+      <section className="w-full bg-[#FAFAF8] py-16 sm:py-24">
+        <div className="max-w-[1160px] mx-auto px-6">
+          <SectionHeader
+            eyebrow="How it works"
+            title={howItWorksHeading}
+            subtitle="Three stops. No dealership visits, no strangers test-driving your car, no games."
+          />
+
+          {/* Road & Alternating Step Cards */}
+          <div ref={roadRef} className="relative max-w-[940px] mx-auto mt-16 pb-10">
+            {/* Vertical Dashed Road Line */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-7 md:left-1/2 md:-translate-x-1/2 w-0 border-l-[3px] border-dashed border-[#DCDCD5]"
+            />
+
+            {/* Scroll-Driven Top-Down Car */}
+            <div
+              ref={carRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 z-[2] drop-shadow-[0_10px_8px_rgba(13,13,17,0.22)] transition-[top] duration-75 ease-out"
+              style={{ top: `${carTop}px` }}
             >
               <TopViewCar className="w-[46px] md:w-[58px] h-auto" />
             </div>
@@ -528,14 +737,71 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
                   </p>
                 </div>
 
-                      <div className="flex h-8 w-8 md:h-9 md:w-9 flex-shrink-0 items-center justify-center text-zinc-500">
-                        <Icon className="h-full w-full stroke-[1.5]" />
-                      </div>
+                {card.hasRangeBar && (
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between text-sm tabular-nums text-white/55">
+                      <span>$16,900</span>
+                      <span>$20,100</span>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                    <div className="relative h-2 rounded-full bg-white/20 mt-2">
+                      <div
+                        className="absolute inset-y-0 rounded-full bg-primary"
+                        style={{ left: "18%", right: "18%" }}
+                      />
+                      <div className="absolute -top-1 left-1/2 w-4 h-4 -translate-x-1/2 rounded-full bg-primary ring-2 ring-[#1A1A20]" />
+                    </div>
+                    <p className="mt-2.5 text-xs text-white/45">
+                      You always see where your car sits.
+                    </p>
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+
+          <p className="max-w-[640px] mx-auto mt-14 text-center text-[15px] text-white/55">
+            One number that&apos;s real beats a big number that shrinks at the desk.{" "}
+            <b className="text-white font-semibold">
+              Your Cardora offer is the same on day one and day seven, with zero surprises.
+            </b>
+          </p>
+        </div>
+      </section>
+
+      {/* The payoff — 2-Column Deal Benefits */}
+      <section className="w-full bg-[#FAFAF8] py-16 sm:py-24">
+        <div className="max-w-[1160px] mx-auto px-6">
+          <SectionHeader
+            eyebrow="The payoff"
+            title="What your trade does for your deal"
+            subtitle="Your offer plugs straight into your next purchase on Cardora, automatically."
+          />
+
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-5 max-w-[940px] mx-auto">
+            {PAYOFF_CARDS.map((card, index) => {
+              const Icon = card.icon;
+              return (
+                <motion.div
+                  key={card.title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-60px" }}
+                  variants={fadeInUp}
+                  transition={{ delay: index * 0.08 }}
+                  className="h-full rounded-2xl bg-white border border-zinc-200/80 p-8"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5 text-[#0D0D11]" />
+                  </div>
+                  <h3 className="text-[19px] md:text-[22px] font-bold tracking-tight text-zinc-900">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-[15px] md:text-[17px] leading-relaxed text-zinc-600">
+                    {card.description}
+                  </p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -632,6 +898,31 @@ export default function TradeInPageView({ locationData }: TradeInPageViewProps) 
               </motion.div>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* Final Dark CTA Banner */}
+      <section className="relative overflow-hidden bg-[#0D0D11] text-white py-16 sm:py-24">
+        <Image
+          src={whiteSuv}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -bottom-4 w-[380px] max-w-none opacity-[0.14] hidden sm:block"
+        />
+        <div className="relative max-w-[1160px] mx-auto px-6 text-center">
+          <h2 className="text-[28px] md:text-[36px] lg:text-[44px] font-bold tracking-tight leading-tight text-balance">
+            Ready to see your number?
+          </h2>
+          <p className="mt-3 text-[16px] md:text-[18px] leading-relaxed text-white/55">
+            Takes about a minute. No obligation. The offer is yours whether you use it or not.
+          </p>
+          <button
+            type="button"
+            onClick={scrollToHero}
+            className="mt-7 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-9 h-12 text-base font-bold shadow cursor-pointer transition-colors"
+          >
+            Get my estimate
+          </button>
         </div>
       </section>
     </div>
