@@ -207,10 +207,8 @@ export default async function VehicleDetailsPage({
             <section className="w-full bg-background lg:mt-24">
                 <div className="w-full pt-[2px] flex-1  mx-auto">
                     {/* SECTION ROW: Controls the boundaries of the sticky sidebar */}
-                    <div className="flex flex-col gap-8 max-w-[1440px] mt-7 lg:mt-2 xl:max-w-[1600px] mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full">
-
-                        {/* Left column: gallery + specs + description */}
-                        <div className={`flex flex-col gap-8 items-start flex-1 w-full ${showSidebar ? "lg:flex-1" : "mx-auto"}`}>
+                    <div className="flex flex-col gap-8 max-w-[1440px] xl:max-w-[1600px] mt-7 lg:mt-2 mx-auto lg:flex-row items-stretch px-4 md:px-8 lg:px-10 2xl:px-0 relative w-full min-w-0 box-border">                        {/* Left column: gallery + specs + description */}
+                        <div className={`flex flex-col gap-8 items-start w-full ${showSidebar ? "lg:flex-1" : "mx-auto"}`}>
                             {/* Image gallery */}
                             <div className="w-full">
                                 <div className="flex justify-end lg:hidden">
@@ -341,7 +339,7 @@ export default async function VehicleDetailsPage({
 
                         {/* Right column: sticky sidebar (desktop) */}
                         {showSidebar && (
-                            <div className="hidden lg:block lg:w-[450px] xl:w-[450px] 2xl:w-[520px]">
+                            <div className="hidden lg:block w-full lg:w-[450px] xl:w-[400px] 2xl:w-[520px] shrink-0 min-w-0">
                                 <StickyVehicleSidebar>
                                     <div>
                                         <div className="border border-gray-200 rounded-t-xl bg-white overflow-hidden">

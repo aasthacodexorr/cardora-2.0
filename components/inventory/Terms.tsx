@@ -226,21 +226,8 @@ const Terms = ({ vehicle }: any) => {
                             onClick={(e) => e.stopPropagation()}
                             className="relative w-full max-w-[660px] max-h-[94vh] overflow-y-auto rounded-[14px] bg-white p-3  shadow-2xl"
                         >
-
-                            {/* Header */}
-                            <div className="flex items-center justify-end gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowEssentialModal(false)}
-                                    className="w-8 h-8 shrink-0 flex cursor-pointer items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                    aria-label="Close modal"
-                                >
-                                    <X size={19} />
-                                </button>
-                            </div>
-
                             {/* Title and Price */}
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-5">
+                            <div className="flex flex-col sm:flex-row sm:justify-between gap-3 mb-4 sm:mb-5">
                                 <div className="min-w-0">
                                     <h2
                                         id="essential-package-title"
@@ -267,6 +254,18 @@ const Terms = ({ vehicle }: any) => {
                                     <span className="text-[25px] sm:text-[29px] font-black tracking-tight text-[#10213A]">
                                         $1,799
                                     </span>
+                                </div>
+
+                                {/* Header */}
+                                <div className="flex items-start justify-start gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowEssentialModal(false)}
+                                        className="w-8 h-8 shrink-0 flex cursor-pointer items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
+                                        aria-label="Close modal"
+                                    >
+                                        <X size={19} />
+                                    </button>
                                 </div>
                             </div>
 

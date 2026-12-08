@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Search, X, MessageCircle, Loader, Check } from "lucide-react";
 import { HitCard } from "@/components/inventory";
 import { InventoryLoadMoreSkeleton } from "@/components/inventory/HitCardSkeleton";
-import logo from "@/assets/brand/logo.jpg";
+import logo from "@/public/cardora-logo.png";
 import adlogo from "@/assets/icons/ad-card-3.jpg"
 
 // ─────────────────────────────────────────────
@@ -541,7 +541,7 @@ export const AIResultsPanel = ({
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-6 py-10">
         {/* Icon */}
-        <div className="w-40 h-auto bg-red-500">
+        <div className="w-80 h-auto">
           <img src={logo?.src} />
         </div>
 

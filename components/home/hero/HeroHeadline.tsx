@@ -18,7 +18,7 @@ const HeroHeadline = ({ fullWidth = false }: { fullWidth?: boolean }) => {
           afterText="a"
           image={yellowSuv.src}
           imageAlt="Yellow SUV"
-          imageSizeClass="w-[95px] sm:w-[130px] md:w-[165px] lg:w-[185px]"
+          imageSizeClass="w-[95px] sm:w-[130px] md:w-[165px] lg:w-[135px] xl:w-[185px]"
         />
         <HeroLine
           image={whiteSuv.src}
