@@ -98,7 +98,9 @@ const HeroSearchPanelContent = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchQuery(value);
-    setShowSuggestions(true);
+    setShowDropdown(true);
+    setSuggestions([]);
+    setIsLoading(Boolean(value.trim()));
 
     // Debounce the search request to prevent flickering
     if (debounceTimerRef.current) {
@@ -135,29 +137,114 @@ const HeroSearchPanelContent = () => {
   };
 
   return (
-    <div className="w-full max-w-[550px] flex justify-center rounded-[10px] lg:mt-4 lg:pt-2 bg-prequalify-blue relative z-40">
-      <div className="rounded-[10px] p-4 lg:p-[30px_25px_18px] w-full">
-        {/* Search input */}
-        <div className="flex items-center bg-white overflow-visible shadow relative rounded-[10px] z-40">
-          <div className="relative bg-white overflow-hidden rounded-[10px] left-3 w-6 ">
-           <Search size={15} fontWeight="normal"/>
+    <div
+      className={`relative w-full max-w-[820px] ${showDropdown ? "z-[60]" : "z-20"}`}
+    >
+      <div
+        ref={searchPanelRef}
+        className={`relative rounded-[24px] ${
+          showDropdown
+            ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+            : ""
+        }`}
+      >
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSearch();
+          }}
+          className={`flex items-center gap-2 border border-gray-200 bg-white p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,166,81,0.15)] sm:pl-5 ${
+            showDropdown
+              ? "rounded-t-[24px] rounded-b-none border-b-0"
+              : "rounded-full"
+          }`}
+        >
+          <Search aria-hidden="true" size={20} className="shrink-0 text-gray-500" />
+          <input
+            type="search"
+            role="combobox"
+            aria-label="Search available vehicles by year, make, or model"
+            aria-expanded={showDropdown}
+            aria-controls={
+              !showDropdown
+                ? undefined
+                : searchQuery.trim()
+                ? "home-vehicle-suggestions"
+                : "home-search-dropdown"
+            }
+            placeholder="Search by year, make, or model"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onFocus={() => setShowDropdown(true)}
+            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:py-3.5 sm:text-base"
+          />
+          <button
+            type="submit"
+            aria-label="Search cars"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#00A651] bg-[#00A651] text-white transition-colors hover:bg-gray-200 hover:text-[#00A651] sm:h-12 sm:w-12"
+          >
+            <ArrowRight size={20} />
+          </button>
+        </form>
+
+        {showDropdown && searchQuery.trim() && (
+          <div
+            id="home-vehicle-suggestions"
+            role="listbox"
+            aria-label="Available vehicle suggestions"
+            className="absolute left-0 right-0 top-full z-[70] max-h-[340px] overflow-y-auto rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-2 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-3"
+          >
+            <p className="mb-1 px-3 text-xs font-medium text-gray-400">
+              Suggestions
+            </p>
+            {isLoading && (
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => handleSearch()}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-gray-900 transition-colors hover:bg-gray-100"
+              >
+                <Search size={16} aria-hidden="true" className="shrink-0 text-gray-500" />
+                <span>Search for &quot;{searchQuery.trim()}&quot;</span>
+              </button>
+            )}
+            {!isLoading && suggestions.length === 0 && (
+              <p className="px-3 py-3 text-sm text-gray-500">
+                No available vehicles found. Try another make or model.
+              </p>
+            )}
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion.id}
+                type="button"
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-[#00A651] transition-colors hover:bg-gray-100"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Search size={16} aria-hidden="true" className="shrink-0 text-[#00A651]" />
+                  <span className="truncate">{suggestion.label}</span>
+                </span>
+              </button>
+            ))}
           </div>
-          <div className="relative flex-1">
-            <input
-              type="text"
-              placeholder="Search for Any Makes or Model"
-              value={searchQuery}
-              onChange={handleInputChange}
-              onFocus={() => searchQuery && setShowSuggestions(true)}
-              onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              className="w-full px-3 py-4 outline-none text-base lg:text-sm"
-            />
-            
-            {/* Dropdown suggestions */}
-            {showSuggestions && suggestions?.length > 0 && (
-              <div className="absolute cursor-pointer left-0 right-0 top-[100%] mt-1 bg-white border-2 border-gray-300 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto">
-                {suggestions?.map((suggestion, index) => (
+        )}
+
+        {showDropdown && !searchQuery.trim() && (
+          <div
+            id="home-search-dropdown"
+            aria-label="Search suggestions"
+            className="absolute left-0 right-0 top-full z-[70] rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-3 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-4"
+          >
+            {recentSearches.length > 0 && (
+              <div className="mb-4">
+                <div className="mb-1 flex items-center justify-between px-1">
+                  <p className="text-md font-medium text-gray-400">Recent searches</p>
                   <button
                     key={index}
                     onClick={() => handleSuggestionClick(suggestion)}
