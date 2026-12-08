@@ -351,7 +351,7 @@ export default async function VehicleDetailsPage({
                                             <PriceAndCTA vehicle={vehicle} />
                                         </div>
                                     </div>
-                                    {/* <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} /> */}
+                                    <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </StickyVehicleSidebar>
                             </div>
