@@ -58,7 +58,7 @@ const Header = () => {
         <div className="mx-auto flex max-w-[1600px] items-center justify-between py-[18px] ">
 
           {/* Logo */}
-          <div className="flex-[0.2] [&_img]:w-full [&_img]:object-[initial] [&_img]:h-auto [&_img]:max-w-[165px]">
+          <div className="flex-[0.2] [&_img]:w-full [&_img]:object-[initial] [&_img]:h-auto [&_img]:max-w-[165px] scale-140">
             <Link href="/" aria-label="Cardora home">
               <Logo />
             </Link>
@@ -129,7 +129,7 @@ const Header = () => {
               <Link
                 href="/"
                 aria-label="Cardora home"
-                className="[&_img]:max-w-[125px] [&_img]:h-auto shrink-0"
+                className="[&_img]:max-w-[125px] [&_img]:h-auto shrink-0 scale-140"
               >
                 <Logo />
               </Link>
@@ -255,12 +255,12 @@ const Header = () => {
         ) : (
           <>
             {/* Existing mobile header */}
-            <div className="flex items-center justify-between pl-[12px] pr-[29px] py-[18px]">
+            <div className="flex items-center justify-between pl-[12px] pr-[29px] py-[14px]">
               {/* Logo */}
               <Link
                 href="/"
                 aria-label="Cardora home"
-                className="[&_img]:max-w-[145px] [&_img]:h-auto"
+                className="[&_img]:max-w-[145px] [&_img]:h-auto scale-140"
               >
                 <Logo />
               </Link>
