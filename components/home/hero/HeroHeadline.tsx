@@ -1,38 +1,18 @@
-import HeroLine from "./HeroLine";
-import { HERO_HEADLINE_CLASS } from "./constants";
-
-import yellowSuv from "@/assets/cars/car-yellow-suv 1.png";
-import whiteSuv from "@/assets/cars/car-white-suv 1.png";
-import orangeTruck from "@/assets/cars/car-orange-truck 1.png";
-
 interface HeroHeadlineProps {
   fullWidth?: boolean;
 }
 
-const HeroHeadline = ({ fullWidth = false }: { fullWidth?: boolean }) => {
+const HeroHeadline = ({ fullWidth = false }: HeroHeadlineProps) => {
   return (
-    <div className={`w-full flex ${fullWidth ? 'justify-start' : ''}`}>
-      <h1 className={`${HERO_HEADLINE_CLASS} ${fullWidth ? 'items-center text-center' : ''}`}>
-        <HeroLine
-          text="Buy or sell"
-          afterText="a"
-          image={yellowSuv.src}
-          imageAlt="Yellow SUV"
-          imageSizeClass="w-[95px] sm:w-[130px] md:w-[165px] lg:w-[135px] xl:w-[185px]"
-        />
-        <HeroLine
-          image={whiteSuv.src}
-          imageAlt="White SUV"
-          text="pre-owned"
-          reverse
-        />
-        <HeroLine
-          text="car."
-          image={orangeTruck.src}
-          imageAlt="Orange Truck"
-          tagline="The way everyone deserves."
-        />
+    <div className={`flex w-full flex-col text-center lg:text-left`}>
+      <h1 className="text-[44px] font-extrabold leading-none text-[#111827] sm:text-[56px] md:text-[64px] lg:text-[64px] xl:text-[74px]">
+        Buy or sell
+        <br />
+        your car.
       </h1>
+      <p className="mt-2.5 text-[32px] font-bold italic leading-[1.08] tracking-[-0.02em] text-[#00994D] sm:text-[42px] md:text-[46px] lg:text-[55px] xl:text-[60px]">
+        The genius way.
+      </p>
     </div>
   );
 };
