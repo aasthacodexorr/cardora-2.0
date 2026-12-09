@@ -4,13 +4,13 @@ interface HeroHeadlineProps {
 
 const HeroHeadline = ({ fullWidth = false }: HeroHeadlineProps) => {
   return (
-    <div className={`flex w-full flex-col text-center lg:text-left`}>
-      <h1 className="text-[44px] font-extrabold leading-none text-[#111827] sm:text-[56px] md:text-[64px] lg:text-[64px] xl:text-[74px]">
+    <div className="flex w-full flex-col text-left">
+      <h1 className="text-[36px] font-extrabold uppercase leading-[1.04] tracking-[-0.02em] text-[#111827] sm:text-[46px] md:text-[52px] lg:text-[48px] xl:text-[56px]">
         Buy or sell
         <br />
         your car.
       </h1>
-      <p className="mt-2.5 text-[32px] font-bold italic leading-[1.08] tracking-[-0.02em] text-[#00994D] sm:text-[42px] md:text-[46px] lg:text-[55px] xl:text-[60px]">
+      <p className="mt-2.5 text-[26px] font-extrabold uppercase leading-[1.08] tracking-[-0.02em] text-[#00994D] sm:text-[34px] md:text-[38px] lg:text-[36px] xl:text-[42px]">
         The genius way.
       </p>
     </div>

@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import heroCars from "@/assets/cars/hero-cars.png";
-import heroLogoBg from "@/assets/cars/hero-logo-bg.png";
+import heroKiaSuv from "@/assets/cars/hero-kia-suv.png";
 import HeroHeadline from "./HeroHeadline";
 import HeroSearchPanel from "./HeroSearchPanel";
 import HeroWelcomeBack from "./HeroWelcomeBack";
@@ -12,41 +11,35 @@ const Hero = () => {
   useVisitorTracking();
 
   return (
-    <section className="relative w-full overflow-x-clip bg-gradient-to-b from-[#eaf2fb] via-[#eef5fc] to-[#f4f8fd] lg:mt-18">
-      <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12 md:px-10 lg:px-12 lg:pt-12 lg:pb-14 2xl:px-22">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-2">
-          <div className="relative z-10 w-full lg:w-[40%] shrink-0">
+    <section className="relative w-full overflow-x-clip bg-[#c4eafa] lg:mt-18">
+      <div className="mx-auto max-w-[1280px] px-4 pt-10 pb-12 sm:px-6 sm:pt-12 sm:pb-14 md:px-10 lg:px-6 lg:pt-16 lg:pb-18 2xl:px-6">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          {/* Left column: Headline + Search Bar + Filter Chips */}
+          <div className="relative z-30 w-full lg:w-[48%] xl:w-[46%] shrink-0">
             <div className="w-full hero-headline-default">
               <HeroHeadline />
             </div>
             <div className="w-full hero-headline-returning">
               <HeroWelcomeBack />
             </div>
+
+            <div className="relative z-30 mt-6 sm:mt-7">
+              <HeroSearchPanel />
+            </div>
           </div>
 
-          <div className="relative w-full lg:w-[63%]  flex items-end justify-center lg:justify-end">
-            <div className="relative w-full">
+          {/* Right column: Hero SUV */}
+          <div className="relative w-full lg:w-[52%] xl:w-[54%] flex items-center justify-center lg:justify-end">
+            <div className="relative w-full max-w-[680px] lg:max-w-none">
               <Image
-                src={heroLogoBg}
-                alt=""
-                aria-hidden="true"
+                src={heroKiaSuv}
+                alt="White SUV"
                 priority
-                sizes="(max-width: 1024px) 45vw, 28vw"
-                className="pointer-events-none absolute top-0 left-[52%] z-0 h-auto w-[40%] max-w-[340px] -translate-x-1/2 select-none opacity-40"
-              />
-              <Image
-                src={heroCars}
-                alt="GMC pickup truck, white Honda Civic sedan, and silver Tesla"
-                priority
-                sizes="(max-width: 1024px) 100vw, 63vw"
-                className="pointer-events-none scale-110 relative z-10 h-auto w-full select-none object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.08)]"
+                sizes="(max-width: 1024px) 100vw, 54vw"
+                className="pointer-events-none relative z-10 h-auto w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)]"
               />
             </div>
           </div>
-        </div>
-
-        <div className="relative z-30 mt-6 sm:mt-8 lg:mt-3">
-          <HeroSearchPanel />
         </div>
       </div>
     </section>
