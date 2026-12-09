@@ -93,7 +93,7 @@ export default function RecentlyViewedVehicles() {
     const step = card ? card.offsetWidth : carousel.clientWidth;
     const scrollAmount =
       typeof window !== "undefined" && window.innerWidth >= 1024
-        ? step * 3
+        ? step * 4
         : step;
 
     carousel.scrollBy({
@@ -119,7 +119,7 @@ export default function RecentlyViewedVehicles() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/3"
+                  className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/4"
                 >
                   <div className="h-[380px] animate-pulse rounded-2xl border border-border/40 bg-card p-4" />
                 </div>
@@ -177,7 +177,7 @@ export default function RecentlyViewedVehicles() {
               <div
                 key={String(vehicle.inventory_id ?? vehicle.id ?? index)}
                 data-card-item
-                className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/3 lg:px-3"
+                className="w-full shrink-0 snap-start px-0 md:w-1/2 lg:w-1/4 lg:px-2"
               >
                 <HitCard
                   hit={vehicle}
