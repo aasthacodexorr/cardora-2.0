@@ -132,7 +132,7 @@ export default async function ServicePage({ params }: PageProps) {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[14px] text-slate-800 font-bold tracking-wider uppercase leading-none">OFFER EXPIRES</span>
-                      <span className="text-[20px] font-bold leading-tight text-primary-green3">6/30/2026</span>
+                      <span className="text-[20px] font-bold leading-tight text-primary-green3">12/31/2026</span>
                     </div>
                   </div>
                 </div>

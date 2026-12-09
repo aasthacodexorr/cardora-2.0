@@ -8,17 +8,17 @@ interface HeroWelcomeBackProps {
 
 const HeroWelcomeBack = ({ fullWidth = false }: HeroWelcomeBackProps) => {
   return (
-    <div className={`w-full flex ${fullWidth ? "justify-start" : ""}`}>
+    <div className={`flex w-full ${fullWidth ? "justify-center" : "justify-start"}`}>
       <motion.div
-        className={`flex flex-col items-start w-full font-semibold ${
-          fullWidth ? "items-center text-center" : ""
+        className={`flex w-full flex-col font-semibold ${
+          fullWidth ? "items-center text-center" : "items-start text-left"
         }`}
       >
-        <h1 className="text-[41px] sm:text-[60px] md:text-7xl lg:text-[62px] xl:text-[90px] font-bold leading-[1.05] tracking-tight text-foreground">
+        <h1 className="text-[44px] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#111827] sm:text-[56px] md:text-[64px] lg:text-[60px] xl:text-[60px]">
           Welcome Back
         </h1>
-        <p className="font-carmax text-[20px] sm:text-[18px] md:text-[22px] lg:text-[22px] xl:text-[28px] leading-[22px] text-black font-medium mt-4 sm:mt-3 max-w-[520px] leading-[26px] sm:leading-[30px] md:leading-[40px]">
-          Ready to find your next pre-owned car?
+        <p className="mt-2.5 max-w-[520px] text-[26px] font-bold italic leading-[1.12] tracking-[-0.02em] text-[#00994D] sm:text-[34px] md:text-[38px] lg:text-[38px] xl:text-[44px]">
+          Ready to find your next car?
         </p>
       </motion.div>
     </div>

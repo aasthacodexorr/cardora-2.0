@@ -60,22 +60,39 @@ import { dedupeInventoryRecords } from "@/lib/inventoryRecords";
 const AD_BLOCK_CYCLE = 6 + 7 + 8;
 const AD_SLOT_TO_INDEX: Record<number, number> = { 6: 0, 13: 1, 0: 2 };
 
-const getUniqueHitCount = (results?: {
-  nbHits?: number;
-  hits?: Array<{
+const getUniqueHitCount = (
+  results?: {
+    nbHits?: number;
+    hits?: Array<{
+      inventory_id?: unknown;
+      stock_no?: unknown;
+      vin?: unknown;
+      objectID?: unknown;
+      id?: unknown;
+    }>;
+  } | null,
+  loadedHits?: Array<{
     inventory_id?: unknown;
     stock_no?: unknown;
+    vin?: unknown;
     objectID?: unknown;
     id?: unknown;
-  }>;
-} | null) => {
-  const count = Number(results?.nbHits) || 0;
-  const resultHits = results?.hits;
-  if (!Array.isArray(resultHits)) return count;
-  return Math.max(
-    0,
-    count - (resultHits.length - dedupeInventoryRecords(resultHits).length)
-  );
+  }>,
+  isLastPage?: boolean
+) => {
+  const sourceHits = Array.isArray(loadedHits) ? loadedHits : results?.hits;
+  if (Array.isArray(sourceHits)) {
+    const dedupedHits = dedupeInventoryRecords(sourceHits);
+    if (isLastPage) {
+      return dedupedHits.length;
+    }
+    const count = Number(results?.nbHits) || 0;
+    return Math.max(
+      dedupedHits.length,
+      count - (sourceHits.length - dedupedHits.length)
+    );
+  }
+  return Number(results?.nbHits) || 0;
 };
 
 type DisplayItem =
@@ -382,10 +399,10 @@ const BottomSlotWrapper = ({
 
 
 const CustomHitsCount = () => {
-  const { results } = useHits();
+  const { hits, results, isLastPage } = useInfiniteHits();
   return (
     <span className="text-[13px] font-normal text-white leading-none uppercase p-0 tracking-tight">
-      {getUniqueHitCount(results)} Matching Vehicles Found
+      {getUniqueHitCount(results, hits, isLastPage)} Matching Vehicles Found
     </span>
   );
 };
@@ -653,12 +670,12 @@ const LocationDynamicHeading = ({ locationCity }: { locationCity?: string }) => 
 };
 
 const LocationResultsCount = () => {
-  const { results } = useHits();
+  const { hits, results, isLastPage } = useInfiniteHits();
   const { status } = useInstantSearch();
   if (!results || results.__isArtificial || status === "loading") {
     return <span className="text-gray-400">· &nbsp; results</span>;
   }
-  const count = getUniqueHitCount(results);
+  const count = getUniqueHitCount(results, hits, isLastPage);
   return <span>· {count.toLocaleString()} results</span>;
 };
 
