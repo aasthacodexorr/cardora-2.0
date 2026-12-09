@@ -80,6 +80,7 @@ const Footer = () => {
         { label: "Skip the Dealership", href: "/skip-the-dealership", external: false },
         { label: "Certified", href: "/certified", external: false },
         { label: "About Us", href: "/about-us", external: false },
+        { label: "Contact Us", href: "/contact-us", external: false },
       ],
     },
     {
