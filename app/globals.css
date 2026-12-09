@@ -339,3 +339,12 @@ html:not(.is-returning-visitor) .hero-headline-returning {
   animation: widget-pulse 2s infinite;
 }
 
+/* Hide scrollbar but keep scrolling */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

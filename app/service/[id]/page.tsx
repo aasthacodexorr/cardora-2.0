@@ -132,7 +132,7 @@ export default async function ServicePage({ params }: PageProps) {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[14px] text-slate-800 font-bold tracking-wider uppercase leading-none">OFFER EXPIRES</span>
-                      <span className="text-[20px] font-bold leading-tight text-primary-green3">6/30/2026</span>
+                      <span className="text-[20px] font-bold leading-tight text-primary-green3">12/31/2026</span>
                     </div>
                   </div>
                 </div>
@@ -365,11 +365,11 @@ export default async function ServicePage({ params }: PageProps) {
 
               <ul className="w-full  mt-4 border-slate-200/60 divide-y divide-slate-200/60 text-[18px] font-medium tracking-wide">
                 {(currentData?.whyFeature || []).map((feature, idx) => (
-                  <li key={idx} className="flex items-center justify-between py-3">
+                  <li key={idx} className="flex items-center justify-start gap-2 py-3">
                     <svg className="w-4 h-4 flex-shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
-                    <span className="text-slate-900 text-right font-medium">
+                    <span className="text-slate-900 text-left font-medium">
                       {feature}
                     </span>
                   </li>

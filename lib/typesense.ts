@@ -169,7 +169,21 @@ function getMakeModelBranches(request: any) {
 }
 
 function mergeSearchResults(results: any[], request: any, branchCount: number) {
-  if (branchCount === 1) return results[0];
+  if (branchCount === 1) {
+    const single = results[0];
+    if (!single || !Array.isArray(single.hits)) return single;
+    const dedupedHits = dedupeInventoryRecords(single.hits);
+    const duplicateHits = single.hits.length - dedupedHits.length;
+    if (duplicateHits === 0) return single;
+    const nbHits = Math.max(0, (Number(single.nbHits) || 0) - duplicateHits);
+    const perPage = Number(single.hitsPerPage || request?.params?.hitsPerPage || request?.params?.perPage) || 20;
+    return {
+      ...single,
+      hits: dedupedHits,
+      nbHits,
+      nbPages: Math.ceil(nbHits / perPage),
+    };
+  }
 
   const params = request.params || {};
   const page = Number(params.page) || 0;

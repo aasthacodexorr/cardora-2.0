@@ -1,6 +1,7 @@
 export type InventoryRecordIdentity = {
   inventory_id?: unknown;
   stock_no?: unknown;
+  vin?: unknown;
   objectID?: unknown;
   id?: unknown;
 };
@@ -10,12 +11,23 @@ const EMPTY_RECORD_KEYS = new Set(["", "n/a", "na", "none", "null", "undefined"]
 export function getInventoryRecordKey(
   record: InventoryRecordIdentity
 ): string | null {
-  const rawKey =
-    record.stock_no ?? record.inventory_id ?? record.objectID ?? record.id;
-  if (rawKey == null) return null;
+  const candidates = [
+    record.stock_no,
+    record.inventory_id,
+    record.vin,
+    record.objectID,
+    record.id,
+  ];
 
-  const key = String(rawKey).trim().toLowerCase();
-  return EMPTY_RECORD_KEYS.has(key) ? null : key;
+  for (const rawKey of candidates) {
+    if (rawKey == null) continue;
+    const key = String(rawKey).trim().toLowerCase();
+    if (!EMPTY_RECORD_KEYS.has(key)) {
+      return key;
+    }
+  }
+
+  return null;
 }
 
 export function dedupeInventoryRecords<T extends InventoryRecordIdentity>(
