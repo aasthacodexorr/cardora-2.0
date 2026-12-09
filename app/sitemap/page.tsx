@@ -30,10 +30,15 @@ function extractVehicleTitle(url: string): string {
     if (!match) return '';
 
     const slug = match[1];
-    const parts = slug.split('-');
-
-    // Remove numeric ID if it exists
-    const titleParts = parts.filter((part) => !/^\d+$/.test(part));
+    const parts = slug.split('-').filter(Boolean);
+    // Remove leading numeric inventory ID while preserving the vehicle year and model numbers
+    let titleParts = parts;
+    if (parts.length > 1 && /^\d+$/.test(parts[0])) {
+      const leadingNumber = Number(parts[0]);
+      if (leadingNumber < 1900 || leadingNumber > 2100 || /^\d{4}$/.test(parts[1])) {
+        titleParts = parts.slice(1);
+      }
+    }
 
     if (!titleParts.length) return '';
 
@@ -48,7 +53,99 @@ function extractVehicleTitle(url: string): string {
   }
 }
 
-function getInventoryListings(urls: SitemapUrl[]): SitemapLink[] {
+interface VehicleMeta {
+  id?: string | number;
+  inventory_id?: string | number;
+  year?: string | number;
+  make?: string;
+  model?: string;
+  trim?: string;
+}
+
+async function fetchInventoryTrimMap(
+  appConfig: ReturnType<typeof useAppConfig>
+): Promise<Map<string, VehicleMeta>> {
+  const map = new Map<string, VehicleMeta>();
+  const host = appConfig?.site?.typesense_host;
+  const searchKey = appConfig?.site?.inventory_search_only_key;
+  const collection = appConfig?.site?.collection;
+  if (!host || !searchKey || !collection) return map;
+
+  const protocol = appConfig.site.typesense_protocol || 'https';
+  const port = Number(appConfig.site.typesense_port) || 443;
+  const perPage = 250;
+  const baseUrl =
+    `${protocol}://${host}:${port}/collections/${collection}/documents/search` +
+    `?q=*&per_page=${perPage}&include_fields=id,inventory_id,year,make,model,trim`;
+
+  const addDocs = (hits?: Array<{ document?: VehicleMeta }>) => {
+    hits?.forEach(({ document }) => {
+      if (!document) return;
+      if (document.inventory_id != null) {
+        map.set(String(document.inventory_id).trim(), document);
+      }
+      if (document.id != null) {
+        map.set(String(document.id).trim(), document);
+      }
+    });
+  };
+
+  try {
+    const firstRes = await fetch(`${baseUrl}&page=1`, {
+      headers: { 'X-TYPESENSE-API-KEY': searchKey },
+    });
+    if (!firstRes.ok) return map;
+    const firstData = (await firstRes.json()) as {
+      found?: number;
+      hits?: Array<{ document?: VehicleMeta }>;
+    };
+    addDocs(firstData.hits);
+
+    const totalFound = Number(firstData.found) || 0;
+    const totalPages = Math.min(10, Math.ceil(totalFound / perPage));
+    if (totalPages > 1) {
+      const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) =>
+          fetch(`${baseUrl}&page=${i + 2}`, {
+            headers: { 'X-TYPESENSE-API-KEY': searchKey },
+          }).then((res) =>
+            res.ok
+              ? (res.json() as Promise<{ hits?: Array<{ document?: VehicleMeta }> }>)
+              : null
+          )
+        )
+      );
+      rest.forEach((pageData) => addDocs(pageData?.hits));
+    }
+  } catch (err) {
+    console.error('Failed to load vehicle trims for sitemap:', err);
+  }
+
+  return map;
+}
+
+function extractInventoryId(url: string): string | null {
+  try {
+    const pathname = new URL(url).pathname;
+    const match = pathname.match(/^\/inventory\/([^/]+)/);
+    if (!match) return null;
+    const parts = match[1].split('-').filter(Boolean);
+    if (parts.length > 1 && /^\d+$/.test(parts[0])) {
+      const leadingNumber = Number(parts[0]);
+      if (leadingNumber < 1900 || leadingNumber > 2100 || /^\d{4}$/.test(parts[1])) {
+        return parts[0];
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function getInventoryListings(
+  urls: SitemapUrl[],
+  vehicleMap: Map<string, VehicleMeta>
+): SitemapLink[] {
   return urls
     .filter(({ loc }) => {
       try {
@@ -63,11 +160,22 @@ function getInventoryListings(urls: SitemapUrl[]): SitemapLink[] {
         return false;
       }
     })
-    .map(({ loc, lastmod }) => ({
-      label: extractVehicleTitle(loc),
-      url: loc,
-      lastmod,
-    }))
+    .map(({ loc, lastmod }) => {
+      const inventoryId = extractInventoryId(loc);
+      const vehicle = inventoryId ? vehicleMap.get(inventoryId) : undefined;
+      const fullTitle = vehicle
+        ? [vehicle.year, vehicle.make, vehicle.model, vehicle.trim]
+            .map((part) => (part != null ? String(part).trim() : ''))
+            .filter(Boolean)
+            .join(' ')
+        : '';
+
+      return {
+        label: fullTitle || extractVehicleTitle(loc),
+        url: loc,
+        lastmod,
+      };
+    })
     .filter((item) => item.label)
     .sort((a, b) => a.label.localeCompare(b.label));
 }
@@ -88,9 +196,10 @@ export default function SitemapPage() {
   useEffect(() => {
     const fetchSitemap = async () => {
       try {
-        const response = await fetch('/api/sitemap', {
-          cache: 'no-store',
-        });
+        const [response, vehicleMap] = await Promise.all([
+          fetch('/api/sitemap', { cache: 'no-store' }),
+          fetchInventoryTrimMap(appConfig),
+        ]);
 
         if (!response.ok) {
           throw new Error('Failed to fetch sitemap');
@@ -121,7 +230,7 @@ export default function SitemapPage() {
           }
         }
 
-        setInventoryListings(getInventoryListings(urls));
+        setInventoryListings(getInventoryListings(urls, vehicleMap));
       } catch (err) {
         console.error('Sitemap error:', err);
         setError(
@@ -133,7 +242,7 @@ export default function SitemapPage() {
     };
 
     fetchSitemap();
-  }, []);
+  }, [appConfig]);
 
   return (
     <>
