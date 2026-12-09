@@ -14,10 +14,10 @@ const HeroWelcomeBack = ({ fullWidth = false }: HeroWelcomeBackProps) => {
           fullWidth ? "items-center text-center" : "items-start text-left"
         }`}
       >
-        <h1 className="text-[44px] font-extrabold leading-[1.02] tracking-[-0.025em] text-[#111827] sm:text-[56px] md:text-[64px] lg:text-[60px] xl:text-[60px]">
+        <h1 className="text-[36px] font-extrabold uppercase leading-[1.04] tracking-[-0.02em] text-[#111827] sm:text-[46px] md:text-[52px] lg:text-[48px] xl:text-[54px]">
           Welcome Back
         </h1>
-        <p className="mt-2.5 max-w-[520px] text-[26px] font-bold italic leading-[1.12] tracking-[-0.02em] text-[#00994D] sm:text-[34px] md:text-[38px] lg:text-[38px] xl:text-[44px]">
+        <p className="mt-2.5 max-w-[520px] text-[22px] font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-[#00994D] sm:text-[30px] md:text-[34px] lg:text-[32px] xl:text-[38px]">
           Ready to find your next car?
         </p>
       </motion.div>
