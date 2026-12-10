@@ -40,15 +40,17 @@ const HomePage = () => {
       </div>
 
       {/* Homepage sections */}
-      {/* <WhyCardora /> */}
-      <RecentlyViewedVehicles />
-      <CategoryPills />
-      <FinanceHomeStrip  />
-      <PreQualify />
-      <NextRide />
-      <FeaturedVehicles />
-      <Reviews />
-      <DealershipDifference />
+      <div className="relative z-10 bg-background">
+        {/* <WhyCardora /> */}
+        <RecentlyViewedVehicles />
+        <CategoryPills />
+        <FinanceHomeStrip  />
+        <PreQualify />
+        <NextRide />
+        <FeaturedVehicles />
+        <Reviews />
+        <DealershipDifference />
+      </div>
     </main>
   );
 };
