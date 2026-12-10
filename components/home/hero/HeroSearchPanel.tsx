@@ -13,7 +13,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppConfig } from "@/app/providers";
 import {
-  ArrowRight,
   CarFront,
   CreditCard,
   Search,
@@ -373,15 +372,15 @@ const HeroSearchPanelContent = () => {
   );
 
   return (
-    <div className="flex w-full flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-4">
+    <div className="flex w-full flex-col items-stretch gap-3.5">
       <div
-        className={`relative w-full lg:w-[46%] xl:w-[45%] shrink-0 ${
+        className={`relative w-full ${
           showDropdown ? "z-[60]" : "z-20"
         }`}
       >
         <div
           ref={searchPanelRef}
-          className={`relative rounded-[28px] ${
+          className={`relative rounded-2xl ${
             showDropdown
               ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.16)]"
               : ""
@@ -393,13 +392,13 @@ const HeroSearchPanelContent = () => {
               event.preventDefault();
               handleSearch();
             }}
-            className={`flex h-[56px] sm:h-[62px] items-center gap-3 bg-white pl-5 pr-1.5 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,153,77,0.16)] ${
+            className={`flex h-[54px] sm:h-[58px] items-center gap-3 bg-white pl-4 pr-2 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,153,77,0.16)] ${
               showDropdown
-                ? "rounded-t-[28px] rounded-b-none border border-gray-200 border-b-0"
-                : "rounded-full border border-white shadow-[0_6px_24px_rgba(15,23,42,0.06)]"
+                ? "rounded-t-2xl rounded-b-none border border-gray-200 border-b-0"
+                : "rounded-2xl border border-white shadow-[0_6px_24px_rgba(15,23,42,0.06)]"
             }`}
           >
-            <Search aria-hidden="true" size={22} strokeWidth={2.2} className="shrink-0 text-[#111827]" />
+            <Search aria-hidden="true" size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7280]" />
             <input
               type="search"
               role="combobox"
@@ -416,14 +415,14 @@ const HeroSearchPanelContent = () => {
               value={searchQuery}
               onChange={handleInputChange}
               onFocus={() => setShowDropdown(true)}
-              className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-gray-900 outline-none placeholder:text-gray-500 sm:text-[16px]"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:text-[16px]"
             />
             <button
               type="submit"
               aria-label="Search cars"
-              className="flex h-11 w-11 sm:h-[48px] sm:w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#00994D] text-white transition-colors hover:bg-[#008240]"
+              className="flex h-10 sm:h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#00994D] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#008240]"
             >
-              <ArrowRight size={20} strokeWidth={2.2} />
+              Go
             </button>
           </form>
 
@@ -530,16 +529,16 @@ const HeroSearchPanelContent = () => {
 
       <nav
         aria-label="Quick links"
-        className="flex flex-row gap-4 overflow-x-auto lg:overflow-hidden px-1 lg:gap-3 scrollbar-hide"
+        className="flex flex-wrap items-center gap-2.5"
       >
         {QUICK_LINKS.map(({ label, href, icon: Icon }) => {
           return (
             <Link
               key={label}
               href={href}
-              className="flex h-[46px] sm:h-[62px] items-center justify-center px-4 lg:px-7 gap-2.5 rounded-full border border-white bg-white text-[12px] lg:text-[18px] font-bold text-[#111827] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+              className="flex h-[40px] sm:h-[44px] items-center justify-center px-4 gap-2 rounded-full border border-white bg-white text-[13px] sm:text-[14px] font-semibold text-[#111827] shadow-[0_2px_10px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
             >
-              <Icon strokeWidth={2} className="shrink-0 text-[#00994D]" aria-hidden="true" />
+              <Icon strokeWidth={2} className="h-6 w-6 shrink-0 text-[#00994D]" aria-hidden="true" />
               <span>{label}</span>
             </Link>
           );
