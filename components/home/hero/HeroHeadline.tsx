@@ -4,7 +4,7 @@ interface HeroHeadlineProps {
 
 const HeroHeadline = ({ fullWidth = false }: HeroHeadlineProps) => {
   return (
-    <div className={`flex w-full flex-col text-center lg:text-left`}>
+    <div className={`flex w-full flex-col text-left`}>
       <h1 className="text-[44px] font-extrabold leading-none text-[#111827] sm:text-[56px] md:text-[64px] lg:text-[64px] xl:text-[74px]">
         Buy or sell
         <br />
