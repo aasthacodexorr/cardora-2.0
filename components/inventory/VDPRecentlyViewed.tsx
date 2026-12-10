@@ -119,13 +119,13 @@ export default function VDPRecentlyViewed({
           <ul
             ref={carouselRef}
             aria-label="Recently viewed vehicles carousel"
-            className="flex w-full gap-4 lg:gap-8 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]"
+            className="flex w-full gap-4 lg:gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]"
           >
             {otherVehicles.map((vehicle, index) => (
               <li
                 key={String(vehicle.inventory_id ?? vehicle.id ?? index)}
                 data-card-item
-                className="shrink-0 w-full px-1 md:px-0 md:w-[calc(50%-8px)] lg:w-[calc((100%-64px)/3)]"
+                className="shrink-0 w-full px-1 md:px-0 md:w-[calc(50%-8px)] lg:w-[calc((100%-64px)/4)]"
               >
                 <HitCard
                   hit={vehicle}

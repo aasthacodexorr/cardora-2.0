@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import { z } from "zod";
 import { Client as TypesenseClient } from "typesense";
 import { getAppConfig } from "@/lib/appConfig";
+import { dedupeInventoryRecords, type InventoryRecordIdentity } from "@/lib/inventoryRecords";
 
 const FiltersSchema = z.object({
   make: z.array(z.string()).optional(),
@@ -495,7 +496,9 @@ export async function POST(req: Request) {
       }
     }
 
-    const hits = searchResult.hits?.map((h) => h.document) || [];
+    const rawHits = (searchResult.hits?.map((h) => h.document) || []) as InventoryRecordIdentity[];
+    const hits = dedupeInventoryRecords(rawHits);
+    totalHits = Math.max(hits.length, totalHits - (rawHits.length - hits.length));
     const hasMore = page * PER_PAGE < totalHits;
     const isFirstTurn = !conversation || conversation.length === 0;
 

@@ -541,8 +541,8 @@ export const AIResultsPanel = ({
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-6 py-10">
         {/* Icon */}
-        <div className="w-80 h-auto">
-          <img src={logo?.src} />
+        <div className="w-40 h-auto">
+          <img src={adlogo?.src} />
         </div>
 
         <h2 className="text-5xl font-bold text-gray-900 mb-3 tracking-tight">

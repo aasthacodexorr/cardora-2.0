@@ -203,7 +203,7 @@ export default function FeaturedVehicles() {
                     data-slide
                     className={`${
                       vehicles.length > 1 ? "w-1/2" : "w-full"
-                    } shrink-0 snap-start px-0 md:w-1/2 md:px-3 lg:w-1/3`}
+                    } shrink-0 snap-start px-0 md:w-1/2 md:px-3 lg:w-1/4`}
                   >
                     <HitCard hit={v} showRecentlyViewedBadge={false} />
                   </div>

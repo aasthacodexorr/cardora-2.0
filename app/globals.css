@@ -16,6 +16,7 @@ html {
   
   /* Neutral Colors */
   --color-neutral-white: #ffffff;
+  --color-background-primary: #ffffff;
   
   /* Semantic Colors */
   --color-slider-thumb: #10b981;
@@ -339,3 +340,12 @@ html:not(.is-returning-visitor) .hero-headline-returning {
   animation: widget-pulse 2s infinite;
 }
 
+/* Hide scrollbar but keep scrolling */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

@@ -12,7 +12,32 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppConfig } from "@/app/providers";
-import { ArrowRight, CarFront, Search, Sparkles, X } from "lucide-react";
+import {
+  CarFront,
+  CreditCard,
+  Search,
+  X,
+} from "lucide-react";
+
+const TradeArrowsIcon = ({ className = "" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    width={20}
+    height={20}
+    aria-hidden="true"
+  >
+    <path d="m17 4 4 4-4 4" />
+    <path d="M21 8H7" />
+    <path d="m7 20-4-4 4-4" />
+    <path d="M3 16h14" />
+  </svg>
+);
 import {
   getInventoryUrlByBodyType,
   getInventoryUrlByMake,
@@ -20,7 +45,7 @@ import {
 } from "@/lib/inventoryUrls";
 import { getInventoryRecordKey } from "@/lib/inventoryRecords";
 
-type SuggestionKind = "vehicle" | "make" | "model";
+type SuggestionKind = "vehicle";
 
 type SearchSuggestion = {
   id: string;
@@ -34,6 +59,7 @@ type SearchHit = {
     id?: string | number;
     inventory_id?: string | number;
     stock_no?: string | number;
+    vin?: string;
     year?: string | number;
     year_search?: string | number;
     make?: string;
@@ -43,14 +69,14 @@ type SearchHit = {
 };
 
 type SearchResponse = {
+  found?: number;
   hits?: SearchHit[];
 };
 
 const QUICK_LINKS = [
-  { label: "Shop cars", href: "/inventory", icon: CarFront },
-  { label: "Sell your car", href: "/trade-in-my-car" },
-  { label: "Get financing", href: "/financing" },
-  { label: "New arrivals", href: "/inventory", icon: Sparkles },
+  { label: "Shop Cars", href: "/inventory", icon: CarFront },
+  { label: "Sell or Trade", href: "/trade-in-my-car", icon: TradeArrowsIcon },
+  { label: "Get Financing", href: "/financing", icon: CreditCard },
 ] as const;
 
 const POPULAR_MAKES = ["Toyota", "Honda", "Ford", "Hyundai"];
@@ -81,8 +107,6 @@ const getServerRecentSearchesSnapshot = () => "[]";
 
 const getSuggestions = (hits: SearchHit[]): SearchSuggestion[] => {
   const vehicles = new Map<string, SearchSuggestion>();
-  const makes = new Map<string, SearchSuggestion>();
-  const models = new Map<string, SearchSuggestion>();
   const seenRecords = new Set<string>();
 
   hits.forEach(({ document }) => {
@@ -97,34 +121,16 @@ const getSuggestions = (hits: SearchHit[]): SearchSuggestion[] => {
     if (recordKey && seenRecords.has(recordKey)) return;
     if (recordKey) seenRecords.add(recordKey);
 
-    if (make && model) {
-      const label = [year, make, model].filter(Boolean).join(" ");
-      const id = `vehicle:${label.toLowerCase()}`;
-      if (!vehicles.has(id)) {
-        vehicles.set(id, { id, label, query: label, kind: "vehicle" });
-      }
-    }
+    const label = [year, make, model].filter(Boolean).join(" ");
+    if (!label) return;
 
-    if (make) {
-      const id = `make:${make.toLowerCase()}`;
-      if (!makes.has(id)) {
-        makes.set(id, { id, label: make, query: make, kind: "make" });
-      }
-    }
-
-    if (model) {
-      const id = `model:${model.toLowerCase()}`;
-      if (!models.has(id)) {
-        models.set(id, { id, label: model, query: model, kind: "model" });
-      }
+    const id = `vehicle:${label.toLowerCase()}`;
+    if (!vehicles.has(id)) {
+      vehicles.set(id, { id, label, query: label, kind: "vehicle" });
     }
   });
 
-  return [
-    ...Array.from(vehicles.values()).slice(0, 5),
-    ...Array.from(makes.values()).slice(0, 1),
-    ...Array.from(models.values()).slice(0, 2),
-  ].slice(0, 8);
+  return Array.from(vehicles.values());
 };
 
 const HeroSearchPanelContent = () => {
@@ -181,14 +187,15 @@ const HeroSearchPanelContent = () => {
       const port = Number(appConfig.site.typesense_port) || 443;
       const searchKey = appConfig.site.inventory_search_only_key;
       const collection = appConfig.site.collection;
-      const searchUrl =
+      const perPage = 250;
+      const baseSearchUrl =
         `${protocol}://${host}:${port}/collections/${collection}/documents/search` +
         `?q=${encodeURIComponent(normalizedQuery)}` +
         "&query_by=make,model,year_search,trim,vin,stock_no,exterior_color" +
-        "&filter_by=status:=instock&per_page=20&num_typos=0" +
-        "&include_fields=id,inventory_id,stock_no,year,year_search,make,model,status";
+        `&filter_by=status:=instock&per_page=${perPage}&num_typos=0` +
+        "&include_fields=id,inventory_id,stock_no,vin,year,year_search,make,model,status";
 
-      const response = await fetch(searchUrl, {
+      const response = await fetch(`${baseSearchUrl}&page=1`, {
         headers: { "X-TYPESENSE-API-KEY": searchKey },
         signal: controller.signal,
       });
@@ -198,8 +205,28 @@ const HeroSearchPanelContent = () => {
       }
 
       const results = (await response.json()) as SearchResponse;
+      let allHits = results.hits || [];
+
+      const totalFound = Number(results.found) || allHits.length;
+      const totalPages = Math.min(4, Math.ceil(totalFound / perPage));
+      if (totalPages > 1) {
+        const extraResponses = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, idx) =>
+            fetch(`${baseSearchUrl}&page=${idx + 2}`, {
+              headers: { "X-TYPESENSE-API-KEY": searchKey },
+              signal: controller.signal,
+            }).then((res) => (res.ok ? (res.json() as Promise<SearchResponse>) : null))
+          )
+        );
+        extraResponses.forEach((extra) => {
+          if (extra?.hits?.length) {
+            allHits = allHits.concat(extra.hits);
+          }
+        });
+      }
+
       if (!controller.signal.aborted) {
-        setSuggestions(getSuggestions(results.hits || []));
+        setSuggestions(getSuggestions(allHits));
       }
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -345,63 +372,66 @@ const HeroSearchPanelContent = () => {
   );
 
   return (
-    <div
-      className={`relative w-full max-w-[820px] ${showDropdown ? "z-[60]" : "z-20"}`}
-    >
+    <div className="flex w-full flex-col items-stretch gap-3.5">
       <div
-        ref={searchPanelRef}
-        className={`relative rounded-[24px] ${
-          showDropdown
-            ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
-            : ""
+        className={`relative w-full ${
+          showDropdown ? "z-[60]" : "z-20"
         }`}
       >
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleSearch();
-          }}
-          className={`flex items-center gap-2 border border-gray-200 bg-white p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,166,81,0.15)] sm:pl-5 ${
+        <div
+          ref={searchPanelRef}
+          className={`relative rounded-2xl ${
             showDropdown
-              ? "rounded-t-[24px] rounded-b-none border-b-0"
-              : "rounded-full"
+              ? "bg-white shadow-[0_20px_60px_rgba(0,0,0,0.16)]"
+              : ""
           }`}
         >
-          <Search aria-hidden="true" size={20} className="shrink-0 text-gray-500" />
-          <input
-            type="search"
-            role="combobox"
-            aria-label="Search available vehicles by year, make, or model"
-            aria-expanded={showDropdown}
-            aria-controls={
-              !showDropdown
-                ? undefined
-                : searchQuery.trim()
-                ? "home-vehicle-suggestions"
-                : "home-search-dropdown"
-            }
-            placeholder="Search by year, make, or model"
-            value={searchQuery}
-            onChange={handleInputChange}
-            onFocus={() => setShowDropdown(true)}
-            className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:py-3.5 sm:text-base"
-          />
-          <button
-            type="submit"
-            aria-label="Search cars"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#00A651] bg-[#00A651] text-white transition-colors hover:bg-gray-200 hover:text-[#00A651] sm:h-12 sm:w-12"
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSearch();
+            }}
+            className={`flex h-[54px] sm:h-[58px] items-center gap-3 bg-white pl-4 pr-2 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,153,77,0.16)] ${
+              showDropdown
+                ? "rounded-t-2xl rounded-b-none border border-gray-200 border-b-0"
+                : "rounded-2xl border border-white shadow-[0_6px_24px_rgba(15,23,42,0.06)]"
+            }`}
           >
-            <ArrowRight size={20} />
-          </button>
-        </form>
+            <Search aria-hidden="true" size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7280]" />
+            <input
+              type="search"
+              role="combobox"
+              aria-label="Search available vehicles by make, model, or year"
+              aria-expanded={showDropdown}
+              aria-controls={
+                !showDropdown
+                  ? undefined
+                  : searchQuery.trim()
+                  ? "home-vehicle-suggestions"
+                  : "home-search-dropdown"
+              }
+              placeholder="Search by make, model or year"
+              value={searchQuery}
+              onChange={handleInputChange}
+              onFocus={() => setShowDropdown(true)}
+              className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 sm:text-[16px]"
+            />
+            <button
+              type="submit"
+              aria-label="Search cars"
+              className="flex h-10 sm:h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#00994D] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#008240]"
+            >
+              Go
+            </button>
+          </form>
 
         {showDropdown && searchQuery.trim() && (
           <div
             id="home-vehicle-suggestions"
             role="listbox"
             aria-label="Available vehicle suggestions"
-            className="absolute left-0 right-0 top-full z-[70] max-h-[340px] overflow-y-auto rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-2 pb-4 pt-2 shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:px-3"
+            className="absolute left-0 right-0 top-full z-[70] max-h-[340px] overflow-y-auto rounded-b-[24px] border border-gray-200 border-t-0 bg-white px-2 pb-4 pt-2 sm:px-3"
           >
             <p className="mb-1 px-3 text-xs font-medium text-gray-400">
               Suggestions
@@ -494,20 +524,22 @@ const HeroSearchPanelContent = () => {
             {renderPopularSearches()}
           </div>
         )}
+        </div>
       </div>
 
       <nav
         aria-label="Quick links"
-        className="mt-4 flex flex-wrap items-center justify-center gap-2"
+        className="flex flex-wrap items-center gap-2.5"
       >
-        {QUICK_LINKS.map(({ label, href, ...link }) => {
+        {QUICK_LINKS.map(({ label, href, icon: Icon }) => {
           return (
             <Link
               key={label}
               href={href}
-              className="flex items-center justify-center rounded-full border border-brand2 bg-white px-2.5 pt-1.5 pb-1 text-sm text-brand2 transition-all duration-200 hover:bg-brand-btn-gradient hover:text-white"
+              className="flex h-[40px] sm:h-[44px] items-center justify-center px-4 gap-2 rounded-full border border-white bg-white text-[13px] sm:text-[14px] font-semibold text-[#111827] shadow-[0_2px_10px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
             >
-              {label}
+              <Icon strokeWidth={2} className="h-6 w-6 shrink-0 text-[#00994D]" aria-hidden="true" />
+              <span>{label}</span>
             </Link>
           );
         })}
@@ -519,7 +551,7 @@ const HeroSearchPanelContent = () => {
 const HeroSearchPanel = () => (
   <Suspense
     fallback={
-      <div className="h-[150px] w-full max-w-[820px] animate-pulse rounded-[24px] bg-white/80" />
+      <div className="h-[62px] w-full animate-pulse rounded-full bg-white/80" />
     }
   >
     <HeroSearchPanelContent />
