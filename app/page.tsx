@@ -40,7 +40,7 @@ const HomePage = () => {
       </div>
 
       {/* Homepage sections */}
-      <div className="relative z-10 bg-background">
+      <div className="relative z-10 flow-root bg-background">
         {/* <WhyCardora /> */}
         <RecentlyViewedVehicles />
         <CategoryPills />
