@@ -85,7 +85,7 @@ export const getConstants = (appConfig: AppConfig) => {
       province: safeD.province_1,
       postalCode: safeD.postal_code_1,
       country: safeD.country_1,
-      mapUrl: safeD.address_map_url_1 || safeD.address_1_bar,
+      mapUrl: safeD.address_1_bar || safeD.address_map_url_1,
     } as const,
 
     SOCIAL_LINKS: {

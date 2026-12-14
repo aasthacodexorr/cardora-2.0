@@ -13,7 +13,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { MapPin, Menu, Phone, X } from "lucide-react";
 import Image from "next/image";
 
 import facebook from "@/assets/social/fb.png";
@@ -30,7 +30,7 @@ import { useDrawer } from "@/context/DrawerContext";
 /*  Component */
 const Header = () => {
   const appConfig = useAppConfig();
-  const { SITE_CONFIG, PHONE_NUMBER, PHONE_HREF } = getConstants(appConfig);
+  const { ADDRESS, SITE_CONFIG, PHONE_NUMBER, PHONE_HREF } = getConstants(appConfig);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const _pathname = usePathname();
   const pathname: string = _pathname ?? "";
@@ -134,8 +134,31 @@ const Header = () => {
                 <Logo />
               </Link>
 
+
+              
+
               {/* Social + Wishlist + Menu */}
-              <div className="flex items-center gap-5">
+              <div className="flex items-center gap-2 min-[397px]:gap-3">
+                {/* Phone */}
+                <a
+                  href={PHONE_HREF}
+                  aria-label={`Call ${PHONE_NUMBER}`}
+                  className="flex items-center justify-center"
+                >
+                  <Phone className="h-[20px] w-[20px] text-brand" />
+                </a>
+
+                {/* Locations */}
+                <a
+                  href={ADDRESS.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="View location"
+                  className="flex items-center justify-center"
+                >
+                  <MapPin className="h-[20px] w-[20px] text-brand" />
+                </a>
+          
                 {/* Facebook */}
                 <a
                   href={
