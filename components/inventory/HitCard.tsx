@@ -386,7 +386,7 @@ export const HitCard = ({
             )}
 
             {isDealPending && (
-              <div className="absolute top-6 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-green px-2.5 py-1 text-[12px] font-medium leading-none text-white shadow-sm whitespace-nowrap">
+              <div className="absolute top-6 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-brand-green px-2.5 py-1.5 text-[12px] font-medium leading-none text-white shadow-sm whitespace-nowrap">
                 Deal Pending
               </div>
             )}
