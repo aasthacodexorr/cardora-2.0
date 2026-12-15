@@ -164,9 +164,9 @@ export const PriceAndCTA = ({ vehicle }: any) => {
               /* =========================
                  AS-IS VEHICLE
                  ========================= */
-              <div className="flex items-center justify-center gap-1 my-3">
+              <div className="flex items-center justify-center gap-1 my-4">
                 <div className="flex items-center justify-center gap-1 text-price-green">
-                  <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -259,10 +259,10 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                  NORMAL VEHICLE - NO PRICE
                  ========================= */
               <div
-                className="flex items-center justify-center gap-1 my-3 text-price-green"
+                className="flex items-center justify-center gap-1 my-4 text-price-green"
                 onClick={() => setActiveTooltip(null)}
               >
-                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
