@@ -211,6 +211,9 @@ export const HitCard = ({
   const inventoryId = String(hit.inventory_id ?? hit.id ?? "");
   const isRecentlyViewedVehicle = hasBeenViewed(inventoryId);
 
+  console.log(hit,"hhhhhhh");
+  
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (tooltipRef.current && !tooltipRef.current.contains(event.target as Node)) {
@@ -467,10 +470,10 @@ export const HitCard = ({
             >
               {!isSold ? (
                 hit?.vehicle_type?.toLowerCase() === "as-is" ? (
-                  <div className="text-[17px] w-full font-semibold text-foreground leading-6 mt-2 py-[3px]">
+                  <div className="text-[20px] w-full font-semibold text-foreground leading-none">
                     <div className="flex justify-between items-center w-full">
                         <span className="flex items-center gap-1 text-price-green">
-                          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path
                               strokeLinecap="round"
                               strokeLinejoin="round"
@@ -530,9 +533,9 @@ export const HitCard = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="text-[17px] w-full font-semibold leading-6 mt-1.5">
-                    <div className="flex items-center gap-1 text-price-green py-2">
-                      <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div className="text-[20px] w-full font-semibold leading-none">
+                    <div className="flex items-center gap-1 text-price-green pb-1">
+                      <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"

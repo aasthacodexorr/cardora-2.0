@@ -22,7 +22,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const appConfig = useAppConfig();
   const { SITE_CONFIG } = getConstants(appConfig);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeTooltip, setActiveTooltip] = useState<"asIs" | "price" | null>(null);
+  const [activeTooltip, setActiveTooltip] = useState<"price" | null>(null);
   const [showSticky, setShowSticky] = useState(false);
   const [priceTooltipPosition, setPriceTooltipPosition] = useState<{
     top: number;
@@ -153,13 +153,6 @@ export const PriceAndCTA = ({ vehicle }: any) => {
     }, 120);
   };
 
-  // 3. Toggle tooltip
-  const toggleTooltip = (tooltip: "asIs" | "price") => {
-    setActiveTooltip((current) =>
-      current === tooltip ? null : tooltip
-    );
-  };
-
   return (
     <>
       {/* Primary Inline Container (Observed) */}
@@ -172,64 +165,20 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                  AS-IS VEHICLE
                  ========================= */
               <div className="flex items-center justify-center gap-1 my-3">
-                {hasPrice ? (
-                  <>
-                    <p className="text-[32px] font-extrabold leading-none text-price-green">
-                      <PriceDrop
-                        price={vehicle?.price}
-                        specialPrice={vehicle?.special_price}
-                        className="text-[28px] font-extrabold leading-none text-price-green"
-                      />
-                    </p>
+                <div className="flex items-center justify-center gap-1 text-price-green">
+                  <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    />
+                  </svg>
 
-                    {/* Info icon */}
-                    <div data-price-tooltip className="relative inline-flex items-center group">
-                      <button
-                        type="button"
-                        onClick={() => toggleTooltip("asIs")}
-                        aria-label="Price information"
-                        className="flex items-center justify-center"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="w-4 h-4 text-gray-400 cursor-pointer"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </button>
-
-                      <div className={`absolute bottom-full right-0 mb-2 w-[240px] max-w-[calc(100vw-32px)] bg-black text-white text-xs sm:text-sm px-3 py-2 rounded-md shadow-lg z-50 transition-all duration-200 ${activeTooltip === "asIs" ? "opacity-100 visible" : "opacity-0 invisible"} lg:group-hover:opacity-100 lg:group-hover:visible`}>
-                        Listed price does not include taxes and licensing fees.
-
-                        <div className="absolute right-2 bottom-[-6px] w-3 h-3 bg-black rotate-45" />
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  /* =========================
-                     AS-IS - NO PRICE
-                     ========================= */
-                  <div className="flex items-center justify-center gap-1 text-price-green">
-                    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                      />
-                    </svg>
-
-                    <p className="text-[30px] font-extrabold leading-none">
-                      Call for price
-                    </p>
-                  </div>
-                )}
+                  <p className="text-[25px] font-extrabold leading-none">
+                    Call for price
+                  </p>
+                </div>
               </div>
             ) : hasPrice ? (
               /* =========================
@@ -322,7 +271,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                   />
                 </svg>
 
-                <p className="text-[30px] font-extrabold leading-none">
+                <p className="text-[25px] font-extrabold leading-none">
                   Call for price
                 </p>
               </div>
