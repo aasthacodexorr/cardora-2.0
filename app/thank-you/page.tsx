@@ -3,6 +3,7 @@ import { Footer, Header } from '@/components/layout';
 import Image from 'next/image';
 import thanksImg from "@/assets/icons/thanksImg.jpg";
 import Link from 'next/link';
+import MetaLeadTracker from '@/components/MetaLeadTracker';
 
 export default async function ThankYou() {
     return (
@@ -28,6 +29,7 @@ export default async function ThankYou() {
                 />
             </div>
             {/* <Footer /> */}
+            <MetaLeadTracker />
         </>
     );
 }
