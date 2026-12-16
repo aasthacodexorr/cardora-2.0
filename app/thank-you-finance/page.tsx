@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { GetInTouch } from "@/components/common";
 import { Footer, Header } from "@/components/layout";
 import { useAppConfig } from "../providers";
 import { getConstants } from "@/constants";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
+import { canTrack, trackMetaEvent } from "@/src/config/tracking";
 import {
   Lock,
   Mail,
   Smartphone,
   Smile,
 } from "lucide-react";
-
-declare const fbq: any;
 
 const FALLBACK_HEIGHT = 700;
 
@@ -23,11 +22,16 @@ export default function ThankYouFinance() {
   const { SITE_CONFIG } = getConstants(appConfig);
 
   const [iframeHeight, setIframeHeight] = useState(FALLBACK_HEIGHT);
+  const hasTrackedLead = useRef(false);
 
   useEffect(() => {
-    if (typeof fbq === "function") {
-      fbq("track", "Lead");
+    if (!canTrack() || hasTrackedLead.current) {
+      return;
     }
+
+    return trackMetaEvent("Lead", undefined, () => {
+      hasTrackedLead.current = true;
+    });
   }, []);
 
   useEffect(() => {
