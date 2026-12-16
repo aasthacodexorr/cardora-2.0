@@ -1,9 +1,8 @@
 /* =========================
    FeaturedVehicles Component (Home)
-   Auto-scrolling carousel of featured vehicles.
+   Horizontally scrollable carousel of featured vehicles.
    - Responsive: shows 1 / 2 / 3 slides based on viewport like reviews
-   - Only shows navigation arrows if there are more than 3 vehicles
-   - Seamless infinite loop when more than 3 vehicles
+   - Shows navigation arrows based on viewport and vehicle count
    - Native touch/swipe scrollable
 ========================= */
 
@@ -20,12 +19,10 @@ export default function FeaturedVehicles() {
   const [vehicles, setVehicles] = useState<HitCardHit[]>([]);
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [slidesToShow, setSlidesToShow] = useState(3);
 
-  const hasMoreThanThree = vehicles.length > 3;
-  // Only duplicate if we have more than 3 vehicles to support infinite carousel looping
-  const displayVehicles =  [...vehicles]
+  const showNavigation =
+    slidesToShow < 3 ? vehicles.length > 1 : vehicles.length > 5;
 
   useEffect(() => {
     const handleResize = () => {
@@ -47,14 +44,11 @@ export default function FeaturedVehicles() {
         }
 
         const displayVehicles: HitCardHit[] = data.map((vehicle) => {
-          let imageUrl =
+          const imageUrl =
+            vehicle.image_urls ||
             vehicle.static_images?.find((img) => img.active === "1")?.image_url ||
             vehicle.static_images?.[0]?.image_url ||
             "";
-
-          if (imageUrl?.startsWith("/")) {
-            imageUrl = `${appConfig.site.cdn_api}${imageUrl}`;
-          }
 
           return {
             ...vehicle,
@@ -76,27 +70,6 @@ export default function FeaturedVehicles() {
     return firstChild ? firstChild.offsetWidth : scrollRef.current.clientWidth / slidesToShow;
   };
 
-  const checkBoundary = () => {
-    if (!hasMoreThanThree) return;
-    const container = scrollRef.current;
-    if (!container) return;
-    const scrollAmount = getScrollAmount();
-    const singleSetWidth = scrollAmount * vehicles.length;
-    if (!singleSetWidth) return;
-
-    if (container.scrollLeft >= singleSetWidth * 2 - 5) {
-      container.style.scrollBehavior = "auto";
-      container.scrollLeft -= singleSetWidth;
-      void container.offsetWidth;
-      container.style.scrollBehavior = "smooth";
-    } else if (container.scrollLeft <= singleSetWidth - scrollAmount) {
-      container.style.scrollBehavior = "auto";
-      container.scrollLeft += singleSetWidth;
-      void container.offsetWidth;
-      container.style.scrollBehavior = "smooth";
-    }
-  };
-
   const scroll = (dir: "left" | "right") => {
     const container = scrollRef.current;
     if (!container) return;
@@ -104,70 +77,18 @@ export default function FeaturedVehicles() {
     const scrollAmount = getScrollAmount();
     if (!scrollAmount) return;
 
-    if (hasMoreThanThree) {
-      const singleSetWidth = scrollAmount * vehicles.length;
-
-      // Pre-check boundary before scrolling to wrap around seamlessly
-      if (dir === "right" && container.scrollLeft >= singleSetWidth * 2 - scrollAmount) {
-        container.style.scrollBehavior = "auto";
-        container.scrollLeft -= singleSetWidth;
-        void container.offsetWidth;
-      } else if (dir === "left" && container.scrollLeft <= singleSetWidth) {
-        container.style.scrollBehavior = "auto";
-        container.scrollLeft += singleSetWidth;
-        void container.offsetWidth;
-      }
-    }
-
-    container.style.scrollBehavior = "smooth";
     container.scrollBy({
       left: dir === "left" ? -scrollAmount : scrollAmount,
       behavior: "smooth",
     });
-
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current);
-    }
-    scrollTimeoutRef.current = setTimeout(() => {
-      checkBoundary();
-    }, 400);
   };
 
   useEffect(() => {
     const container = scrollRef.current;
     if (!container || vehicles.length === 0) return;
 
-    if (hasMoreThanThree) {
-      const scrollAmount = getScrollAmount();
-      const singleSetWidth = scrollAmount * vehicles.length;
-
-      if (container.scrollLeft === 0) {
-        container.scrollLeft = singleSetWidth;
-      }
-
-      const handleScroll = () => {
-        if (scrollTimeoutRef.current) {
-          clearTimeout(scrollTimeoutRef.current);
-        }
-        scrollTimeoutRef.current = setTimeout(() => {
-          checkBoundary();
-        }, 150);
-      };
-
-      container.addEventListener("scroll", handleScroll, { passive: true });
-      container.addEventListener("scrollend", checkBoundary);
-
-      return () => {
-        if (scrollTimeoutRef.current) {
-          clearTimeout(scrollTimeoutRef.current);
-        }
-        container.removeEventListener("scroll", handleScroll);
-        container.removeEventListener("scrollend", checkBoundary);
-      };
-    } else {
-      container.scrollLeft = 0;
-    }
-  }, [vehicles.length, slidesToShow, hasMoreThanThree]);
+    container.scrollLeft = 0;
+  }, [vehicles.length, slidesToShow]);
 
   if (loading || vehicles.length === 0) return null;
 
@@ -179,7 +100,7 @@ export default function FeaturedVehicles() {
         </h2>
 
         <div className="relative mt-3 lg:mt-0 px-4 md:px-0">
-          {hasMoreThanThree && (
+          {showNavigation && (
             <button
               onClick={() => scroll("left")}
               aria-label="Scroll left"
@@ -196,14 +117,12 @@ export default function FeaturedVehicles() {
             <div
               className="flex w-full py-2"
             >
-              {displayVehicles.map((v, index) => {
+              {vehicles.map((v, index) => {
                 return (
                   <div
                     key={`${v.inventory_id}-${index}`}
                     data-slide
-                    className={`${
-                      vehicles.length > 1 ? "w-1/2" : "w-full"
-                    } shrink-0 snap-start px-0 md:w-1/2 md:px-3 lg:w-1/4`}
+                    className="w-full shrink-0 snap-start px-0 md:w-1/2 md:px-3 lg:w-1/4"
                   >
                     <HitCard hit={v} showRecentlyViewedBadge={false} />
                   </div>
@@ -212,7 +131,7 @@ export default function FeaturedVehicles() {
             </div>
           </div>
 
-          {hasMoreThanThree && (
+          {showNavigation && (
             <button
               onClick={() => scroll("right")}
               aria-label="Scroll right"
