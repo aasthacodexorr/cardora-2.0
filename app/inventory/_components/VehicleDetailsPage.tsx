@@ -194,7 +194,7 @@ export default async function VehicleDetailsPage({
             />
             <RecentlyViewedTracker inventoryId={id} vehicle={vehicle} />
 
-            <MetaVehicleViewContent catalogItemId={vehicle.stock_no} />
+            <MetaVehicleViewContent vehicleId={id} stockNo={vehicle.stock_no} />
             {/* Header spanning 100% viewport, inside contents are usually centered natively */}
             <div className="w-full bg-hero-bg">
                 {/* <Header /> */}

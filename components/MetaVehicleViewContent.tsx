@@ -9,29 +9,31 @@ declare global {
 }
 
 export default function MetaVehicleViewContent({
-  catalogItemId,
+  vehicleId,
+  stockNo,
 }: {
-  catalogItemId: string | number | null | undefined;
+  vehicleId: string;
+  stockNo: string | number | null | undefined;
 }) {
-  const lastSentId = useRef<string | null>(null);
+  const lastTrackedVehicleId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (catalogItemId == null || String(catalogItemId).trim() === "") return;
-
-    const contentId = String(catalogItemId);
     let cancelled = false;
     let timer: number | undefined;
     let attempts = 0;
 
     function sendWhenReady() {
-      if (cancelled || lastSentId.current === contentId) return;
+      if (cancelled || lastTrackedVehicleId.current === vehicleId) return;
 
       if (typeof window.fbq === "function") {
+        const contentId = stockNo == null || String(stockNo).trim() === ""
+          ? vehicleId
+          : String(stockNo);
         window.fbq("track", "ViewContent", {
           content_ids: [contentId],
           content_type: "product",
         });
-        lastSentId.current = contentId;
+        lastTrackedVehicleId.current = vehicleId;
         return;
       }
 
@@ -46,7 +48,7 @@ export default function MetaVehicleViewContent({
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [catalogItemId]);
+  }, [stockNo, vehicleId]);
 
   return null;
 }
