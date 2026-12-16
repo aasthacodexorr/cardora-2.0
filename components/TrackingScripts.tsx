@@ -57,13 +57,6 @@ fbq('init', '${TRACKING_IDS.metaPixelId}');
 fbq('track', 'PageView');`,
         }}
       />
-      <Script
-        id="meta-pixel-lead"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `fbq('track', 'Lead');`,
-        }}
-      />
 
       {/* Google Analytics (GA4) */}
       <GoogleAnalytics gaId={TRACKING_IDS.gaMeasurementId} />
