@@ -8,7 +8,12 @@ import { CSS_VARIABLES } from "@/lib/colors";
 import { headers } from "next/headers";
 import { Footer, Header } from "@/components/layout";
 import { MainContent } from "@/components/layout/MainContent";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { TrackingScripts } from "@/components/TrackingScripts";
+import {
+  isLiveDomain,
+  isTrackingEnabled,
+  TRACKING_IDS,
+} from "@/src/config/tracking";
 
 export async function generateMetadata(): Promise<Metadata> {
   const appConfig = await getAppConfig();
@@ -75,17 +80,6 @@ export default async function RootLayout({
           name="google-site-verification"
           content="rf-0li2a6v8SphmNA4iVPMqPbMQSAUS5LTgdQF2y3dU"
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
-        <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-KWBXWHG5"
-        />
         {/* Synchronously check returning visitor before paint to prevent flash of initial text */}
         <script
           dangerouslySetInnerHTML={{
@@ -98,24 +92,17 @@ gtag('js', new Date());`,
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrgData) }}
         />
-        {/* Meta Pixel Code */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '832054423027972');
-fbq('track', 'PageView');`,
-          }}
-        />
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: 'none' }}
-            src="https://www.facebook.com/tr?id=832054423027972&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
-        {/* End Meta Pixel Code */}
+        {isTrackingEnabled && isLiveDomain(host) && (
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style={{ display: "none" }}
+              src={`https://www.facebook.com/tr?id=${TRACKING_IDS.metaPixelId}&ev=PageView&noscript=1`}
+              alt=""
+            />
+          </noscript>
+        )}
       </head>
       <body className="min-h-full flex flex-col">
         <Providers config={appConfig}>
@@ -124,7 +111,7 @@ fbq('track', 'PageView');`,
           <Footer />
         </Providers>
 
-        <GoogleAnalytics gaId="G-VCP4JG16RP" />
+        {isTrackingEnabled && <TrackingScripts />}
       </body>
     </html>
   );

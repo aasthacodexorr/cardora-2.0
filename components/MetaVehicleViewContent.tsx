@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-  }
-}
+import { canTrack, trackMetaEvent } from "@/src/config/tracking";
 
 export default function MetaVehicleViewContent({
   vehicleId,
@@ -18,36 +13,25 @@ export default function MetaVehicleViewContent({
   const lastTrackedVehicleId = useRef<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    let timer: number | undefined;
-    let attempts = 0;
-
-    function sendWhenReady() {
-      if (cancelled || lastTrackedVehicleId.current === vehicleId) return;
-
-      if (typeof window.fbq === "function") {
-        const contentId = stockNo == null || String(stockNo).trim() === ""
-          ? vehicleId
-          : String(stockNo);
-        window.fbq("track", "ViewContent", {
-          content_ids: [contentId],
-          content_type: "product",
-        });
-        lastTrackedVehicleId.current = vehicleId;
-        return;
-      }
-
-      if (++attempts < 20) {
-        timer = window.setTimeout(sendWhenReady, 250);
-      }
+    if (!canTrack() || lastTrackedVehicleId.current === vehicleId) {
+      return;
     }
 
-    sendWhenReady();
+    const contentId =
+      stockNo == null || String(stockNo).trim() === ""
+        ? vehicleId
+        : String(stockNo);
 
-    return () => {
-      cancelled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
+    return trackMetaEvent(
+      "ViewContent",
+      {
+        content_ids: [contentId],
+        content_type: "product",
+      },
+      () => {
+        lastTrackedVehicleId.current = vehicleId;
+      }
+    );
   }, [stockNo, vehicleId]);
 
   return null;
