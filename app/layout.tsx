@@ -8,7 +8,7 @@ import { CSS_VARIABLES } from "@/lib/colors";
 import { headers } from "next/headers";
 import { Footer, Header } from "@/components/layout";
 import { MainContent } from "@/components/layout/MainContent";
-import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 export async function generateMetadata(): Promise<Metadata> {
   const appConfig = await getAppConfig();
@@ -73,7 +73,18 @@ export default async function RootLayout({
       <head>
         <meta
           name="google-site-verification"
-          content="e4sprQwZFTQi3NsLRxuK2eNvPVd4unLAeK9FIwxbSUs"
+          content="rf-0li2a6v8SphmNA4iVPMqPbMQSAUS5LTgdQF2y3dU"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KWBXWHG5"
         />
         {/* Synchronously check returning visitor before paint to prevent flash of initial text */}
         <script
@@ -106,8 +117,6 @@ fbq('track', 'PageView');`,
         </noscript>
         {/* End Meta Pixel Code */}
       </head>
-      {/* Cardora Google Tag Manager */}
-      <GoogleTagManager gtmId="GTM-NH98WPXG" />
       <body className="min-h-full flex flex-col">
         <Providers config={appConfig}>
           <Header />
