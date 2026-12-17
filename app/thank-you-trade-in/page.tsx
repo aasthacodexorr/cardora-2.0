@@ -6,6 +6,7 @@ import { useAppConfig } from "../providers";
 import { getConstants } from "@/constants";
 import { Lock, Mail, Smartphone } from "lucide-react";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
+import MetaLeadTracker from "@/components/MetaLeadTracker";
 
 export default function ThankYouTradeIn() {
     const appConfig = useAppConfig();
@@ -58,6 +59,7 @@ export default function ThankYouTradeIn() {
             </div>
 
             {/* <Footer /> */}
+            <MetaLeadTracker />
         </>
     );
 }
