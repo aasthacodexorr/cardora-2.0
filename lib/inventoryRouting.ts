@@ -533,20 +533,11 @@ function isInventoryListingPath(pathname: string) {
   const segments = pathname.replace(/^\/inventory\/?/, "").split("/").filter(Boolean);
   if (!segments.length) return pathname === "/inventory" || pathname === "/inventory/";
 
-  // Vehicle detail links begin with an inventory ID (for example 3019-2022-honda-civic-lx);
-  // listing paths may begin with a four-digit vehicle year or facet name.
+  // Vehicle detail links use id-year-...; listing paths may begin with a year
+  // or facet name, so the year token after the leading ID is the discriminator.
   if (segments.length === 1) {
-    const firstDash = segments[0].indexOf("-");
-    if (firstDash !== -1) {
-      const firstToken = segments[0].substring(0, firstDash);
-      const numericValue = Number(firstToken);
-      if (/^\d+$/.test(firstToken) && (numericValue < 1900 || numericValue > 2100)) {
-        const lower = segments[0].toLowerCase();
-        if (lower !== "1500-classic" && lower !== "1500") {
-          return false;
-        }
-      }
-    }
+    const [id, year] = segments[0].split("-", 3);
+    if (/^\d+$/.test(id) && /^(19\d{2}|20\d{2})$/.test(year)) return false;
   }
   return true;
 }
