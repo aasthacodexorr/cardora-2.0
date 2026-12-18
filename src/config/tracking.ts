@@ -63,6 +63,17 @@ export function trackMetaEvent(
   params?: Record<string, unknown>,
   onTracked?: () => void
 ): () => void {
+
+  // Reject missing or invalid event names
+  if (
+    typeof eventName !== "string" ||
+    !eventName.trim() ||
+    eventName === "__missing_event"
+  ) {
+    console.warn("Meta Pixel: Invalid event name:", eventName);
+    return () => {};
+  }
+
   if (!canTrack()) {
     return () => {};
   }

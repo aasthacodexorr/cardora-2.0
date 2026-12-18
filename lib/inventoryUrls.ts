@@ -81,16 +81,8 @@ export const getInventoryUrlByRange = (attribute: string, range: string, _appCon
 
 export function isVehicleDetailSlug(slug: string[] | undefined | null): boolean {
   if (!slug || slug.length !== 1) return false;
-  const firstDash = slug[0].indexOf("-");
-  if (firstDash === -1) return false;
-  const leadingToken = slug[0].substring(0, firstDash);
-  const leadingNumber = Number(leadingToken);
-  if (/^\d+$/.test(leadingToken) && (leadingNumber < 1900 || leadingNumber > 2100)) {
-    const lower = slug[0].toLowerCase();
-    if (lower === "1500-classic" || lower === "1500") return false;
-    return true;
-  }
-  return false;
+  const [id, year] = slug[0].split("-", 3);
+  return /^\d+$/.test(id) && /^(19\d{2}|20\d{2})$/.test(year);
 }
 
 export async function getVehicleById(id: string, appConfig: AppConfig): Promise<Record<string, any> | null> {

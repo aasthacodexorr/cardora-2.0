@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { GetInTouch } from "@/components/common";
 import { Footer, Header } from "@/components/layout";
 import { useAppConfig } from "../providers";
 import { getConstants } from "@/constants";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
-import { canTrack, trackMetaEvent } from "@/src/config/tracking";
 import {
   Lock,
   Mail,
@@ -22,17 +21,6 @@ export default function ThankYouFinance() {
   const { SITE_CONFIG } = getConstants(appConfig);
 
   const [iframeHeight, setIframeHeight] = useState(FALLBACK_HEIGHT);
-  const hasTrackedLead = useRef(false);
-
-  useEffect(() => {
-    if (!canTrack() || hasTrackedLead.current) {
-      return;
-    }
-
-    return trackMetaEvent("Lead", undefined, () => {
-      hasTrackedLead.current = true;
-    });
-  }, []);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
