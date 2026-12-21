@@ -282,14 +282,14 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                           <p className="text-[13px] font-medium text-gray-900">
                             Pay bi-weekly
                           </p>
-                          <p className="text-[15px] font-extrabold leading-tight text-price-black">
+                          <p className="text-[13px] mt-1 leading-tight text-price-black">
                             ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
-                            <span className="text-[13px] font-semibold text-gray-900">
+                            <span className="text-[13px] text-gray-900">
                               /bi-weekly
                             </span>
                           </p>
                           {isTestFinanceVehicle && (
-                            <p className="mt-1 text-[12px] font-medium text-gray-900">
+                            <p className="mt-0 text-[13px] font-medium text-gray-900">
                               $5,000 cash down
                             </p>
                           )}
