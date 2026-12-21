@@ -1,9 +1,23 @@
 "use client";
 
-import { Fuel, PaintBucket, Palette, Radiation } from "lucide-react";
+import { Fuel, KeyRound, PaintBucket, Palette, Radiation } from "lucide-react";
 import { motion, Variants } from "framer-motion"; // Imported
+import type { Vehicle } from "@/types/vehicle";
 
-const AboutVehicle = ({ vehicle }: any) => {
+const AboutVehicle = ({ vehicle }: { vehicle: Partial<Vehicle> }) => {
+  const rawKeyCount =
+    vehicle?.key_count ??
+    vehicle?.number_of_keys ??
+    vehicle?.keys;
+  const keyCount =
+    typeof rawKeyCount === "number"
+      ? rawKeyCount
+      : typeof rawKeyCount === "string" && rawKeyCount.trim()
+        ? Number(rawKeyCount)
+        : null;
+  const hasKeyCount =
+    keyCount !== null && Number.isFinite(keyCount) && keyCount >= 0;
+
   // Animation rules for items container
   const containerVariants:Variants = {
     hidden: { opacity: 0 },
@@ -142,6 +156,21 @@ const AboutVehicle = ({ vehicle }: any) => {
                 Fuel Type
                 <p className="font-bold text-[15px] text-black">
                   {vehicle?.fuel_type}
+                </p>
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Number of Keys */}
+        {!hasKeyCount && (
+          <motion.div variants={itemVariants}>
+            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
+              <KeyRound color="black" />
+              <span>
+                No. of Keys
+                <p className="font-bold text-[15px] text-black">
+                  {keyCount || 2 }
                 </p>
               </span>
             </div>
