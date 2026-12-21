@@ -279,7 +279,7 @@ const FinanceCalculator = ({ vehiclePrice, inventoryId = "2851", vehicle }: Fina
 
           {/* Left column: Content section */}
           <motion.div
-            className="flex flex-col gap-3 max-w-[1300px] 2xl:max-w-full"
+            className="flex flex-col gap-3 min-w-[680px] 2xl:max-w-full"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
@@ -311,8 +311,9 @@ const FinanceCalculator = ({ vehiclePrice, inventoryId = "2851", vehicle }: Fina
                 </motion.li>
               ))}
             </motion.ul>
+          </motion.div>
 
-            <motion.div
+          <motion.div
               className="mt-4"
               initial={{ scale: 0.95, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
@@ -321,166 +322,6 @@ const FinanceCalculator = ({ vehiclePrice, inventoryId = "2851", vehicle }: Fina
             >
               <Image src={vdpCar} alt="Vehicle Graphic" />
             </motion.div>
-          </motion.div>
-
-          {/* Right column: Calculator form */}
-          <motion.div
-            className="bg-white lg:rounded-2xl 2xl:max-w-[1200px] p-6 sm:p-10 flex flex-col gap-7 shadow-sm w-full"
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-          >
-            <h3 className="text-3xl font-semibold text-gray-900">How much do you want to spend?</h3>
-
-            {/* Purchase Price and Deposit */}
-            <div className="grid lg:grid-cols-2 lg:gap-10 gap-5">
-              <div className="flex flex-col gap-2">
-                <label className="text-xl md:text-sm font-semibold text-gray-500 tracking-wider">Purchase price</label>
-                <input
-                  type="number"
-                  value={purchasePrice}
-                  onChange={(e) => handlePurchasePriceChange(e.target.value)}
-                  className="w-full px-4 py-4 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none border border-gray-200 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-gray-800 font-medium text-base"
-                  placeholder="$ 25,000"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label className="text-xl md:text-sm font-semibold text-gray-500 tracking-wider">Deposit amount</label>
-                <input
-                  type="number"
-                  value={depositAmount}
-                  onChange={(e) => handleDepositAmountChange(e.target.value)}
-                  className="w-full px-4 py-4 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none border border-gray-200 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all text-gray-800 font-medium text-base"
-                  placeholder="$ 0"
-                />
-              </div>
-            </div>
-
-            {/* Term of Loan */}
-            <div className="flex flex-col gap-2 mt-4">
-              <label className="text-xl md:text-sm font-semibold text-gray-500">Term of Loan (years)</label>
-              <div className="grid grid-cols-5 gap-2">
-                {[4, 5, 6, 7, 8].map((year) => {
-                  const isActive = loanTerm === year;
-                  return (
-                    <button
-                      key={year}
-                      type="button"
-                      onClick={() => handleTermClick(year)}
-                      className="relative flex items-center justify-center rounded-xl py-4 px-4 font-semibold cursor-pointer text-center text-xl sm:text-base transition-colors border border-brand-green/25 hover:bg-brand-green/25 bg-transparent overflow-hidden"
-                    >
-                      {isActive && (
-                        <motion.div
-                          className="absolute inset-0 border-2 border-emerald-500 bg-emerald-50/20 rounded-xl pointer-events-none"
-                          transition={{ type: "spring" }}
-                        />
-                      )}
-                      <span className="relative z-10 font-light text-black">
-                        {year}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Interest Rate Slider */}
-            <div className="mt-3 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex flex-col">
-                  <label className="text-base text-black">Interest rate</label>
-                  <p className="text-base text-black">Slide between 6% and 15%</p>
-                </div>
-
-                <div className="border border-gray-200 bg-white rounded-xl px-5 py-3 font-bold text-gray-900 flex items-center gap-0.5 shadow-sm text-xl focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/10 transition-all">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    aria-label="Interest rate percentage"
-                    value={interestRateInput}
-                    onChange={(e) => handleInterestRateInputChange(e.target.value)}
-                    onBlur={handleInterestRateBlur}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        (e.target as HTMLInputElement).blur();
-                      }
-                    }}
-                    className="w-14 text-right outline-none border-none bg-transparent p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                  <span className="text-gray-500 font-medium text-sm ml-0.5">%</span>
-                </div>
-              </div>
-
-              <div className="relative py-4">
-                <div className="relative w-full h-9 flex items-center">
-                  {/* Gray Track */}
-                  <div className="absolute inset-0 rounded-full bg-background-greenTrack" />
-
-                  {/* Green Fill (Cross-browser Safari Fix applied) */}
-                  <motion.div
-                    className="absolute left-0 top-0 h-full rounded-full pointer-events-none"
-                    animate={{ width: `${Math.max(sliderPercent, 2)}%` }}
-                    transition={{ type: "tween", ease: "linear", duration: 0.05 }}
-                    style={{
-                      background: `linear-gradient(90deg, var(--color-primary-green-light) 0%, var(--color-primary-green-medium) 50%, var(--color-primary-green-dark) 100%)`,
-                      minWidth: "18px",
-                    }}
-                  />
-
-                  {/* Dots */}
-                  <div className="absolute inset-0 flex justify-between items-center px-4 pointer-events-none z-10">
-                    {Array.from({ length: 10 }).map((_, i) => (
-                      <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-special-indicator-green)', opacity: 0.6 }} />
-                    ))}
-                  </div>
-
-                  <input
-                    type="range"
-                    min={6}
-                    max={15}
-                    step="0.01"
-                    value={interestRate}
-                    onChange={handleSliderChange}
-                    className="finance-slider absolute inset-0 z-20 w-full h-9 opacity-0 cursor-pointer appearance-none webkit-appearance-none"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Bi-weekly Repayment Result Box */}
-            <motion.div
-              className="rounded-2xl p-5 text-center flex flex-col gap-2 bg-background-lightBeige"
-              layout
-            >
-              <h4 className="text-base font-semibold tracking-wide text-neutral-darkGray/40">Your estimated Bi-weekly repayment</h4>
-
-              <h2 className="text-5xl sm:text-5xl font-semibold tracking-tight my-1 text-neutral-darkGray2">
-                $<AnimatedCounter value={biWeeklyPayment} />
-                <span className="text-5xl sm:text-5xl font-semibold">/Bi-weekly*</span>
-              </h2>
-
-              <div className="text-base tracking-wide font-light">
-                <span className="text-grey-200 font-light">O.A.C + HST + licensing</span>
-              </div>
-
-              <motion.a
-                href={financeHref}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const target = setQueryParams(`/finance?inventory_id=${inventoryId}`);
-                  router.push(target);
-                }}
-                className="mt-2 block w-full text-white font-bold text-base py-4 px-6 rounded-xl text-center no-underline transition-all bg-brand-btn-gradient shadow-[0_2px_10px_rgba(16,185,129,0.1)] cursor-pointer"
-                whileHover={{ scale: 1.01, filter: "brightness(1.05)" }}
-                whileTap={{ scale: 0.99 }}
-                transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              >
-                Get personalised quotes
-              </motion.a>
-            </motion.div>
-          </motion.div>
 
         </div>
       </div>
