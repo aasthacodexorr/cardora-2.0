@@ -64,7 +64,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
     case "monthly":
       return {
-        label: "Monthly",
+        label: "bi-weekely",
         paymentsPerYear: 12,
       };
 
@@ -102,6 +102,10 @@ const formatCashDown = (amount: number): string =>
     currency: "CAD",
     maximumFractionDigits: 0,
   });
+
+const TEST_FINANCE_INVENTORY_ID = "3563";
+const TEST_BIWEEKLY_PAYMENT = 250;
+const TEST_CASH_DOWN = 5000;
 
 const InfoIcon = () => (
   <svg
@@ -149,6 +153,7 @@ export const HitCard = ({
   const { hasBeenViewed } = useRecentlyViewed();
 
   const inventoryId = String(hit.inventory_id ?? hit.id ?? "");
+  const isTestFinanceVehicle = inventoryId === TEST_FINANCE_INVENTORY_ID;
   const isRecentlyViewedVehicle = hasBeenViewed(inventoryId);
 
   console.log(hit,"hhhhhhh");
@@ -235,27 +240,32 @@ export const HitCard = ({
   const isSold = Boolean(hit.status) && String(hit.status).toLowerCase() !== "instock";
   const isDealPending = hit.sub_status === "Deal Pending";
 
-  const downPayment = Number(hit.downpayment ?? 0);
+  const downPayment = isTestFinanceVehicle
+    ? TEST_CASH_DOWN
+    : Number(hit.downpayment ?? 0);
   const additionalFees = Number(hit.financing_additional_fees ?? 0);
   const interestRate = Number(hit.interest_rate);
   const termMonths = Number(hit.term);
 
   const paymentFrequency = getPaymentFrequencyDetails(hit.payment_frequency);
 
-  const paymentAmount = calculatePayment(
-    price,
-    additionalFees,
-    downPayment,
-    interestRate,
-    termMonths,
-    paymentFrequency.paymentsPerYear
-  );
+  const paymentAmount = isTestFinanceVehicle
+    ? TEST_BIWEEKLY_PAYMENT
+    : calculatePayment(
+        price,
+        additionalFees,
+        downPayment,
+        interestRate,
+        termMonths,
+        paymentFrequency.paymentsPerYear
+      );
   const isFinancingEnabled = Number(hit.financing_on) === 1;
   const hasFinancingDetails =
-    isFinancingEnabled &&
-    paymentAmount !== null &&
-    Number.isFinite(downPayment) &&
-    downPayment >= 0;
+    isTestFinanceVehicle ||
+    (!isFinancingEnabled &&
+      paymentAmount == null &&
+      Number.isFinite(downPayment) &&
+      downPayment >= 0);
 
   const defaultPlaceholder =
     DEFAULT_PLACEHOLDER_IMAGE ||
@@ -495,7 +505,7 @@ export const HitCard = ({
               {!isSold && hasFinancingDetails && (
                 <>
                   <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[5px] flex justify-start items-center gap-1">
-                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label} estimated
+                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
                     <span className="relative group shrink-0">
                       <button
                         type="button"
