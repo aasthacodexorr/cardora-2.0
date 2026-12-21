@@ -104,7 +104,7 @@ const formatCashDown = (amount: number): string =>
   });
 
 const TEST_FINANCE_INVENTORY_ID = "3563";
-const TEST_BIWEEKLY_PAYMENT = 250;
+const TEST_BIWEEKLY_PAYMENT = 149;
 const TEST_CASH_DOWN = 5000;
 
 const InfoIcon = () => (

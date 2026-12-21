@@ -62,7 +62,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const interestRate = Number(vehicle?.interest_rate);
   const termMonths = Number(vehicle?.term);
   const biweeklyPayment = isTestFinanceVehicle
-    ? 250
+    ? 149
     : calculatePayment(
         effectivePrice,
         additionalFees,
