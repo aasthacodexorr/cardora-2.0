@@ -38,6 +38,7 @@ export type HitCardHit = {
   vehicle_type?: string;
   financing_on?: number | string;
   financing_special?: number | string;
+  financing_additional_fees?: number | string;
   emi_amount?: number | string;
   downpayment?: number | string;
   payment_frequency?: string;
@@ -90,15 +91,17 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
 const calculatePayment = (
   price: number,
+  additionalFees: number,
   downPayment: number,
   annualInterestRate: number,
   termMonths: number,
   paymentsPerYear: number
 ): number | null => {
-  const loanAmount = price - downPayment;
+  const loanAmount = price + additionalFees - downPayment;
 
   if (
     !Number.isFinite(price) ||
+    !Number.isFinite(additionalFees) ||
     !Number.isFinite(downPayment) ||
     !Number.isFinite(loanAmount) ||
     !Number.isFinite(annualInterestRate) ||
@@ -106,6 +109,7 @@ const calculatePayment = (
     !Number.isFinite(paymentsPerYear) ||
     loanAmount <= 0 ||
     price <= 0 ||
+    additionalFees < 0 ||
     downPayment < 0 ||
     downPayment > price ||
     annualInterestRate < 0 ||
@@ -296,6 +300,7 @@ export const HitCard = ({
   const isDealPending = hit.sub_status === "Deal Pending";
 
   const downPayment = Number(hit.downpayment ?? 0);
+  const additionalFees = Number(hit.financing_additional_fees ?? 0);
   const interestRate = Number(hit.interest_rate);
   const termMonths = Number(hit.term);
 
@@ -303,6 +308,7 @@ export const HitCard = ({
 
   const paymentAmount = calculatePayment(
     price,
+    additionalFees,
     downPayment,
     interestRate,
     termMonths,
