@@ -11,7 +11,6 @@ import { Header, Footer } from "@/components/layout";
 
 // Inventory components
 import { ImageGallery } from "@/components/inventory";
-import FinanceCalculator from "@/components/inventory/FinanceCalculator";
 
 // Shared components
 import { GetInTouch } from "@/components/common";
@@ -368,11 +367,6 @@ export default async function VehicleDetailsPage({
                         {/* Recently Viewed Vehicles (excluding current open vehicle) */}
                         <VDPRecentlyViewed currentVehicleId={id} />
 
-                        <FinanceCalculator
-                            vehiclePrice={getEffectivePrice(vehicle.price, vehicle.special_price) ?? undefined}
-                            inventoryId={id}
-                            vehicle={vehicle}
-                        />
                     </div>
 
                 </div>
