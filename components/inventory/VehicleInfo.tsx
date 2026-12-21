@@ -14,6 +14,7 @@ import QueryParamIframe from "@/components/common/QueryParamIframe";
 import QueryParamLink from "@/components/common/QueryParamLink";
 import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 import { getEffectivePrice, isValidPriceDrop } from "@/utils/pricing";
+import { calculatePayment } from "@/lib/payment";
 
 
 
@@ -51,6 +52,24 @@ export const PriceAndCTA = ({ vehicle }: any) => {
     vehicle?.vehicle_type?.toLowerCase() === "as-is";
 
   const hasPrice = effectivePrice > 0;
+
+  const downPayment = Number(vehicle?.downpayment ?? 0);
+  const additionalFees = Number(vehicle?.financing_additional_fees ?? 0);
+  const interestRate = Number(vehicle?.interest_rate);
+  const termMonths = Number(vehicle?.term);
+  const biweeklyPayment = calculatePayment(
+    effectivePrice,
+    additionalFees,
+    downPayment,
+    interestRate,
+    termMonths,
+    26
+  );
+  const hasBiweeklyPayment =
+    Number(vehicle?.financing_on) === 1 &&
+    biweeklyPayment !== null &&
+    Number.isFinite(downPayment) &&
+    downPayment >= 0;
 
   const vehicleId = String(vehicle?.id || vehicle?.inventory_id || "");
   const financeHref = `/finance?inventory_id=${vehicleId}`;
@@ -250,6 +269,23 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       <div className="mt-1 text-xs font-medium text-gray-500 flex items-center gap-1">
                         + HST &amp; licensing
                       </div>
+
+                      {hasBiweeklyPayment && (
+                        <div className="mt-3 border-t border-gray-200 pt-3">
+                          <p className="text-[13px] font-medium text-gray-500">
+                            Pay biweekly
+                          </p>
+                          <p className="text-[22px] font-extrabold leading-tight text-price-black">
+                            ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
+                            <span className="text-[13px] font-semibold text-gray-500">
+                              /biweekly
+                            </span>
+                          </p>
+                          <p className="mt-1 text-[12px] font-medium text-gray-500">
+                            95% of customers finance with Cardora
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
