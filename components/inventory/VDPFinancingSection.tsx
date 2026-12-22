@@ -200,22 +200,22 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const financeColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block text-[14px] font-bold text-black">
+        <p className="hidden md:block text-[16px] font-semibold text-black">
           Pay {paymentFrequency.label}
         </p>
 
-        <p className="md:mt-2 text-[30px] sm:text-[34px] flex items-center gap-2 font-extrabold tracking-tight text-black leading-none">
+        <p className="md:mt-2 text-[30px] sm:text-[34px] flex items-center gap-2 font-bold tracking-tight text-black leading-none">
           <span>
             Est. {formatCurrency(paymentAmount ?? 0)}/{paymentFrequency.shortLabel}
           </span>
           <InfoIcon paymentFrequency={paymentFrequency.label} />
         </p>
 
-        <p className="mt-2 text-[12.5px] sm:text-[13px] text-[#526071]">
+        <p className="mt-2 text-[14px] font-normal text-[#526071]">
           {interestRate}% APR • {termMonths} mos. • {formatCurrency(downPayment)} down
         </p>
 
-        <div className="mt-5 space-y-3 text-[13.5px] sm:text-[14.5px] text-black">
+        <div className="mt-5 space-y-3 text-[14px] font-normal text-black">
           <p className="flex items-center gap-3">
             <Check className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
             Over 97% get pre-qualified
@@ -234,11 +234,11 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
       <div className="mt-6">
         <QueryParamLink
           href={`/finance?inventory_id=${inventoryId}`}
-          className="block w-full rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-bold text-white hover:opacity-90 transition-opacity"
+          className="block w-full rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-semibold text-white hover:opacity-90 transition-opacity"
         >
           Get pre-qualified
         </QueryParamLink>
-        <p className="mt-2.5 text-center text-[12px] text-[#526071]">
+        <p className="mt-2.5 text-center text-[14px] font-normal text-[#526071]">
           No impact to your credit
         </p>
       </div>
@@ -248,42 +248,20 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const cashColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block text-[14px] font-bold text-black">
+        <p className="hidden md:block text-[16px] font-semibold text-black">
           Pay cash
         </p>
 
-        <p className="md:mt-2 text-[30px] sm:text-[34px] font-extrabold tracking-tight text-black leading-none">
+        <p className="md:mt-2 text-[30px] sm:text-[34px] font-bold tracking-tight text-black leading-none">
           {formatCurrency(cashTotal)}
         </p>
-
-        <div className="mt-5 divide-y divide-gray-200 text-[13.5px]">
-          <div className="flex items-center justify-between py-2.5 text-[#526071]">
-            <span>Vehicle price</span>
-            <span className="font-medium text-black">
-              {formatCurrency(effectivePrice)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-2.5 text-[#526071]">
-            <span>Est. tax, title, fees</span>
-            <span className="font-medium text-black">
-              {additionalFees > 0
-                ? formatCurrency(additionalFees)
-                : "Excl. HST & Licensing"}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-1 flex items-center justify-between rounded-lg bg-[#f3f4f6] px-3 py-2.5 text-[14px] font-bold text-black">
-          <span>Total</span>
-          <span>{formatCurrency(cashTotal)}</span>
-        </div>
       </div>
 
-      <div className="mt-6 md:pb-[26px]">
+      <div className="md:pb-[26px]">
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
-          className="block w-full cursor-pointer rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-bold text-white hover:opacity-90 transition-opacity"
+          className="block w-full cursor-pointer rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-semibold text-white hover:opacity-90 transition-opacity"
         >
           Request Info
         </button>
@@ -292,9 +270,9 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   );
 
   return (
-    <section className="w-full py-2">
-      <h2 className="text-center text-[24px] sm:text-[30px] font-extrabold tracking-tight text-black mb-4 sm:mb-5">
-        Cardora no-haggle pricing
+    <section className="w-full mt-8 font-sans">
+      <h2 className="text-[22px] font-semibold text-black mb-[30px]">
+        Cardora Pricing
       </h2>
 
       {/* Mobile / Responsive Pill Tab Switcher (< md) */}
@@ -302,7 +280,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
         <button
           type="button"
           onClick={() => setPaymentType("finance")}
-          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-bold transition-all ${
+          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-semibold transition-all ${
             paymentType === "finance"
               ? "bg-white text-[#00A651] border border-[#00A651] shadow-sm"
               : "text-[#526071] border border-transparent"
@@ -313,7 +291,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
         <button
           type="button"
           onClick={() => setPaymentType("cash")}
-          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-bold transition-all ${
+          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-semibold transition-all ${
             paymentType === "cash"
               ? "bg-white text-[#00A651] border border-[#00A651] shadow-sm"
               : "text-[#526071] border border-transparent"

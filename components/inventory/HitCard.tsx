@@ -260,6 +260,22 @@ export const HitCard = ({
   // State for payment details modal
   const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
 
+  // Lock background scrolling while the Payment options popup is open
+  useEffect(() => {
+    if (activeTooltip !== "payment") return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyTouchAction = document.body.style.touchAction;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.touchAction = prevBodyTouchAction;
+    };
+  }, [activeTooltip]);
+
   const paymentFrequency = getPaymentFrequencyDetails(hit.payment_frequency);
 
   const paymentAmount = isTestFinanceVehicle
@@ -476,12 +492,10 @@ export const HitCard = ({
                               }
                             }}
                             onPointerEnter={(e) => {
-                              if (e.pointerType !== "mouse") return;
                               hoveredTooltipRef.current = "price";
                               showTooltip("price", e.currentTarget);
                             }}
                             onPointerLeave={(e) => {
-                              if (e.pointerType !== "mouse") return;
                               hoveredTooltipRef.current = null;
                               setActiveTooltip((prev) =>
                                 prev === "price" ? null : prev
@@ -527,14 +541,6 @@ export const HitCard = ({
                           e.stopPropagation();
                           setActiveTooltip("payment");
                           setIsPaymentDetailsOpen(true);
-                        }}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType !== "mouse") return;
-                          setActiveTooltip("payment");
-                          setIsPaymentDetailsOpen(true);
-                        }}
-                        onPointerLeave={(e) => {
-                          if (e.pointerType !== "mouse") return;
                         }}
                         aria-label="Payment information"
                         className="flex items-center justify-center p-0.5"
@@ -629,7 +635,7 @@ export const HitCard = ({
                     }}
                     className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
                   >
-                    <span aria-hidden="true" className="text-[28px] leading-none">&times;</span>
+                    <span aria-hidden="true" className="text-[30px] leading-none">&times;</span>
                   </button>
                 </div>
 
@@ -656,7 +662,7 @@ export const HitCard = ({
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
                   <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
-                    Essential Package is available for purchase when financing.
+                    Essential Package available for purchase when financing.
                   </p>
                 </div>
               </div>
@@ -723,7 +729,7 @@ export const HitCard = ({
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
                   <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
-                    Essential Package is available for purchase when financing.
+                    Essential Package available for purchase when financing.
                   </p>
                 </div>
               </div>

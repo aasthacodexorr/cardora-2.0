@@ -50,6 +50,7 @@ import {
 import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
 import StickyVehicleSidebar from "@/components/inventory/StickyVehicleSidebar";
 import VDPFinancingSection from "@/components/inventory/VDPFinancingSection";
+import VehicleHighlights from "@/components/inventory/VehicleHighlights";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -115,7 +116,7 @@ export default async function VehicleDetailsPage({
     const { SITE_CONFIG, DEFAULT_PLACEHOLDER_IMAGE } = getConstants(appConfig);
 
     const id = vehicleParam.substring(0, firstDash);
-    
+
     // Use the shared utility to fetch vehicle by ID
     const vehicle = await getVehicleById(id, appConfig);
     if (!vehicle) return null;
@@ -142,7 +143,7 @@ export default async function VehicleDetailsPage({
         if (headerHost) {
             host = headerHost;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     const protocol = host.includes("localhost") || host.includes("127.0.0.1") ? "http" : "https";
     const baseUrl = `${protocol}://${host}`;
@@ -189,7 +190,7 @@ export default async function VehicleDetailsPage({
         },
     };
     return (
-        <main className="min-h-screen bg-background flex flex-col items-center">
+        <main className="min-h-screen bg-background flex flex-col items-center font-sans">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(carSchema) }}
@@ -236,12 +237,6 @@ export default async function VehicleDetailsPage({
                                 <FinancePromiseStrip />
                             </div>
 
-                            <div className="w-full max-w-[925px] -mt-4 mb-2">
-                                <VDPFinancingSection vehicle={vehicle} />
-                            </div>
-
-                            
-
                             {/* vehicle header on mobile */}
                             <div className={`flex justify-center w-full lg:hidden -mt-4`}>
                                 <div className="w-full space-y-5">
@@ -252,6 +247,11 @@ export default async function VehicleDetailsPage({
                                     <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </div>
+                            </div>
+
+                            {/* Highlights */}
+                            <div className="w-full max-w-[925px]">
+                                <VehicleHighlights />
                             </div>
 
                             {/* Trade In Banner */}
@@ -278,6 +278,10 @@ export default async function VehicleDetailsPage({
                             <div className="w-full max-w-[925px] px-2 lg:px-0">
                                 <AboutVehicle vehicle={vehicle} />
 
+                                <div className="w-full max-w-[925px] ">
+                                    <VDPFinancingSection vehicle={vehicle} />
+                                </div>
+
                                 <div className="w-full border-t border-gray-200 mt-6">
                                     <div className="flex flex-col sm:flex-row items-center border border-gray-200 rounded-2xl px-6 py-4  mt-4 bg-white w-full mx-auto gap-5 box-border font-sans">
                                         <div className="flex items-center sm:text-left gap-3">
@@ -297,14 +301,16 @@ export default async function VehicleDetailsPage({
                                     </div>
                                 </div>
 
-                                {/* Vehicle Reconditioning */}
-                                <VehicleReconditioning vehicle={vehicle} />
-
                                 {/* 150-Point Inspection & CARFAX Report */}
                                 <VehicleInspectionSection
                                     vehicle={vehicle}
                                     dealershipName={SITE_CONFIG?.dealership?.name || "Cardora"}
                                 />
+
+                                {/* Vehicle Reconditioning */}
+                                <VehicleReconditioning vehicle={vehicle} />
+
+                                
 
                                 {/* Manufacturer Warranty Status */}
                                 <WarrantyStatus

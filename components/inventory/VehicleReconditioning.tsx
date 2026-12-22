@@ -27,7 +27,7 @@ interface GeneralBadge {
 
 const DEFAULT_GENERAL_BADGES: GeneralBadge[] = [
   { code: "UVERIFY", label: "Used Car VIN Verification" },
-  { code: "UINSPECT", label: "160-Point Inspection" },
+  { code: "UINSPECT", label: "150-Point Inspection" },
 ];
 
 const DEFAULT_RECONDITIONED_ITEMS: ReconditioningItem[] = [
@@ -284,7 +284,7 @@ function GeneralBadgeIcon({ code }: { code: string }) {
             fontWeight="700"
             fill="#16a34a"
           >
-            160
+            150
           </text>
         </svg>
       );
@@ -430,8 +430,8 @@ export default function VehicleReconditioning({
               <ItemIcon code={item.code} active={active} />
             </div>
             <span
-              className={`text-[13px] leading-snug transition-colors duration-150 ${
-                active ? "text-[#111] font-medium" : "text-[#333]"
+              className={`text-[14px] leading-snug transition-colors duration-150 ${
+                active ? "text-[#111] font-medium" : "text-[#333] font-normal"
               }`}
             >
               {item.label}
@@ -450,7 +450,7 @@ export default function VehicleReconditioning({
       className="flex items-center gap-2"
     >
       <GeneralBadgeIcon code={badge.code} />
-      <span className="text-[11px] font-bold leading-tight text-[#8c8c8c]">
+      <span className="text-[12px] font-semibold leading-tight text-[#8c8c8c]">
         {badge.label}
       </span>
     </div>
@@ -459,7 +459,7 @@ export default function VehicleReconditioning({
   return (
     <section
       aria-labelledby="reconditioning-heading"
-      className="w-full bg-white mt-8 lg:mt-[45px]"
+      className="w-full bg-white mt-8 lg:mt-[45px] font-sans"
     >
       <style>{`
         @keyframes reconAnimOpacity {
@@ -476,7 +476,7 @@ export default function VehicleReconditioning({
 
       <h2
         id="reconditioning-heading"
-        className="text-[22px] font-semibold text-black mb-6"
+        className="text-[22px] font-semibold text-black"
       >
         Reconditioning
       </h2>
