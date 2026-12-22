@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import type { Vehicle } from "@/types/vehicle";
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
 import Image from "next/image";
+import type { Vehicle } from "@/types/vehicle";
+import { INSPECTION_150_CATEGORIES } from "./inspection150Points";
 
 interface VehicleInspectionSectionProps {
   vehicle: Partial<Vehicle>;
@@ -18,45 +20,6 @@ const INSPECTION_ROWS = [
   { label: "How it looks", status: "Passed" },
   { label: "Detailing", status: "Passed" },
   { label: "History", status: "No reported accidents" },
-];
-
-const DETAILED_INSPECTION_GROUPS = [
-  {
-    title: "Engine & Mechanical",
-    points: [
-      "Engine oil, filter & fluid levels",
-      "Cooling system, belts & hoses",
-      "Battery load test & charging system",
-      "Transmission & drivetrain operation",
-    ],
-  },
-  {
-    title: "Brakes, Steering & Suspension",
-    points: [
-      "Brake pads, rotors & calipers",
-      "Tire tread depth & even wear",
-      "Steering alignment & suspension bushings",
-      "ABS & stability control diagnostics",
-    ],
-  },
-  {
-    title: "Exterior, Glass & Lighting",
-    points: [
-      "Body panels, paint finish & frame",
-      "Windshield, mirrors & wiper blades",
-      "Headlights, taillights & signals",
-      "Doors, latches & trunk seals",
-    ],
-  },
-  {
-    title: "Interior, Safety & Road Test",
-    points: [
-      "Airbags, seatbelts & warning lights",
-      "Climate control & infotainment",
-      "Road test acceleration & braking",
-      "Full interior & exterior detailing",
-    ],
-  },
 ];
 
 /**
@@ -79,7 +42,6 @@ export function extractVehicleHistoryReportUrl(files: unknown): string | null {
       }
     }
 
-    // Fallback: match a CARFAX VHR URL directly if label formatting varies
     const vhrMatch = raw.match(/https?:\/\/vhr\.carfax\.[^\s;]+/i);
     return vhrMatch ? vhrMatch[0] : null;
   };
@@ -123,12 +85,53 @@ export default function VehicleInspectionSection({
   vehicle,
   dealershipName = "Cardora",
 }: VehicleInspectionSectionProps) {
-  const [showDetails, setShowDetails] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
+    "vin-history": true,
+  });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isDrawerOpen]);
 
   const reportUrl = useMemo(
     () => extractVehicleHistoryReportUrl(vehicle?.files),
     [vehicle?.files]
   );
+
+  const toggleCategory = (id: string) => {
+    setOpenCategories((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const vehicleName = [vehicle?.year, vehicle?.make, vehicle?.model, vehicle?.trim]
+    .filter(Boolean)
+    .join(" ");
+
+  const vinNumber = vehicle?.vin ? String(vehicle.vin) : "";
+  const stockNumber = vehicle?.stock_no ? String(vehicle.stock_no) : "";
 
   return (
     <section
@@ -203,48 +206,15 @@ export default function VehicleInspectionSection({
             ))}
           </ul>
 
+          <div className="border-t border-gray-200 my-4" />
 
-          {showDetails && (
-            <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {DETAILED_INSPECTION_GROUPS.map((group) => (
-                <div
-                  key={group.title}
-                  className="rounded-lg bg-slate-50/80 border border-gray-100 p-3.5"
-                >
-                  <h4 className="text-[13px] font-semibold text-[#0f172a] mb-2">
-                    {group.title}
-                  </h4>
-                  <ul className="space-y-1.5">
-                    {group.points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2 text-[12.5px] text-[#475569]"
-                      >
-                        <Check
-                          className="w-3.5 h-3.5 text-[#16a34a] mt-0.5 shrink-0"
-                          strokeWidth={2.4}
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-
-           <button
-          type="button"
-          onClick={() => setShowDetails((prev) => !prev)}
-          className="flex items-center justify-center gap-2 pt-3 text-[13px] border-t border-gray-200 font-semibold text-brand hover:underline mt-1.5"
-        >
-         View complete 150-point inspection
-          {showDetails ? (
-            <ChevronUp className="w-4 h-4" strokeWidth={2.4} />
-          ) : (
-            <ChevronDown className="w-4 h-4" strokeWidth={2.4} />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline cursor-pointer"
+          >
+            <span>View complete 150-point inspection</span>
+          </button>
         </div>
 
         {/* Card 3: CARFAX Vehicle History Report */}
@@ -276,6 +246,164 @@ export default function VehicleInspectionSection({
           </div>
         )}
       </div>
+
+      {/* Right Side Drawer for Complete 150-Point Inspection */}
+      {isDrawerOpen &&
+        mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000] flex justify-end">
+            {/* Backdrop */}
+            <div
+              className="fixed inset-0 bg-black/50 transition-opacity"
+              onClick={() => setIsDrawerOpen(false)}
+              aria-hidden="true"
+            />
+
+            {/* Drawer Panel */}
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="inspection-drawer-title"
+              className="relative z-10 w-full max-w-[560px] h-full bg-white shadow-2xl flex flex-col overflow-hidden"
+            >
+              {/* Top Close Bar */}
+              <div className="flex justify-end px-5 pt-4 pb-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsDrawerOpen(false)}
+                  aria-label="Close 150-point inspection checklist"
+                  className="p-1.5 rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Scrollable Content */}
+              <div className="flex-1 overflow-y-auto px-6 pb-10">
+                {/* Brand & Title */}
+                <div className="flex items-start mb-3">
+                 <Image src={"/cardora-logo.png"} alt="cardora" width={200} height={200} className="-ml-7"/>
+                </div>
+
+                <h2
+                  id="inspection-drawer-title"
+                  className="text-[24px] font-bold text-[#0f172a] tracking-tight"
+                >
+                  150-point inspection checklist
+                </h2>
+
+                {/* Vehicle Metadata + Print Report */}
+                <div className="mt-5 mb-6 flex items-start justify-between gap-4 text-[13px] text-[#334155]">
+                  <div className="space-y-1">
+                    {vehicleName && (
+                      <p className="font-bold text-[#0f172a] text-[14px]">
+                        {vehicleName}
+                      </p>
+                    )}
+                    {vinNumber && (
+                      <p>
+                        <span className="font-semibold text-[#0f172a]">VIN</span>{" "}
+                        {vinNumber}
+                      </p>
+                    )}
+                    {stockNumber && (
+                      <p>
+                        <span className="font-semibold text-[#0f172a]">Stock #</span>{" "}
+                        {stockNumber}
+                      </p>
+                    )}
+                    <p>
+                      <span className="font-semibold text-[#0f172a]">Status</span>{" "}
+                      Passed all 150 points
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="text-[13px] font-semibold text-brand hover:underline shrink-0 cursor-pointer"
+                  >
+                    Print Report
+                  </button>
+                </div>
+
+                {/* Accordion Categories */}
+                <div className="space-y-3">
+                  {INSPECTION_150_CATEGORIES.map((category) => {
+                    const isOpen = !!openCategories[category.id];
+                    return (
+                      <div
+                        key={category.id}
+                        className="border border-gray-200 rounded-lg overflow-hidden bg-white"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleCategory(category.id)}
+                          aria-expanded={isOpen}
+                          className="w-full flex items-center justify-between px-4 py-3.5 text-left bg-white hover:bg-gray-50 transition-colors cursor-pointer"
+                        >
+                          <span className="text-[16px] font-bold text-[#0f172a]">
+                            {category.title}
+                          </span>
+                          {isOpen ? (
+                            <ChevronUp className="w-5 h-5 text-[#0f172a] shrink-0" />
+                          ) : (
+                            <ChevronDown className="w-5 h-5 text-[#0f172a] shrink-0" />
+                          )}
+                        </button>
+
+                        {isOpen && (
+                          <div className="border-t border-gray-200 overflow-x-auto">
+                            <table className="w-full text-left border-collapse text-[13px]">
+                              <thead>
+                                <tr className="border-b border-gray-200 text-[#0f172a] font-semibold">
+                                  <th className="py-2.5 pl-4 pr-2 w-10" />
+                                  <th className="py-2.5 px-2">Item</th>
+                                  <th className="py-2.5 px-3 text-center whitespace-nowrap">
+                                    Fixed or replaced
+                                  </th>
+                                  <th className="py-2.5 px-4 text-center whitespace-nowrap">
+                                    Passed
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-gray-200">
+                                {category.points.map((pt) => (
+                                  <tr key={pt.number} className="bg-white">
+                                    <td className="py-3 pl-4 pr-2 text-[#475569] font-medium align-middle">
+                                      {pt.number}
+                                    </td>
+                                    <td className="py-3 px-2 text-[#334155] align-middle">
+                                      {pt.item}
+                                    </td>
+                                    <td className="py-3 px-3 text-center align-middle">
+                                      {pt.fixedOrReplaced ? (
+                                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#00A651]/15 text-[#00A651]">
+                                          <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                                        </span>
+                                      ) : null}
+                                    </td>
+                                    <td className="py-3 px-4 text-center align-middle">
+                                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand text-white">
+                                        <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
