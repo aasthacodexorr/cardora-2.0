@@ -39,6 +39,8 @@ import { getEffectivePrice } from "@/utils/pricing";
 import VehicleFeatures from "@/components/inventory/VehicleFeatures";
 import VDPRecentlyViewed from "@/components/inventory/VDPRecentlyViewed";
 import WarrantyStatus from "@/components/inventory/WarrantyStatus";
+import VehicleReconditioning from "@/components/inventory/VehicleReconditioning";
+import VehicleInspectionSection from "@/components/inventory/VehicleInspectionSection";
 import StockNumber from "@/components/inventory/StockNumber";
 import MetaVehicleViewContent from "@/components/MetaVehicleViewContent";
 import {
@@ -47,6 +49,7 @@ import {
 } from "@/data/mockVehiclePhase2";
 import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
 import StickyVehicleSidebar from "@/components/inventory/StickyVehicleSidebar";
+import VDPFinancingSection from "@/components/inventory/VDPFinancingSection";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -233,6 +236,12 @@ export default async function VehicleDetailsPage({
                                 <FinancePromiseStrip />
                             </div>
 
+                            <div className="w-full max-w-[925px] -mt-4 mb-2">
+                                <VDPFinancingSection vehicle={vehicle} />
+                            </div>
+
+                            
+
                             {/* vehicle header on mobile */}
                             <div className={`flex justify-center w-full lg:hidden -mt-4`}>
                                 <div className="w-full space-y-5">
@@ -269,23 +278,6 @@ export default async function VehicleDetailsPage({
                             <div className="w-full max-w-[925px] px-2 lg:px-0">
                                 <AboutVehicle vehicle={vehicle} />
 
-
-                                {/* Manufacturer Warranty Status */}
-                                <WarrantyStatus
-                                    vehicle={
-                                        ENABLE_PHASE2_MOCK
-                                            ? {
-                                                ...vehicle,
-                                                show_manufacturer_warranty_details:
-                                                    mockWarrantyData.show_manufacturer_warranty_details,
-                                                in_service_date: mockWarrantyData.in_service_date,
-                                                manufacturer_warranty_details:
-                                                    mockWarrantyData.manufacturer_warranty_details,
-                                            }
-                                            : vehicle
-                                    }
-                                />
-
                                 <div className="w-full border-t border-gray-200 mt-6">
                                     <div className="flex flex-col sm:flex-row items-center border border-gray-200 rounded-2xl px-6 py-4  mt-4 bg-white w-full mx-auto gap-5 box-border font-sans">
                                         <div className="flex items-center sm:text-left gap-3">
@@ -304,6 +296,31 @@ export default async function VehicleDetailsPage({
                                         </div>
                                     </div>
                                 </div>
+
+                                {/* Vehicle Reconditioning */}
+                                <VehicleReconditioning vehicle={vehicle} />
+
+                                {/* 150-Point Inspection & CARFAX Report */}
+                                <VehicleInspectionSection
+                                    vehicle={vehicle}
+                                    dealershipName={SITE_CONFIG?.dealership?.name || "Cardora"}
+                                />
+
+                                {/* Manufacturer Warranty Status */}
+                                <WarrantyStatus
+                                    vehicle={
+                                        ENABLE_PHASE2_MOCK
+                                            ? {
+                                                ...vehicle,
+                                                show_manufacturer_warranty_details:
+                                                    mockWarrantyData.show_manufacturer_warranty_details,
+                                                in_service_date: mockWarrantyData.in_service_date,
+                                                manufacturer_warranty_details:
+                                                    mockWarrantyData.manufacturer_warranty_details,
+                                            }
+                                            : vehicle
+                                    }
+                                />
 
                                 {/* Popular features in responsive */}
                                 <div className="block lg:hidden w-full mt-6">
