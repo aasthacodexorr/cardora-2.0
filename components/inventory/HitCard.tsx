@@ -476,12 +476,10 @@ export const HitCard = ({
                               }
                             }}
                             onPointerEnter={(e) => {
-                              if (e.pointerType !== "mouse") return;
                               hoveredTooltipRef.current = "price";
                               showTooltip("price", e.currentTarget);
                             }}
                             onPointerLeave={(e) => {
-                              if (e.pointerType !== "mouse") return;
                               hoveredTooltipRef.current = null;
                               setActiveTooltip((prev) =>
                                 prev === "price" ? null : prev
@@ -527,14 +525,6 @@ export const HitCard = ({
                           e.stopPropagation();
                           setActiveTooltip("payment");
                           setIsPaymentDetailsOpen(true);
-                        }}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType !== "mouse") return;
-                          setActiveTooltip("payment");
-                          setIsPaymentDetailsOpen(true);
-                        }}
-                        onPointerLeave={(e) => {
-                          if (e.pointerType !== "mouse") return;
                         }}
                         aria-label="Payment information"
                         className="flex items-center justify-center p-0.5"
