@@ -260,6 +260,22 @@ export const HitCard = ({
   // State for payment details modal
   const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
 
+  // Lock background scrolling while the Payment options popup is open
+  useEffect(() => {
+    if (activeTooltip !== "payment") return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyTouchAction = document.body.style.touchAction;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.touchAction = prevBodyTouchAction;
+    };
+  }, [activeTooltip]);
+
   const paymentFrequency = getPaymentFrequencyDetails(hit.payment_frequency);
 
   const paymentAmount = isTestFinanceVehicle
@@ -619,7 +635,7 @@ export const HitCard = ({
                     }}
                     className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
                   >
-                    <span aria-hidden="true" className="text-[28px] leading-none">&times;</span>
+                    <span aria-hidden="true" className="text-[30px] leading-none">&times;</span>
                   </button>
                 </div>
 
