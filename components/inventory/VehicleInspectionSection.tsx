@@ -142,11 +142,11 @@ export default function VehicleInspectionSection({
       <div className="text-start mx-auto mb-6">
         <h2
           id="inspection-section-heading"
-          className="text-[22px] md:text-[26px] font-bold text-[#0f172a] tracking-tight"
+          className="text-[22px] font-semibold text-black"
         >
           150-Point Inspection
         </h2>
-        <p className="mt-2 text-[13px] md:text-[14px] text-[#64748b] leading-relaxed">
+        <p className="mt-2 text-[13px] md:text-[16px] text-[#64748b] leading-relaxed">
           This vehicle has been carefully inspected and reconditioned to ensure
           it meets our high safety and performance standards.
         </p>

@@ -27,7 +27,7 @@ interface GeneralBadge {
 
 const DEFAULT_GENERAL_BADGES: GeneralBadge[] = [
   { code: "UVERIFY", label: "Used Car VIN Verification" },
-  { code: "UINSPECT", label: "160-Point Inspection" },
+  { code: "UINSPECT", label: "150-Point Inspection" },
 ];
 
 const DEFAULT_RECONDITIONED_ITEMS: ReconditioningItem[] = [
@@ -284,7 +284,7 @@ function GeneralBadgeIcon({ code }: { code: string }) {
             fontWeight="700"
             fill="#16a34a"
           >
-            160
+            150
           </text>
         </svg>
       );
