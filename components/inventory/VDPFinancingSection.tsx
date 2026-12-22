@@ -255,31 +255,9 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
         <p className="md:mt-2 text-[30px] sm:text-[34px] font-extrabold tracking-tight text-black leading-none">
           {formatCurrency(cashTotal)}
         </p>
-
-        <div className="mt-5 divide-y divide-gray-200 text-[13.5px]">
-          <div className="flex items-center justify-between py-2.5 text-[#526071]">
-            <span>Vehicle price</span>
-            <span className="font-medium text-black">
-              {formatCurrency(effectivePrice)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-2.5 text-[#526071]">
-            <span>Est. tax, title, fees</span>
-            <span className="font-medium text-black">
-              {additionalFees > 0
-                ? formatCurrency(additionalFees)
-                : "Excl. HST & Licensing"}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-1 flex items-center justify-between rounded-lg bg-[#f3f4f6] px-3 py-2.5 text-[14px] font-bold text-black">
-          <span>Total</span>
-          <span>{formatCurrency(cashTotal)}</span>
-        </div>
       </div>
 
-      <div className="mt-6 md:pb-[26px]">
+      <div className="md:pb-[26px]">
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
@@ -294,7 +272,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   return (
     <section className="w-full py-2">
       <h2 className="text-center text-[24px] sm:text-[30px] font-extrabold tracking-tight text-black mb-4 sm:mb-5">
-        Cardora no-haggle pricing
+        Cardora Pricing
       </h2>
 
       {/* Mobile / Responsive Pill Tab Switcher (< md) */}
