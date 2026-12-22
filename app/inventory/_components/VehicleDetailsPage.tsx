@@ -50,6 +50,7 @@ import {
 import FinancePromiseStrip from "@/components/inventory/FinancePromiseStrip";
 import StickyVehicleSidebar from "@/components/inventory/StickyVehicleSidebar";
 import VDPFinancingSection from "@/components/inventory/VDPFinancingSection";
+import VehicleHighlights from "@/components/inventory/VehicleHighlights";
 
 // Force dynamic rendering — vehicle data changes frequently
 export const dynamic = "force-dynamic";
@@ -246,6 +247,11 @@ export default async function VehicleDetailsPage({
                                     <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
                                     <Terms vehicle={vehicle} />
                                 </div>
+                            </div>
+
+                            {/* Highlights */}
+                            <div className="w-full max-w-[925px]">
+                                <VehicleHighlights />
                             </div>
 
                             {/* Trade In Banner */}
