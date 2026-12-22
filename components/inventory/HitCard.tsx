@@ -656,7 +656,7 @@ export const HitCard = ({
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
                   <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
-                    Essential Package is available for purchase when financing.
+                    Essential Package available for purchase when financing.
                   </p>
                 </div>
               </div>
@@ -723,7 +723,7 @@ export const HitCard = ({
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
                   <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
-                    Essential Package is available for purchase when financing.
+                    Essential Package available for purchase when financing.
                   </p>
                 </div>
               </div>
