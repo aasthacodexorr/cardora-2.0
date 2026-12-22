@@ -58,13 +58,13 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
     case "biweekly":
     case "bi weekly":
       return {
-        label: "Bi-Weekly",
+        label: "bi-weekly",
         paymentsPerYear: 26,
       };
 
     case "monthly":
       return {
-        label: "bi-weekely",
+        label: "mo",
         paymentsPerYear: 12,
       };
 
@@ -78,7 +78,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
     default:
       return {
-        label: "Bi-Weekly",
+        label: "bi-weekly",
         paymentsPerYear: 26,
       };
   }
@@ -110,16 +110,26 @@ const TEST_CASH_DOWN = 5000;
 const InfoIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="w-4.5 h-4.5 text-gray-400 cursor-pointer"
-    viewBox="0 0 20 20"
+    viewBox="0 0 120 120"
+    className="material-symbols-rounded cursor-pointer"
+    data-icon="info"
+    data-filled="false"
     fill="currentColor"
     aria-hidden="true"
+    style={{
+      fontSize: "16px",
+      width: "1em",
+      height: "1em",
+      color: "rgb(96, 96, 96)",
+      flexShrink: 0,
+      lineHeight: 1,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      userSelect: "none",
+    }}
   >
-    <path
-      fillRule="evenodd"
-      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-      clipRule="evenodd"
-    />
+    <path d="M60 83h1l1-1 1-2v-22l-1-2-2-1-2 1v2 22 2l2 1zm0-35h1l1-1 1-2-1-2-2-1-2 1-1 2 1 2 2 1zm0 57q-9 0-18-4-8-3-14-9t-9-14q-4-9-4-18t4-18q3-8 9-14t14-9q9-4 18-4t18 4q8 3 14 9t9 14q4 9 4 18t-4 18q-3 8-9 14t-14 9q-9 4-18 4zm0-5q17 0 28-12 12-11 12-28t-12-28q-11-12-28-12t-28 12q-12 11-12 28t12 28q11 12 28 12zm0-40z" />
   </svg>
 );
 
@@ -246,6 +256,9 @@ export const HitCard = ({
   const additionalFees = Number(hit.financing_additional_fees ?? 0);
   const interestRate = Number(hit.interest_rate);
   const termMonths = Number(hit.term);
+
+  // State for payment details modal
+  const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
 
   const paymentFrequency = getPaymentFrequencyDetails(hit.payment_frequency);
 
@@ -505,30 +518,23 @@ export const HitCard = ({
               {!isSold && hasFinancingDetails && (
                 <>
                   <p className="text-[14px] text-gray-700/80 leading-[14px] mt-[5px] flex justify-start items-center gap-1">
-                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
+                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label} estimated
                     <span className="relative group shrink-0">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          if (hoveredTooltipRef.current === "payment") {
-                            showTooltip("payment", e.currentTarget);
-                          } else {
-                            toggleTooltip("payment", e.currentTarget);
-                          }
+                          setActiveTooltip("payment");
+                          setIsPaymentDetailsOpen(true);
                         }}
                         onPointerEnter={(e) => {
                           if (e.pointerType !== "mouse") return;
-                          hoveredTooltipRef.current = "payment";
-                          showTooltip("payment", e.currentTarget);
+                          setActiveTooltip("payment");
+                          setIsPaymentDetailsOpen(true);
                         }}
                         onPointerLeave={(e) => {
                           if (e.pointerType !== "mouse") return;
-                          hoveredTooltipRef.current = null;
-                          setActiveTooltip((prev) =>
-                            prev === "payment" ? null : prev
-                          );
                         }}
                         aria-label="Payment information"
                         className="flex items-center justify-center p-0.5"
@@ -595,11 +601,142 @@ export const HitCard = ({
         )}
       </div>
 
-      {activeTooltip && tooltipPosition && typeof document !== "undefined"
+      {activeTooltip === "payment" && typeof document !== "undefined"
+        ? createPortal(
+            <div className="fixed inset-0 z-[10000] flex items-end bg-black/50 sm:hidden">
+              <button
+                type="button"
+                aria-label="Close payment options"
+                className="absolute inset-0"
+                onClick={() => setActiveTooltip(null)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="payment-options-title"
+                className="relative w-full rounded-t-[24px] bg-white px-5 pb-6 pt-4 shadow-2xl"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <h2 id="payment-options-title" className="text-[22px] font-bold text-gray-900">
+                    Payment options
+                  </h2>
+                  <button
+                    type="button"
+                    aria-label="Close payment options"
+                    onClick={() => {
+                      setActiveTooltip(null);
+                      setIsPaymentDetailsOpen(false);
+                    }}
+                    className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
+                  >
+                    <span aria-hidden="true" className="text-[28px] leading-none">&times;</span>
+                  </button>
+                </div>
+
+                <div>
+                  <h3 className="text-[18px] font-bold text-gray-900">Cash</h3>
+                  <p className="mt-2 text-[27px] font-bold text-gray-900">
+                    {formatCurrency(price)}
+                  </p>
+                  <p className="mt-1 text-[14px] leading-5 text-gray-600">
+                    Excl. HST &amp; Licensing
+                  </p>
+                </div>
+
+                <div className="mt-5 border-t border-gray-200 pt-5">
+                  <h3 className="text-[18px] font-bold text-gray-900">Financing</h3>
+                  <p className="mt-2 text-[27px] font-bold text-gray-900">
+                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-5 text-gray-600">
+                    Excl. HST &amp; Licensing
+                  </p>
+                  <p className="mt-2 text-[13px] leading-4 text-gray-600">
+                    Estimate based on a {termMonths}-month term with an APR of{" "}
+                    {interestRate}% and {formatCashDown(downPayment)} down.
+                  </p>
+                  <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
+                    Essential Package is available for purchase when financing.
+                  </p>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
+
+      {activeTooltip === "payment" && isPaymentDetailsOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div className="fixed inset-0 z-[10000] hidden bg-black/50 sm:flex items-center justify-center p-4">
+              <button
+                type="button"
+                aria-label="Close payment options"
+                className="absolute inset-0"
+                onClick={() => {
+                  setActiveTooltip(null);
+                  setIsPaymentDetailsOpen(false);
+                }}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="payment-options-title-desktop"
+                className="relative bg-white rounded-[20px] px-6 py-6 shadow-2xl max-w-md w-full"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <h2 id="payment-options-title-desktop" className="text-[22px] font-bold text-gray-900">
+                    Payment options
+                  </h2>
+                  <button
+                    type="button"
+                    aria-label="Close payment options"
+                    onClick={() => {
+                      setActiveTooltip(null);
+                      setIsPaymentDetailsOpen(false);
+                    }}
+                    className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
+                  >
+                    <span aria-hidden="true" className="text-[28px] leading-none">&times;</span>
+                  </button>
+                </div>
+
+                <div>
+                  <h3 className="text-[18px] font-bold text-gray-900">Cash</h3>
+                  <p className="mt-2 text-[27px] font-bold text-gray-900">
+                    {formatCurrency(price)}
+                  </p>
+                  <p className="mt-1 text-[14px] leading-5 text-gray-600">
+                    Excl. HST &amp; Licensing.
+                  </p>
+                </div>
+
+                <div className="mt-5 border-t border-gray-200 pt-5">
+                  <h3 className="text-[18px] font-bold text-gray-900">Financing</h3>
+                  <p className="mt-2 text-[27px] font-bold text-gray-900">
+                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-5 text-gray-600">
+                    Excl. HST &amp; Licensing.
+                  </p>
+                  <p className="mt-2 text-[13px] leading-3 text-gray-600">
+                    Estimate based on a {termMonths}-month term with an APR of{" "}
+                    {interestRate}% and {formatCashDown(downPayment)} down.
+                  </p>
+                  <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
+                    Essential Package is available for purchase when financing.
+                  </p>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
+
+      {activeTooltip === "price" && tooltipPosition && typeof document !== "undefined"
         ? createPortal(
             <div
               role="tooltip"
-              className={`fixed z-[10000] w-[240px] max-w-[calc(100vw-32px)] rounded-lg bg-black px-3 py-2.5 text-xs leading-5 text-white shadow-xl sm:text-sm ${
+              className={`fixed z-[10000] hidden w-[240px] max-w-[calc(100vw-32px)] rounded-lg bg-black px-3 py-2.5 text-xs leading-5 text-white shadow-xl sm:block sm:text-sm ${
                 tooltipPosition.placement === "above" ? "-translate-y-full" : ""
               }`}
               style={{
@@ -607,9 +744,7 @@ export const HitCard = ({
                 left: tooltipPosition.left,
               }}
             >
-              {activeTooltip === "price"
-                ? "Price does not include taxes and licensing fees."
-                : "Estimated bi-weekly payment. Taxes and licensing fees are not included."}
+              Price does not include taxes and licensing fees.
               <span
                 className="absolute h-2.5 w-2.5 rotate-45 bg-black"
                 style={{

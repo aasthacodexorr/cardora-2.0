@@ -16,8 +16,46 @@ import VDPWishlistButton from "@/components/inventory/VDPWishlistButton";
 import { getEffectivePrice, isValidPriceDrop } from "@/utils/pricing";
 import { calculatePayment } from "@/lib/payment";
 
+const getPaymentFrequencyDetails = (frequency?: string) => {
+  const normalizedFrequency = frequency?.trim().toLowerCase();
 
+  switch (normalizedFrequency) {
+    case "bi-weekly":
+    case "biweekly":
+    case "bi weekly":
+      return {
+        label: "bi-weekly",
+        paymentsPerYear: 26,
+      };
 
+    case "monthly":
+      return {
+        label: "mo",
+        paymentsPerYear: 12,
+      };
+
+    case "yearly":
+    case "annually":
+    case "annual":
+      return {
+        label: "yearly",
+        paymentsPerYear: 1,
+      };
+
+    default:
+      return {
+        label: "bi-weekly",
+        paymentsPerYear: 26,
+      };
+  }
+};
+
+const formatCashDown = (amount: number): string =>
+  amount.toLocaleString("en-CA", {
+    style: "currency",
+    currency: "CAD",
+    maximumFractionDigits: 0,
+  });
 
 export const PriceAndCTA = ({ vehicle }: any) => {
   const appConfig = useAppConfig();
@@ -61,6 +99,9 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const additionalFees = Number(vehicle?.financing_additional_fees ?? 0);
   const interestRate = Number(vehicle?.interest_rate);
   const termMonths = Number(vehicle?.term);
+  
+  const paymentFrequency = getPaymentFrequencyDetails(vehicle?.payment_frequency);
+  
   const biweeklyPayment = isTestFinanceVehicle
     ? 149
     : calculatePayment(
@@ -69,7 +110,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
         downPayment,
         interestRate,
         termMonths,
-        26
+        paymentFrequency.paymentsPerYear
       );
   const hasBiweeklyPayment =
     isTestFinanceVehicle ||
@@ -251,15 +292,26 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors cursor-pointer"
-                                  viewBox="0 0 20 20"
+                                  viewBox="0 0 120 120"
+                                  className="material-symbols-rounded cursor-pointer"
+                                  data-icon="info"
+                                  data-filled="false"
                                   fill="currentColor"
+                                  aria-hidden="true"
+                                  style={{
+                                    fontSize: "16px",
+                                    width: "1em",
+                                    height: "1em",
+                                    color: "rgb(96, 96, 96)",
+                                    flexShrink: 0,
+                                    lineHeight: 1,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    userSelect: "none",
+                                  }}
                                 >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                                    clipRule="evenodd"
-                                  />
+                                  <path d="M60 83h1l1-1 1-2v-22l-1-2-2-1-2 1v2 22 2l2 1zm0-35h1l1-1 1-2-1-2-2-1-2 1-1 2 1 2 2 1zm0 57q-9 0-18-4-8-3-14-9t-9-14q-4-9-4-18t4-18q3-8 9-14t14-9q9-4 18-4t18 4q8 3 14 9t9 14q4 9 4 18t-4 18q-3 8-9 14t-14 9q-9 4-18 4zm0-5q17 0 28-12 12-11 12-28t-12-28q-11-12-28-12t-28 12q-12 11-12 28t12 28q11 12 28 12zm0-40z" />
                                 </svg>
                               </button>
 
@@ -278,28 +330,18 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       </div>
 
                       {hasBiweeklyPayment && (
-                        <div className="mt-3 border-t border-gray-200 pt-3">
-                          <p className="text-[13px] font-medium text-gray-900">
-                            Pay bi-weekly
-                          </p>
-                          <p className="text-[13px] mt-1 leading-tight text-price-black">
-                            ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
-                            <span className="text-[13px] text-gray-900">
-                              /bi-weekly
+                        <div className="mt-2 border-t border-gray-200 pt-1">
+                          <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
+                            Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
+                            <span className="text-gray-900">
+                              /{paymentFrequency.label}
                             </span>
                           </p>
-                          {isTestFinanceVehicle && (
-                            <p className="mt-0 text-[13px] font-medium text-gray-900">
-                              $5,000 cash down
+                          {Number.isFinite(downPayment) && downPayment >= 0 && (
+                            <p className="mt-0 text-[15px] font-medium text-gray-900">
+                              {formatCashDown(downPayment)} cash down
                             </p>
                           )}
-                          <p className="mt-1 flex items-center -ml-1.5 text-[12px] font-medium text-gray-900">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#142B3A"><path d="M12.5 2.2c.5 3.3-1.1 4.8-2.6 6.5C8.5 10.2 7 11.8 7 14.2a5 5 0 0 0 10 0c0-2.7-1.5-5.1-4.5-8.3.1 2.1-.5 3.2-1.3 4.1.1-2.8 1.8-4.8 1.3-7.8Z"/><path d="M11.7 12.4c-1.2 1.3-2 2.4-2 3.8a2.3 2.3 0 0 0 4.6 0c0-1.2-.8-2.5-2.6-4.4Z" /></svg>
-                            <span>95% of customers finance with Cardora</span>
-                          </p>
-                          <p className="text-[12px] font-medium text-gray-900">
-                            Get personalized financing terms in 2 minutes - no hit to your credit score
-                          </p>
                         </div>
                       )}
                     </div>

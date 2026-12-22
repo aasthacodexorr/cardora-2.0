@@ -273,19 +273,19 @@ const FinanceCalculator = ({ vehiclePrice, inventoryId = "2851", vehicle }: Fina
   };
 
   return (
-    <div className="md:py-14 py-6 mt-10 font-sans px-2 md:px-10 overflow-hidden w-full bg-background-lightBeige">
+    <div className="md:py-14 py-6 mt-10 font-sans px-4 md:px-10 overflow-hidden w-full bg-background-lightBeige">
       <div className="w-full mx-auto max-w-[1620px]">
-        <div className="flex flex-col lg:flex-row pl-2 lg:gap-10">
+        <div className="flex flex-col lg:flex-row lg:pl-2 lg:gap-10">
 
           {/* Left column: Content section */}
           <motion.div
-            className="flex flex-col gap-3 min-w-[680px] 2xl:max-w-full"
+            className="flex flex-col gap-3 w-full min-w-0 lg:min-w-[680px] 2xl:max-w-full"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={fadeInUp}
           >
-            <h2 className="text-3xl md:text-[30px] font-semibold text-gray-900 tracking-wider mt-6">
+            <h2 className="text-2xl sm:text-3xl md:text-[30px] font-semibold text-gray-900 tracking-wider mt-6">
               Tailored car finance that puts you in the driver's seat.
             </h2>
             <p className="text-base text-gray-600 max-w-[600px]">
@@ -320,7 +320,7 @@ const FinanceCalculator = ({ vehiclePrice, inventoryId = "2851", vehicle }: Fina
               viewport={{ once: true }}
               transition={{ delay: 0.3, duration: 0.7, ease: "easeOut" }}
             >
-              <Image src={vdpCar} alt="Vehicle Graphic" />
+              <Image src={vdpCar} alt="Vehicle Graphic" className="w-full max-w-full h-auto" />
             </motion.div>
 
         </div>

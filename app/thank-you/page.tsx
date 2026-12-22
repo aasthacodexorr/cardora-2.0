@@ -9,7 +9,7 @@ export default async function ThankYou() {
     return (
         <>
             {/* <Header /> */}
-             <div className='lg:mt-20 pt-14 lg:pt-28 lg:pb-20 px-4 pb-10 lg:px-44 w-full flex flex-col justify-center items-center gap-2 bg-gradient-to-b from-prequalify-blue to-white'>
+             <div className='lg:mt-20 pt-14 lg:pt-28 lg:pb-5 px-4 pb-10 lg:px-44 w-full flex flex-col justify-center items-center gap-2 bg-gradient-to-b from-prequalify-blue to-white'>
                 <h1 className='lg:text-[40px] text-[26px] text-center font-semibold'>Thank you for submitting your form!</h1>
                 <h3 className='lg:text-[24px] text-[24px] text-center font-medium'>We respond within 2 Business Hours.</h3>
                 <div className='mt-8'>
@@ -24,7 +24,7 @@ export default async function ThankYou() {
                     src={thanksImg}
                     alt="Delivery professional and a happy family celebrating their completed order"
                     className="w-full h-auto object-contain"
-                    width={1500}
+                    width={1504}
                     height={768}
                 />
             </div>
