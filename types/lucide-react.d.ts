@@ -90,4 +90,5 @@ declare module 'lucide-react' {
   export const CheckCircle2:Icon;
   export const Headset:Icon;
   export const Send:Icon;
+  export const Hand:Icon;
 }
