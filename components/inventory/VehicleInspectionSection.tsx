@@ -136,7 +136,7 @@ export default function VehicleInspectionSection({
   return (
     <section
       aria-labelledby="inspection-section-heading"
-      className="w-full mt-10 lg:mt-12"
+      className="w-full mt-10 lg:mt-12 font-sans"
     >
       {/* Top Centered Header */}
       <div className="text-start mx-auto mb-6">
@@ -146,7 +146,7 @@ export default function VehicleInspectionSection({
         >
           150-Point Inspection
         </h2>
-        <p className="mt-2 text-[13px] md:text-[16px] text-[#64748b] leading-relaxed">
+        <p className="mt-2 text-[14px] font-normal text-[#64748b] leading-relaxed">
           This vehicle has been carefully inspected and reconditioned to ensure
           it meets our high safety and performance standards.
         </p>
@@ -180,10 +180,10 @@ export default function VehicleInspectionSection({
             </svg>
           </div>
           <div>
-            <h3 className="text-[15px] font-bold text-[#0f172a] leading-snug">
+            <h3 className="text-[16px] font-semibold text-[#0f172a] leading-snug">
               {dealershipName} Certified
             </h3>
-            <p className="text-[13px] text-[#64748b] mt-0.5">
+            <p className="text-[14px] font-normal text-[#64748b] mt-0.5">
               This vehicle passed our 150-point inspection.
             </p>
           </div>
@@ -195,9 +195,9 @@ export default function VehicleInspectionSection({
             {INSPECTION_ROWS.map((row) => (
               <li
                 key={row.label}
-                className="flex items-center justify-between gap-4 text-[13.5px]"
+                className="flex items-center justify-between gap-4 text-[14px] font-normal"
               >
-                <span className="text-[#475569]">{row.label}</span>
+                <span className="text-[#475569] text-[14px]">{row.label}</span>
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[#0f172a]">
                   <Check className="w-4 h-4 text-[#16a34a] shrink-0" strokeWidth={2.4} />
                   {row.status}
@@ -211,7 +211,7 @@ export default function VehicleInspectionSection({
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline cursor-pointer"
           >
             <span>View complete 150-point inspection</span>
           </button>
@@ -225,7 +225,7 @@ export default function VehicleInspectionSection({
               href={reportUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline"
             >
               <span>View Report</span>
               <svg
@@ -265,7 +265,7 @@ export default function VehicleInspectionSection({
               role="dialog"
               aria-modal="true"
               aria-labelledby="inspection-drawer-title"
-              className="relative z-10 w-full max-w-[560px] h-full bg-white shadow-2xl flex flex-col overflow-hidden"
+              className="relative z-10 w-full max-w-[560px] h-full bg-white shadow-2xl flex flex-col overflow-hidden font-sans"
             >
               {/* Top Close Bar */}
               <div className="flex justify-end px-5 pt-4 pb-1 shrink-0">
@@ -288,16 +288,16 @@ export default function VehicleInspectionSection({
 
                 <h2
                   id="inspection-drawer-title"
-                  className="text-[24px] font-bold text-[#0f172a] tracking-tight"
+                  className="text-[22px] font-semibold text-[#0f172a] tracking-tight"
                 >
                   150-point inspection checklist
                 </h2>
 
                 {/* Vehicle Metadata + Print Report */}
-                <div className="mt-5 mb-6 flex items-start justify-between gap-4 text-[13px] text-[#334155]">
+                <div className="mt-5 mb-6 flex items-start justify-between gap-4 text-[14px] font-normal text-[#334155]">
                   <div className="space-y-1">
                     {vehicleName && (
-                      <p className="font-bold text-[#0f172a] text-[14px]">
+                      <p className="font-semibold text-[#0f172a] text-[16px]">
                         {vehicleName}
                       </p>
                     )}
@@ -322,7 +322,7 @@ export default function VehicleInspectionSection({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="text-[13px] font-semibold text-brand hover:underline shrink-0 cursor-pointer"
+                    className="text-[14px] font-semibold text-brand hover:underline shrink-0 cursor-pointer"
                   >
                     Print Report
                   </button>
@@ -343,7 +343,7 @@ export default function VehicleInspectionSection({
                           aria-expanded={isOpen}
                           className="w-full flex items-center justify-between px-4 py-3.5 text-left bg-white hover:bg-gray-50 transition-colors cursor-pointer"
                         >
-                          <span className="text-[16px] font-bold text-[#0f172a]">
+                          <span className="text-[16px] font-semibold text-[#0f172a]">
                             {category.title}
                           </span>
                           {isOpen ? (
@@ -355,7 +355,7 @@ export default function VehicleInspectionSection({
 
                         {isOpen && (
                           <div className="border-t border-gray-200 overflow-x-auto">
-                            <table className="w-full text-left border-collapse text-[13px]">
+                            <table className="w-full text-left border-collapse text-[14px]">
                               <thead>
                                 <tr className="border-b border-gray-200 text-[#0f172a] font-semibold">
                                   <th className="py-2.5 pl-4 pr-2 w-10" />

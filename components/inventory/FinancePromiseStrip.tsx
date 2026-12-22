@@ -23,9 +23,9 @@ const promises = [
 
 export default function FinancePromiseStrip() {
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-white font-sans">
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-3 lg:gap-4">
-        <h3 className="shrink-0 text-[38px] sm:text-[14px] lg:text-[25px] font-bold lg:font-extrabold tracking-tight text-[#10213A] leading-tight">
+        <h3 className="shrink-0 text-[22px] font-semibold tracking-tight text-[#10213A] leading-tight">
           The way car buying
           <span className="text-[#00A651] italic ml-1">
             should be.
@@ -54,11 +54,11 @@ export default function FinancePromiseStrip() {
 
                 {/* Text */}
                 <div className="min-w-0">
-                  <h4 className="text-[20px] sm:text-[15px] lg:text-[17px] xl:text-[14px] font-extrabold text-[#10213A] leading-tight">
+                  <h4 className="text-[16px] font-semibold text-[#10213A] leading-snug">
                     {title}
                   </h4>
 
-                  <p className="mt-1 text-[16px] sm:text-[11px] lg:text-[12px] xl:text-[13px] text-[#526071] leading-snug">
+                  <p className="mt-1 text-[14px] font-normal text-[#526071] leading-relaxed">
                     {description}
                   </p>
                 </div>
