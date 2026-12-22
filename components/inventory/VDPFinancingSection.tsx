@@ -270,8 +270,8 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   );
 
   return (
-    <section className="w-full py-2">
-      <h2 className="text-center text-[24px] sm:text-[30px] font-extrabold tracking-tight text-black mb-4 sm:mb-5">
+    <section className="w-full mt-8">
+      <h2 className="text-[22px] font-semibold text-black mb-[30px]">
         Cardora Pricing
       </h2>
 
