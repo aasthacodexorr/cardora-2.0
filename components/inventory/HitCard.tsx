@@ -633,35 +633,37 @@ export const HitCard = ({
                       setActiveTooltip(null);
                       setIsPaymentDetailsOpen(false);
                     }}
-                    className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
+                    className="flex h-8 w-8 items-center cursor-pointer justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
                   >
-                    <span aria-hidden="true" className="text-[30px] leading-none">&times;</span>
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
 
                 <div>
-                  <h3 className="text-[18px] font-bold text-gray-900">Cash</h3>
+                  <h3 className="text-[16px] font-semibold text-gray-900">Cash</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
                     {formatCurrency(price)}
                   </p>
-                  <p className="mt-1 text-[14px] leading-5 text-gray-600">
+                  <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-gray-200 pt-5">
-                  <h3 className="text-[18px] font-bold text-gray-900">Financing</h3>
+                <div className="mt-5 pt-5">
+                  <h3 className="text-[16px] font-semibold text-gray-900">Financing</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
                     {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
                   </p>
-                  <p className="mt-1 text-[13px] leading-5 text-gray-600">
+                  <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing
                   </p>
-                  <p className="mt-2 text-[13px] leading-4 text-gray-600">
+                  <p className="mt-2 text-[13px] leading-4 text-black/50">
                     Estimate based on a {termMonths}-month term with an APR of{" "}
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
+                  <p className="mt-1.5 text-[13px] leading-5 text-black/50">
                     Essential Package available for purchase when financing.
                   </p>
                 </div>
@@ -687,7 +689,7 @@ export const HitCard = ({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="payment-options-title-desktop"
-                className="relative bg-white rounded-[20px] px-6 py-6 shadow-2xl max-w-md w-full"
+                className="relative bg-white rounded-[20px] px-5 py-5 shadow-2xl max-w-[450px] w-full"
               >
                 <div className="mb-5 flex items-center justify-between">
                   <h2 id="payment-options-title-desktop" className="text-[22px] font-bold text-gray-900">
@@ -700,35 +702,37 @@ export const HitCard = ({
                       setActiveTooltip(null);
                       setIsPaymentDetailsOpen(false);
                     }}
-                    className="flex h-9 w-9 items-center cursor-pointer justify-center rounded-full bg-gray-100 text-gray-600"
+                    className="flex h-8 w-8 items-center cursor-pointer justify-center rounded-full text-gray-400 transition-colors"
                   >
-                    <span aria-hidden="true" className="text-[28px] leading-none">&times;</span>
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
 
                 <div>
-                  <h3 className="text-[18px] font-bold text-gray-900">Cash</h3>
+                  <h3 className="text-[16px] font-semibold text-gray-900">Cash</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
                     {formatCurrency(price)}
                   </p>
-                  <p className="mt-1 text-[14px] leading-5 text-gray-600">
+                  <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing.
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-gray-200 pt-5">
-                  <h3 className="text-[18px] font-bold text-gray-900">Financing</h3>
+                <div className="mt-5 pt-3">
+                  <h3 className="text-[16px] font-semibold text-gray-900">Financing</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
                     {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
                   </p>
-                  <p className="mt-1 text-[13px] leading-5 text-gray-600">
+                  <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing.
                   </p>
-                  <p className="mt-2 text-[13px] leading-3 text-gray-600">
+                  <p className="mt-2 text-[13px] leading-4 text-black/50">
                     Estimate based on a {termMonths}-month term with an APR of{" "}
                     {interestRate}% and {formatCashDown(downPayment)} down.
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-5 text-gray-600">
+                  <p className="mt-1.5 text-[13px] leading-5 text-black/50">
                     Essential Package available for purchase when financing.
                   </p>
                 </div>
