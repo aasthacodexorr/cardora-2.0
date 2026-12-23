@@ -91,4 +91,5 @@ declare module 'lucide-react' {
   export const Headset:Icon;
   export const Send:Icon;
   export const Hand:Icon;
+  export const Database:Icon;
 }

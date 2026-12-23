@@ -481,6 +481,32 @@ export default function VehicleReconditioning({
         Reconditioning
       </h2>
 
+      <div className="mt-2 mb-6">
+        <div className="flex items-center gap-1 mb-2">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="w-4 h-4 shrink-0 text-[#4caf50]"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="m8 12.3 2.7 2.7L16.3 9.4"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="text-[15px] mt-0.5 font-semibold text-[#4caf50]">
+            Included with the Essential Package
+          </span>
+        </div>
+        <p className="text-[15px] font-normal leading-relaxed max-w-2xl">
+          Give your next vehicle a fresh start with our optional Essential Package.
+        </p>
+      </div>
+
       {/* Desktop 3-column layout (>= lg) & Mobile stacked layout (< lg) */}
       <div className="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-6 w-full">
         {/* Mobile: All reconditioned items at top */}
