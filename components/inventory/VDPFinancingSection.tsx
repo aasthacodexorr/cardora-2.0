@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Check, Zap, Hand } from "lucide-react";
+import { Check, Zap, Hand, Tag, ShieldCheck,Database } from "lucide-react";
 import QueryParamLink from "@/components/common/QueryParamLink";
 import { MessageModal } from "@/components/inventory/VehicleInfo";
 import { calculatePayment } from "@/lib/payment";
@@ -200,7 +200,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const financeColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block text-[16px] font-semibold text-black">
+        <p className="hidden md:block w-fit rounded-xl px-2 text-[16px] font-semibold text-black bg-brand-green-medium/40">
           Pay {paymentFrequency.label}
         </p>
 
@@ -215,10 +215,10 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
           {interestRate}% APR • {termMonths} mos. • {formatCurrency(downPayment)} down
         </p>
 
-        <div className="mt-5 space-y-3 text-[14px] font-normal text-black">
+        <div className="mt-3 space-y-3 text-[14px] font-normal text-black">
           <p className="flex items-center gap-3">
             <Check className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
-            Over 97% get pre-qualified
+            Over 99% get pre-qualified
           </p>
           <p className="flex items-center gap-3">
             <Zap className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
@@ -248,16 +248,35 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const cashColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block text-[16px] font-semibold text-black">
+        <p className="hidden md:block w-fit rounded-xl px-2 text-[16px] font-semibold text-black bg-brand-green-medium/40">
           Pay cash
         </p>
 
         <p className="md:mt-2 text-[30px] sm:text-[34px] font-bold tracking-tight text-black leading-none">
           {formatCurrency(cashTotal)}
         </p>
+
+        <p className="mt-1.5 text-[14px] font-normal text-[#526071]">
+          Plus taxes and licensing fee*
+        </p>
+
+        <div className="mt-3 space-y-3 text-[14px] font-normal text-black">
+          <p className="flex items-center gap-3">
+            <Tag className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+            Zero dealer fees
+          </p>
+          <p className="flex items-center gap-3">
+            <ShieldCheck className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+            Zero hidden charges
+          </p>
+          <p className="flex items-center gap-3">
+            <Database className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+            Zero surprises
+          </p>
+        </div>
       </div>
 
-      <div className="md:pb-[26px]">
+      <div className="md:pb-[26px] mt-5 md:mt-0">
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
