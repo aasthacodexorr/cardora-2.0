@@ -330,7 +330,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       </div>
 
                       {hasBiweeklyPayment && (
-                        <div className="mt-2 border-t border-gray-200 pt-1">
+                        <div className="mt-2 pt-1">
                           <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
                             Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
                             <span className="text-gray-900">
