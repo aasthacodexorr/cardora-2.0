@@ -249,13 +249,8 @@ export default async function VehicleDetailsPage({
                                 </div>
                             </div>
 
-                            {/* Highlights */}
-                            <div className="w-full max-w-[925px]">
-                                <VehicleHighlights />
-                            </div>
-
                             {/* Trade In Banner */}
-                            <div className="w-full lg:mb-30 max-w-[925px] -mt-3 lg:-mt-0">
+                            <div className="w-full max-w-[925px] -mt-3 lg:-mt-0">
                                 <div className="flex flex-col md:flex-row items-center justify-between border border-gray-200 rounded-2xl p-6 bg-white w-full gap-6 box-border font-sans">
                                     <div className="flex sm:flex-row md:gap- flex-1">
                                         <div className="flex-shrink-0">
@@ -273,6 +268,13 @@ export default async function VehicleDetailsPage({
                                     </div>
                                 </div>
                             </div>
+
+
+                             {/* Highlights */}
+                            <div className="w-full max-w-[925px]">
+                                <VehicleHighlights />
+                            </div>
+
 
                             {/* Specs grid & Extended Coverage */}
                             <div className="w-full max-w-[925px] px-2 lg:px-0">
