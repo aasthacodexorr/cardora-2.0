@@ -112,6 +112,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       termMonths,
       paymentFrequency.paymentsPerYear
     );
+    
   const hasBiweeklyPayment =
     isTestFinanceVehicle ||
     (Number(vehicle?.financing_on) === 1 &&
