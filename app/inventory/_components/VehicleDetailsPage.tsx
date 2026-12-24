@@ -271,9 +271,9 @@ export default async function VehicleDetailsPage({
 
 
                              {/* Highlights */}
-                            {/* <div className="w-full max-w-[925px]">
+                            <div className="w-full max-w-[925px]">
                                 <VehicleHighlights />
-                            </div> */}
+                            </div>
 
 
                             {/* Specs grid & Extended Coverage */}
@@ -304,13 +304,13 @@ export default async function VehicleDetailsPage({
                                 </div>
 
                                 {/* 150-Point Inspection & CARFAX Report */}
-                                {/* <VehicleInspectionSection
+                                <VehicleInspectionSection
                                     vehicle={vehicle}
                                     dealershipName={SITE_CONFIG?.dealership?.name || "Cardora"}
-                                /> */}
+                                />
 
                                 {/* Vehicle Reconditioning */}
-                                {/* <VehicleReconditioning vehicle={vehicle} /> */}
+                                <VehicleReconditioning vehicle={vehicle} />
 
                                 
 
