@@ -28,6 +28,12 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
         paymentsPerYear: 26,
       };
 
+    case "weekly":
+      return {
+        label: "weekly",
+        paymentsPerYear: 52,
+      };
+
     case "monthly":
       return {
         label: "mo",

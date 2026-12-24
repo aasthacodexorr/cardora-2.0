@@ -62,6 +62,12 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
         paymentsPerYear: 26,
       };
 
+    case "weekly":
+      return {
+        label: "weekly",
+        paymentsPerYear: 52,
+      };
+
     case "monthly":
       return {
         label: "mo",
@@ -654,7 +660,7 @@ export const HitCard = ({
                 <div className="mt-5 pt-5">
                   <h3 className="text-[16px] font-semibold text-gray-900">Financing</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
-                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
+                    Est. {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
                   </p>
                   <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing
@@ -723,7 +729,7 @@ export const HitCard = ({
                 <div className="mt-5 pt-3">
                   <h3 className="text-[16px] font-semibold text-gray-900">Financing</h3>
                   <p className="mt-2 text-[27px] font-bold text-gray-900">
-                    {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
+                    Est. {formatCurrency(paymentAmount!)}/{paymentFrequency.label}
                   </p>
                   <p className="mt-1 text-[13px] leading-5 text-black/50">
                     Excl. HST &amp; Licensing.
