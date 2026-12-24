@@ -689,7 +689,7 @@ export const HitCard = ({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="payment-options-title-desktop"
-                className="relative bg-white rounded-[20px] px-5 py-5 shadow-2xl max-w-[450px] w-full"
+                className="relative bg-white rounded-[20px] px-5 py-5 shadow-2xl max-w-[460px] w-full"
               >
                 <div className="mb-5 flex items-center justify-between">
                   <h2 id="payment-options-title-desktop" className="text-[22px] font-bold text-gray-900">
