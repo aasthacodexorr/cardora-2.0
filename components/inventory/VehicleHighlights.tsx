@@ -145,7 +145,7 @@ export default function VehicleHighlights() {
   return (
     <section
       aria-labelledby="vdp-highlights-heading"
-      className="w-full border-y border-gray-200 py-7 font-sans"
+      className="w-full font-sans"
     >
       <h2
         id="vdp-highlights-heading"
