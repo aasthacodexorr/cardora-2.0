@@ -112,7 +112,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       termMonths,
       paymentFrequency.paymentsPerYear
     );
-    
+
   const hasBiweeklyPayment =
     isTestFinanceVehicle ||
     (Number(vehicle?.financing_on) === 1 &&
@@ -345,8 +345,8 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                         <div className="mt-2 pt-1">
                           <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
                             Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0,
                             })}
                             <span className="text-gray-900">
                               /{paymentFrequency.label}
@@ -379,8 +379,8 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       <div className="">
                           <p className="text-[14px] sm:text-[18px] mt-1 lg:mt-0 font-bold leading-tight text-price-black">
                             Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0,
                             })}
                             <span className="text-gray-900">
                               /{paymentFrequency.label}
