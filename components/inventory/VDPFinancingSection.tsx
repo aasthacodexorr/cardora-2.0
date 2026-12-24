@@ -24,8 +24,8 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
     case "biweekly":
     case "bi weekly":
       return {
-        label: "bi-weekly",
-        shortLabel: "bi-weekly",
+        label: "biweekly",
+        shortLabel: "biweekly",
         paymentsPerYear: 26,
       };
 
@@ -47,8 +47,8 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
     default:
       return {
-        label: "bi-weekly",
-        shortLabel: "bi-weekly",
+        label: "biweekly",
+        shortLabel: "biweekly",
         paymentsPerYear: 26,
       };
   }
@@ -291,7 +291,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   return (
     <section className="w-full mt-8 font-sans">
       <h2 className="text-[22px] font-semibold text-black mb-[30px]">
-        Cardora Pricing
+        Cardora Transparent Pricing
       </h2>
 
       {/* Mobile / Responsive Pill Tab Switcher (< md) */}
