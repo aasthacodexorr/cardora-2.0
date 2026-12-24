@@ -103,7 +103,7 @@ const formatCashDown = (amount: number): string =>
     maximumFractionDigits: 0,
   });
 
-const TEST_FINANCE_INVENTORY_ID = "3563";
+const TEST_FINANCE_INVENTORY_ID = "";
 const TEST_BIWEEKLY_PAYMENT = 149;
 const TEST_CASH_DOWN = 5000;
 
