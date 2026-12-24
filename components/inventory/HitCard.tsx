@@ -58,7 +58,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
     case "biweekly":
     case "bi weekly":
       return {
-        label: "bi-weekly",
+        label: "biweekly",
         paymentsPerYear: 26,
       };
 
@@ -78,7 +78,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
     default:
       return {
-        label: "bi-weekly",
+        label: "biweekly",
         paymentsPerYear: 26,
       };
   }
@@ -291,8 +291,8 @@ export const HitCard = ({
   const isFinancingEnabled = Number(hit.financing_on) === 1;
   const hasFinancingDetails =
     isTestFinanceVehicle ||
-    (!isFinancingEnabled &&
-      paymentAmount == null &&
+    (isFinancingEnabled &&
+      paymentAmount != null &&
       Number.isFinite(downPayment) &&
       downPayment >= 0);
 

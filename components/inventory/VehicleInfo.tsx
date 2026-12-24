@@ -24,7 +24,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
     case "biweekly":
     case "bi weekly":
       return {
-        label: "bi-weekly",
+        label: "biweekly",
         paymentsPerYear: 26,
       };
 
@@ -44,7 +44,7 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
 
     default:
       return {
-        label: "bi-weekly",
+        label: "biweekly",
         paymentsPerYear: 26,
       };
   }
@@ -114,8 +114,8 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       );
   const hasBiweeklyPayment =
     isTestFinanceVehicle ||
-    (Number(vehicle?.financing_on) === 0 &&
-      biweeklyPayment == null &&
+    (Number(vehicle?.financing_on) === 1 &&
+      biweeklyPayment != null &&
       Number.isFinite(downPayment) &&
       downPayment >= 0);
 
