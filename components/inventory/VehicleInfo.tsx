@@ -277,7 +277,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                           <PriceDrop
                             price={vehicle?.price}
                             specialPrice={vehicle?.special_price}
-                            className="text-[18px] sm:text-[20px] font-bold leading-none text-price-black"
+                            className="text-[17px] sm:text-[20px] font-bold leading-none text-price-black"
                             showArrow={true}
                           />
 
@@ -343,7 +343,10 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                       {hasPriceDrop && hasBiweeklyPayment && (
                         <div className="mt-2 pt-1">
                           <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
-                            Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
+                            Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
                             <span className="text-gray-900">
                               /{paymentFrequency.label}
                             </span>
@@ -370,16 +373,18 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                     )}
 
 
-
                     {/* Biweekly and Cash Down - Beside Price when NO Price Drop */}
                     {!hasPriceDrop && hasBiweeklyPayment && (
                       <div className="">
-                        <p className="text-[16px] sm:text-[18px] font-bold leading-tight text-price-black">
-                          Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
-                          <span className="text-gray-900">
-                            /{paymentFrequency.label}
-                          </span>
-                        </p>
+                          <p className="text-[14px] sm:text-[18px] mt-1 lg:mt-0 font-bold leading-tight text-price-black">
+                            Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                            <span className="text-gray-900">
+                              /{paymentFrequency.label}
+                            </span>
+                          </p>
 
                         {Number.isFinite(downPayment) && downPayment >= 0 && (
                           <p className=" mt-2 lg:mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
