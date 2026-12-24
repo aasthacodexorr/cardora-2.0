@@ -174,7 +174,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
 
   const effectivePrice = getEffectivePrice(vehicle?.price, vehicle?.special_price) ?? 0;
   const inventoryId = String(vehicle?.id || vehicle?.inventory_id || "");
-  const isTestFinanceVehicle = inventoryId === "3563";
+  const isTestFinanceVehicle = inventoryId === "";
   const downPayment = isTestFinanceVehicle
     ? 5000
     : Number(vehicle?.downpayment ?? 0);
