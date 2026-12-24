@@ -73,7 +73,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const priceTooltipTriggerRef = useRef<HTMLButtonElement>(null);
   const tooltipHoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savingsAmount =
-  Number(vehicle?.price || 0) - Number(vehicle?.special_price || 0);
+    Number(vehicle?.price || 0) - Number(vehicle?.special_price || 0);
 
 
   const effectivePrice =
@@ -92,26 +92,26 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   const hasPrice = effectivePrice > 0;
 
   const isTestFinanceVehicle =
-    String(vehicle?.id || vehicle?.inventory_id || "") === "3563";
+    String(vehicle?.id || vehicle?.inventory_id || "") === "";
   const downPayment = isTestFinanceVehicle
     ? 5000
     : Number(vehicle?.downpayment ?? 0);
   const additionalFees = Number(vehicle?.financing_additional_fees ?? 0);
   const interestRate = Number(vehicle?.interest_rate);
   const termMonths = Number(vehicle?.term);
-  
+
   const paymentFrequency = getPaymentFrequencyDetails(vehicle?.payment_frequency);
-  
+
   const biweeklyPayment = isTestFinanceVehicle
     ? 149
     : calculatePayment(
-        effectivePrice,
-        additionalFees,
-        downPayment,
-        interestRate,
-        termMonths,
-        paymentFrequency.paymentsPerYear
-      );
+      effectivePrice,
+      additionalFees,
+      downPayment,
+      interestRate,
+      termMonths,
+      paymentFrequency.paymentsPerYear
+    );
   const hasBiweeklyPayment =
     isTestFinanceVehicle ||
     (Number(vehicle?.financing_on) === 1 &&
@@ -261,133 +261,134 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                     </div>
                   )}
 
-                  
-<div
-  className={`flex gap-2 ${
-    hasPriceDrop
-      ? "items-start justify-start"
-      : "items-center justify-center"
-  }`}
->
-  {/* Price and HST Section */}
-  <div className="min-w-0">
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-      <div className="flex  items-center gap-x-1 gap-y-1">
-        <PriceDrop
-          price={vehicle?.price}
-          specialPrice={vehicle?.special_price}
-          className="text-[18px] sm:text-[20px] font-bold leading-none text-price-black"
-          showArrow={true}
-        />
 
-        {/* Info icon next to price */}
-        <div data-price-tooltip className="relative inline-flex items-start group">
-          <button
-            ref={priceTooltipTriggerRef}
-            type="button"
-            onClick={() => {
-              clearTooltipHoverTimeout();
-              setActiveTooltip("price");
-            }}
-            onMouseEnter={() => {
-              clearTooltipHoverTimeout();
-              setActiveTooltip("price");
-            }}
-            onMouseLeave={scheduleTooltipClose}
-            aria-label="Price information"
-            aria-expanded={activeTooltip === "price"}
-            className="flex items-center justify-center p-0.5"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 120 120"
-              className="material-symbols-rounded cursor-pointer"
-              data-icon="info"
-              data-filled="false"
-              fill="currentColor"
-              aria-hidden="true"
-              style={{
-                fontSize: "16px",
-                width: "1em",
-                height: "1em",
-                color: "rgb(96, 96, 96)",
-                flexShrink: 0,
-                lineHeight: 1,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                userSelect: "none",
-              }}
-            >
-              <path d="M60 83h1l1-1 1-2v-22l-1-2-2-1-2 1v2 22 2l2 1zm0-35h1l1-1 1-2-1-2-2-1-2 1-1 2 1 2 2 1zm0 57q-9 0-18-4-8-3-14-9t-9-14q-4-9-4-18t4-18q3-8 9-14t14-9q9-4 18-4t18 4q8 3 14 9t9 14q4 9 4 18t-4 18q-3 8-9 14t-14 9q-9 4-18 4zm0-5q17 0 28-12 12-11 12-28t-12-28q-11-12-28-12t-28 12q-12 11-12 28t12 28q11 12 28 12zm0-40z" />
-            </svg>
-          </button>
-        </div>
-      </div>
+                  <div
+                    className={`flex gap-2 ${hasPriceDrop
+                        ? "items-start justify-start"
+                        : !hasBiweeklyPayment
+                          ? "items-start justify-start"
+                          : "items-center justify-center"
+                      }`}
+                  >
+                    {/* Price and HST Section */}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                        <div className="flex  items-center gap-x-1 gap-y-1">
+                          <PriceDrop
+                            price={vehicle?.price}
+                            specialPrice={vehicle?.special_price}
+                            className="text-[18px] sm:text-[20px] font-bold leading-none text-price-black"
+                            showArrow={true}
+                          />
 
-      {/* Savings Badge - Only when price drop exists */}
-      {hasPriceDrop && savingsAmount > 0 && (
-        <div className="w-fit shrink-0 rounded-md bg-brand/10 px-2 py-1.5 text-[12px] font-semibold leading-none text-price-green">
-          Save ${savingsAmount.toLocaleString("en-CA")}
-        </div>
-      )}
-    </div>
+                          {/* Info icon next to price */}
+                          <div data-price-tooltip className="relative inline-flex items-start group">
+                            <button
+                              ref={priceTooltipTriggerRef}
+                              type="button"
+                              onClick={() => {
+                                clearTooltipHoverTimeout();
+                                setActiveTooltip("price");
+                              }}
+                              onMouseEnter={() => {
+                                clearTooltipHoverTimeout();
+                                setActiveTooltip("price");
+                              }}
+                              onMouseLeave={scheduleTooltipClose}
+                              aria-label="Price information"
+                              aria-expanded={activeTooltip === "price"}
+                              className="flex items-center justify-center p-0.5"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 120 120"
+                                className="material-symbols-rounded cursor-pointer"
+                                data-icon="info"
+                                data-filled="false"
+                                fill="currentColor"
+                                aria-hidden="true"
+                                style={{
+                                  fontSize: "16px",
+                                  width: "1em",
+                                  height: "1em",
+                                  color: "rgb(96, 96, 96)",
+                                  flexShrink: 0,
+                                  lineHeight: 1,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  userSelect: "none",
+                                }}
+                              >
+                                <path d="M60 83h1l1-1 1-2v-22l-1-2-2-1-2 1v2 22 2l2 1zm0-35h1l1-1 1-2-1-2-2-1-2 1-1 2 1 2 2 1zm0 57q-9 0-18-4-8-3-14-9t-9-14q-4-9-4-18t4-18q3-8 9-14t14-9q9-4 18-4t18 4q8 3 14 9t9 14q4 9 4 18t-4 18q-3 8-9 14t-14 9q-9 4-18 4zm0-5q17 0 28-12 12-11 12-28t-12-28q-11-12-28-12t-28 12q-12 11-12 28t12 28q11 12 28 12zm0-40z" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
 
-    {/* HST and Licensing */}
-    <div className="mt-2 flex items-center gap-1 text-xs font-medium text-price-black">
-      + HST &amp; licensing
-    </div>
+                        {/* Savings Badge - Only when price drop exists */}
+                        {hasPriceDrop && savingsAmount > 0 && (
+                          <div className="w-fit shrink-0 rounded-md bg-brand/10 px-2 py-1.5 text-[12px] font-semibold leading-none text-price-green">
+                            Save ${savingsAmount.toLocaleString("en-CA")}
+                          </div>
+                        )}
+                      </div>
 
-    {/* Biweekly and Cash Down - Below Price when Price Drop Exists */}
-    {hasPriceDrop && hasBiweeklyPayment && (
-      <div className="mt-2 pt-1">
-        <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
-          Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
-          <span className="text-gray-900">
-            /{paymentFrequency.label}
-          </span>
-        </p>
+                      {/* HST and Licensing */}
+                      <div className="mt-2 flex items-center gap-1 text-xs font-medium text-price-black">
+                        + HST &amp; licensing
+                      </div>
 
-        {Number.isFinite(downPayment) && downPayment >= 0 && (
-          <p className="mt-0 text-[15px] font-medium text-gray-900">
-            {formatCashDown(downPayment)} cash down
-          </p>
-        )}
-      </div>
-    )}
-  </div>
+                      {/* Biweekly and Cash Down - Below Price when Price Drop Exists */}
+                      {hasPriceDrop && hasBiweeklyPayment && (
+                        <div className="mt-2 pt-1">
+                          <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
+                            Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
+                            <span className="text-gray-900">
+                              /{paymentFrequency.label}
+                            </span>
+                          </p>
 
-
-  {!hasPriceDrop && hasBiweeklyPayment && (
-  <div className="flex shrink-0 flex-col items-center justify-center gap-1">
-    <span className="h-3.5 w-px bg-gray-300" />
-
-    <span className="text-sm leading-none text-gray-500">or</span>
-
-    <span className="h-3.5 w-px bg-gray-300" />
-  </div>
-)}
+                          {Number.isFinite(downPayment) && downPayment >= 0 && (
+                            <p className="mt-0 text-[15px] font-medium text-gray-900">
+                              {formatCashDown(downPayment)} cash down
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
 
+                    {!hasPriceDrop && hasBiweeklyPayment && (
+                      <div className="flex shrink-0 flex-col items-center justify-center gap-1">
+                        <span className="h-3.5 w-px bg-gray-300" />
 
-  {/* Biweekly and Cash Down - Beside Price when NO Price Drop */}
-  {!hasPriceDrop && hasBiweeklyPayment && (
-    <div className="">
-      <p className="text-[16px] sm:text-[18px] font-bold leading-tight text-price-black">
-        Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
-        <span className="text-gray-900">
-          /{paymentFrequency.label}
-        </span>
-      </p>
+                        <span className="text-sm leading-none text-gray-500">or</span>
 
-      {Number.isFinite(downPayment) && downPayment >= 0 && (
-        <p className=" mt-2 lg:mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
-          {formatCashDown(downPayment)} cash down
-        </p>
-      )}
-    </div>
-  )}
-</div>
+                        <span className="h-3.5 w-px bg-gray-300" />
+                      </div>
+                    )}
+
+
+
+                    {/* Biweekly and Cash Down - Beside Price when NO Price Drop */}
+                    {!hasPriceDrop && hasBiweeklyPayment && (
+                      <div className="">
+                        <p className="text-[16px] sm:text-[18px] font-bold leading-tight text-price-black">
+                          Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
+                          <span className="text-gray-900">
+                            /{paymentFrequency.label}
+                          </span>
+                        </p>
+
+                        {Number.isFinite(downPayment) && downPayment >= 0 && (
+                          <p className=" mt-2 lg:mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
+                            {formatCashDown(downPayment)} cash down
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                 </div>
               </div>
@@ -446,11 +447,10 @@ export const PriceAndCTA = ({ vehicle }: any) => {
             role="tooltip"
             onMouseEnter={clearTooltipHoverTimeout}
             onMouseLeave={scheduleTooltipClose}
-            className={`fixed z-[10000] w-[240px] max-w-[calc(100vw-32px)] rounded-md bg-black px-3 py-2 text-xs font-normal normal-case tracking-normal text-white shadow-lg ${
-              priceTooltipPosition.placement === "above"
+            className={`fixed z-[10000] w-[240px] max-w-[calc(100vw-32px)] rounded-md bg-black px-3 py-2 text-xs font-normal normal-case tracking-normal text-white shadow-lg ${priceTooltipPosition.placement === "above"
                 ? "-translate-x-1/2 -translate-y-full"
                 : "-translate-x-1/2"
-            }`}
+              }`}
             style={{
               top: priceTooltipPosition.top,
               left: priceTooltipPosition.left,
