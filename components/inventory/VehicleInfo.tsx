@@ -276,7 +276,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
         <PriceDrop
           price={vehicle?.price}
           specialPrice={vehicle?.special_price}
-          className="text-[24px] sm:text-[20px] font-bold leading-none text-price-black"
+          className="text-[18px] sm:text-[20px] font-bold leading-none text-price-black"
           showArrow={true}
         />
 
@@ -373,7 +373,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
   {/* Biweekly and Cash Down - Beside Price when NO Price Drop */}
   {!hasPriceDrop && hasBiweeklyPayment && (
     <div className="">
-      <p className="text-[17px] sm:text-[18px] font-bold leading-tight text-price-black">
+      <p className="text-[16px] sm:text-[18px] font-bold leading-tight text-price-black">
         Est. ${Math.floor(biweeklyPayment!).toLocaleString("en-CA")}
         <span className="text-gray-900">
           /{paymentFrequency.label}
@@ -381,7 +381,7 @@ export const PriceAndCTA = ({ vehicle }: any) => {
       </p>
 
       {Number.isFinite(downPayment) && downPayment >= 0 && (
-        <p className="mt-1 text-[13px] sm:text-[15px] font-medium text-gray-900">
+        <p className=" mt-2 lg:mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
           {formatCashDown(downPayment)} cash down
         </p>
       )}
