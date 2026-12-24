@@ -29,6 +29,13 @@ const getPaymentFrequencyDetails = (frequency?: string) => {
         paymentsPerYear: 26,
       };
 
+    case "weekly":
+      return {
+        label: "weekly",
+        shortLabel: "weekly",
+        paymentsPerYear: 52,
+      };
+
     case "monthly":
       return {
         label: "monthly",
@@ -175,6 +182,12 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const effectivePrice = getEffectivePrice(vehicle?.price, vehicle?.special_price) ?? 0;
   const inventoryId = String(vehicle?.id || vehicle?.inventory_id || "");
   const isTestFinanceVehicle = inventoryId === "";
+  const isFinancingEnabled =
+    isTestFinanceVehicle || Number(vehicle?.financing_on) === 1;
+
+  if (!isFinancingEnabled) {
+    return null;
+  }
   const downPayment = isTestFinanceVehicle
     ? 5000
     : Number(vehicle?.downpayment ?? 0);
