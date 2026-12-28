@@ -398,7 +398,7 @@ function WeBuyShowcase({ onGetOffer }: { onGetOffer: () => void }) {
   return (
     <section
       ref={sectionRef}
-      className="w-full py-8 sm:py-10 lg:py-12 overflow-x-clip"
+      className="w-full py-8 sm:py-8 overflow-x-clip"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
         <div className="relative isolate w-full overflow-hidden rounded-[14px] p-5 md:p-10 flex flex-col gap-6">
@@ -410,7 +410,7 @@ function WeBuyShowcase({ onGetOffer }: { onGetOffer: () => void }) {
           />
 
           {/* Centered Header Block */}
-          <div className="relative z-20 flex flex-col items-center justify-start gap-4 text-center pt-4 md:pt-6 lg:pt-8">
+          <div className="relative z-20 flex flex-col items-center justify-start gap-4 text-center pt-4 md:pt-6 lg:pt-6">
             <h2 className="text-[32px] sm:text-[42px] lg:text-[50px] font-semibold tracking-[-0.03em] leading-[1.06] text-neutral-950 max-w-[34rem]">
               We buy hundreds of cars every month
             </h2>
@@ -1047,7 +1047,7 @@ export default function TradeInPageView({
             </div>
           </div>
 
-          <div className="mt-4 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="mt-4 lg:mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.32)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
