@@ -396,6 +396,56 @@ export const FILTER_KEYS: Record<string, string> = {
   fuel_type: "fuelTypes",
   popular_features: "popular_features",
 };
+
+const TRACKING_QUERY_PARAM_NAMES = new Set([
+  "fbclid",
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "msclkid",
+  "ttclid",
+  "li_fat_id",
+  "twclid",
+  "mc_cid",
+  "mc_eid",
+  "yclid",
+  "epik",
+  "sccid",
+  "dclid",
+  "gad_source",
+  "gad_campaignid",
+  "srsltid",
+  "_ga",
+  "_gl",
+  "_hsenc",
+  "_hsmi",
+]);
+
+function isTrackingQueryParam(key: string): boolean {
+  const lower = key.trim().toLowerCase();
+  if (!lower) return false;
+  return lower.startsWith("utm_") || TRACKING_QUERY_PARAM_NAMES.has(lower);
+}
+
+const INVENTORY_QUERY_KEYS = new Set<string>([
+  ...Object.keys(FILTER_KEYS),
+  ...Object.values(FILTER_KEYS),
+  "features",
+  "feature",
+  "popular_feature",
+  "popularFeatures",
+  "priceLow",
+  "priceHigh",
+  "odometerLow",
+  "odometerHigh",
+  "price",
+  "odometer",
+  "q",
+  "sortBy",
+  "sortField",
+  "sortDirection",
+  "sort",
+]);
  
 export const modelMakeAssociations = new Map<string, string>(Object.entries(BASELINE_MODEL_TO_MAKE));
 
@@ -729,6 +779,7 @@ function resolveUnkeyedQueryToken(token: string, refinementList: PlainObject): b
   if (!token) return false;
   const decoded = decodeURIComponent(token).trim();
   if (!decoded) return false;
+  if (isTrackingQueryParam(decoded)) return false;
 
   // 1. Year: 4 digits (1900-2100)
   if (/^(19\d{2}|20\d{2})$/.test(decoded)) {
@@ -1070,6 +1121,28 @@ export function serializePublicUrl(route: PlainObject, locationSlugOverride?: st
     queryParams.push(`sortBy=status_rank:asc,${sort.field}:${sort.direction.toLowerCase()}`);
   }
 
+  // 6. Preserve non-inventory query params (e.g. utm_*, fbclid, gclid, source)
+  // so ad attribution and downstream QueryParamLink propagation are unaffected.
+  if (typeof window !== "undefined" && window.location.search) {
+    const rawSearch = window.location.search.startsWith("?")
+      ? window.location.search.slice(1)
+      : window.location.search;
+    for (const part of rawSearch.split("&").filter(Boolean)) {
+      const eqIdx = part.indexOf("=");
+      const rawKey = eqIdx !== -1 ? part.slice(0, eqIdx) : part;
+      let decodedKey = rawKey;
+      try {
+        decodedKey = decodeURIComponent(rawKey).trim();
+      } catch {
+        decodedKey = rawKey.trim();
+      }
+      if (!decodedKey) continue;
+      if (INVENTORY_QUERY_KEYS.has(decodedKey)) continue;
+      if (eqIdx === -1 && !isTrackingQueryParam(decodedKey)) continue;
+      queryParams.push(part);
+    }
+  }
+
   const basePathSegments = activeLocationSlug
     ? [...pathSegments, activeLocationSlug]
     : pathSegments;
@@ -1171,10 +1244,13 @@ export function readRouteState(): PlainObject {
         const values = value
           .split(",")
           .filter(Boolean)
+          .filter((v) => !(matchedAttr === "exterior_color" && isTrackingQueryParam(v)))
           .map((v) => parseNamedQueryValue(v, matchedAttr));
-        refinementList[matchedAttr] = [
-          ...new Set([...(refinementList[matchedAttr] || []), ...values]),
-        ];
+        if (values.length > 0) {
+          refinementList[matchedAttr] = [
+            ...new Set([...(refinementList[matchedAttr] || []), ...values]),
+          ];
+        }
         return;
       }
 
@@ -1237,11 +1313,16 @@ export function readRouteState(): PlainObject {
         sortBy = value;
         return;
       }
+
+      // Unknown keyed query params (e.g. utm_*, fbclid, gclid, source, etc.)
+      // must NOT fall through to unkeyed token parsing as vehicle/color filters.
+      return;
     }
 
     // Unkeyed token: key is the whole string (no '=')
     const decoded = decodeURIComponent(key).trim();
     if (!decoded) return;
+    if (isTrackingQueryParam(decoded)) return;
 
     // Check if it's Make:Model composite (e.g. Ram:1500 or Audi:A4)
     const colonIdx = decoded.indexOf(":");
