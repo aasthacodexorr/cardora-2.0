@@ -118,7 +118,7 @@ const DEFAULT_STEPS = [
       "If no additional information is required, you'll receive our offer for your car in one business day.",
   },
   {
-    title: "Book an inspection and get paid",
+    title: "Get paid",
     duration: "About 1 minute",
     description:
       "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
@@ -130,9 +130,9 @@ const STEP_ICONS = [Search, Truck, Tag, DollarSignIcon];
 const PAID_STEPS = [
   {
     id: "docs",
-    title: "Upload your docs",
+    title: "Send your docs",
     description:
-      "In your account, upload the requested documents so we can confirm ownership and payment details.",
+      "Send your requested docs so we can confirm ",
     image: couchOfferImg,
     alt: "Sellers uploading their vehicle documents from home",
     objectPosition: "object-[50%_18%]",
@@ -150,7 +150,7 @@ const PAID_STEPS = [
     id: "payment",
     title: "Fast payment",
     description:
-      "Get paid in person or online, or use your trade-in credit toward a Cardora purchase.",
+      "Get paid in person or online, or use your trade-in credit towards Cardora purchase.",
     image: teamShowroomImg,
     alt: "Cardora team ready to assist with your payout",
     objectPosition: "object-[50%_15%]",
@@ -952,7 +952,7 @@ export default function TradeInPageView({
                 <h3 className="text-[19px] font-semibold text-neutral-950">
                   Sell with Cardora
                 </h3>
-                <p className="text-[15.5px] text-neutral-600">
+                <p className="text-[13px] lg:text-[15.5px] lg:max-w-full max-w-[172px] text-neutral-600">
                   We stay with you from your first offer through final paperwork
                   and payoff.
                 </p>
@@ -1067,7 +1067,7 @@ export default function TradeInPageView({
             </div>
             <Link
               href="/contact-us"
-              className="relative z-10 inline-flex items-center justify-center shrink-0 h-11 sm:h-12 px-7 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors self-start sm:self-center"
+              className="relative z-10 w-full inline-flex items-center justify-center shrink-0 h-11 sm:h-12 px-7 rounded-lg  bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors self-center"
             >
               Ask a question
             </Link>
