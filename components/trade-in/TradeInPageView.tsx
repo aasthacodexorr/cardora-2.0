@@ -371,7 +371,7 @@ function LotCarItem({
     alt={car.alt}
     fill
     sizes="(max-width: 768px) 100vw, 20vw"
-    className="object-contain object-center scale-160"
+    className="object-contain object-center scale-150"
   />
 </motion.div>
     </li>
