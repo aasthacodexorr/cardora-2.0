@@ -1047,7 +1047,7 @@ export default function TradeInPageView({
             </div>
           </div>
 
-          <div className="mt-4 lg:mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="mt-4 mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.32)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
