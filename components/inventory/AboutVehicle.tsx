@@ -1,183 +1,531 @@
 "use client";
 
-import { Fuel, KeyRound, PaintBucket, Palette, Radiation } from "lucide-react";
-import { motion, Variants } from "framer-motion"; // Imported
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  Car,
+  Check,
+  Cog,
+  Compass,
+  Copy,
+  Fuel,
+  Gauge,
+  Hash,
+  KeyRound,
+  Paintbrush,
+  Palette,
+  ScanBarcode,
+  X,
+} from "lucide-react";
 import type { Vehicle } from "@/types/vehicle";
 
-const AboutVehicle = ({ vehicle }: { vehicle: Partial<Vehicle> }) => {
+function safeParseSpecJson(jsonString: unknown): Record<string, string[]> {
+  if (!jsonString) return {};
+  try {
+    let parsed =
+      typeof jsonString === "string" ? JSON.parse(jsonString) : jsonString;
+
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const keys = Object.keys(parsed as Record<string, unknown>);
+      if (
+        keys.length === 1 &&
+        typeof (parsed as Record<string, unknown>)[keys[0]] === "object" &&
+        !Array.isArray((parsed as Record<string, unknown>)[keys[0]])
+      ) {
+        parsed = (parsed as Record<string, unknown>)[keys[0]];
+      }
+    }
+
+    const normalized: Record<string, string[]> = {};
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const [key, value] of Object.entries(
+        parsed as Record<string, unknown>
+      )) {
+        let cleanedItems: string[] = [];
+        if (Array.isArray(value)) {
+          cleanedItems = value.map((item) => String(item));
+        } else if (value && typeof value === "object") {
+          cleanedItems = Object.entries(value as Record<string, unknown>).map(
+            ([subKey, subVal]) => {
+              if (subVal === 1 || subVal === "1" || subVal === true) {
+                return subKey;
+              }
+              if (subVal === 0 || subVal === "0" || subVal === false) {
+                return `No ${subKey}`;
+              }
+              return `${subKey}: ${String(subVal)}`;
+            }
+          );
+        } else if (value !== null && value !== undefined) {
+          if (value === 1 || value === "1" || value === true) {
+            cleanedItems = [key];
+          } else {
+            cleanedItems = [String(value)];
+          }
+        }
+        if (cleanedItems.length > 0) {
+          normalized[key] = cleanedItems;
+        }
+      }
+    }
+    return normalized;
+  } catch {
+    return {};
+  }
+}
+
+interface AboutVehicleProps {
+  vehicle: Partial<Vehicle>;
+  onViewSpecs?: () => void;
+  hasExtraSpecs?: boolean;
+}
+
+const AboutVehicle = ({
+  vehicle,
+  onViewSpecs,
+  hasExtraSpecs = false,
+}: AboutVehicleProps) => {
+  const [copiedVin, setCopiedVin] = useState(false);
+  const [isSpecsModalOpen, setIsSpecsModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"features" | "specs">("features");
+  const [mounted, setMounted] = useState(false);
+
+  const parsedStandard = useMemo(
+    () => safeParseSpecJson(vehicle.standard),
+    [vehicle.standard]
+  );
+  const parsedOptional = useMemo(
+    () => safeParseSpecJson(vehicle.optional),
+    [vehicle.optional]
+  );
+  const parsedTechSpecs = useMemo(
+    () => safeParseSpecJson(vehicle.technical_specification),
+    [vehicle.technical_specification]
+  );
+
+  const hasFeaturesTabContent =
+    Object.keys(parsedStandard).length > 0 ||
+    Object.keys(parsedOptional).length > 0;
+  const hasTechSpecsTabContent = Object.keys(parsedTechSpecs).length > 0;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isSpecsModalOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsSpecsModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSpecsModalOpen]);
+
   const rawKeyCount =
-    vehicle?.key_count ??
-    vehicle?.number_of_keys ??
-    vehicle?.keys;
+    vehicle?.key_count ?? vehicle?.number_of_keys ?? vehicle?.keys;
   const keyCount =
     typeof rawKeyCount === "number"
       ? rawKeyCount
       : typeof rawKeyCount === "string" && rawKeyCount.trim()
         ? Number(rawKeyCount)
         : null;
-  const hasKeyCount =
-    keyCount !== null && Number.isFinite(keyCount) && keyCount >= 0;
+  const resolvedKeyCount =
+    keyCount !== null && Number.isFinite(keyCount) && keyCount > 0
+      ? keyCount
+      : 2;
 
-  // Animation rules for items container
-  const containerVariants:Variants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08 }
+  const vin = vehicle?.vin ? String(vehicle.vin) : null;
+  const stockNo = vehicle?.stock_no ? String(vehicle.stock_no) : null;
+
+  const handleCopyVin = async () => {
+    if (!vin) return;
+    try {
+      await navigator.clipboard.writeText(vin);
+      setCopiedVin(true);
+      window.setTimeout(() => setCopiedVin(false), 1800);
+    } catch {
+      // Clipboard API unavailable
     }
   };
 
-  // Animation rules for individual cards
-  const itemVariants:Variants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 15 } }
+  const openSpecsModal = () => {
+    if (onViewSpecs) {
+      onViewSpecs();
+      return;
+    }
+    setIsSpecsModalOpen(true);
   };
 
+  const specs: Array<{
+    key: string;
+    label: string;
+    value: string;
+    icon: React.ReactNode;
+    copyable?: boolean;
+  }> = [];
+
+  if (vehicle?.odometer !== undefined && vehicle?.odometer !== null) {
+    specs.push({
+      key: "odometer",
+      label: "Odometer",
+      value: `${Number(vehicle.odometer).toLocaleString("en-CA")} km`,
+      icon: <Gauge className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.body_type) {
+    specs.push({
+      key: "body_type",
+      label: "Body style",
+      value: String(vehicle.body_type),
+      icon: <Car className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.exterior_color) {
+    specs.push({
+      key: "exterior_color",
+      label: "Exterior color",
+      value: String(vehicle.exterior_color),
+      icon: <Paintbrush className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.interior_color) {
+    specs.push({
+      key: "interior_color",
+      label: "Interior color",
+      value: String(vehicle.interior_color),
+      icon: <Palette className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.drivetrain) {
+    specs.push({
+      key: "drivetrain",
+      label: "Drivetrain",
+      value: String(vehicle.drivetrain),
+      icon: <Compass className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.transmission) {
+    specs.push({
+      key: "transmission",
+      label: "Transmission",
+      value: String(vehicle.transmission),
+      icon: <Cog className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vehicle?.fuel_type) {
+    specs.push({
+      key: "fuel_type",
+      label: "Fuel type",
+      value: String(vehicle.fuel_type),
+      icon: <Fuel className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  specs.push({
+    key: "keys",
+    label: "Access",
+    value: `${resolvedKeyCount} ${resolvedKeyCount === 1 ? "key" : "keys"}`,
+    icon: <KeyRound className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+  });
+
+  if (stockNo) {
+    specs.push({
+      key: "stock",
+      label: "Stock",
+      value: stockNo,
+      icon: <Hash className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+    });
+  }
+
+  if (vin) {
+    specs.push({
+      key: "vin",
+      label: "VIN",
+      value: vin,
+      icon: <ScanBarcode className="h-[18px] w-[18px] text-[#111111]" strokeWidth={1.7} />,
+      copyable: true,
+    });
+  }
+
   return (
-    <div className="bg-card border-none rounded-xl w-full my-6 lg:my-0">
-      <motion.h2 
-        initial={{ opacity: 0, x: -15 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        className="text-[22px] font-semibold text-black mb-[30px]"
-      >
-        About this vehicle
-      </motion.h2>
+    <section aria-labelledby="vdp-vehicle-specs-heading" className="w-full font-sans">
+      <div className="flex flex-col gap-6">
+        <h2
+          id="vdp-vehicle-specs-heading"
+          className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111] leading-tight"
+        >
+          Vehicle specs
+        </h2>
 
-      <motion.div 
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }} // Animates on repeat
-        className="grid grid-cols-2 lg:grid-cols-3 gap-6"
-      >
-        {/* Odometer */}
-        {vehicle?.odometer !== undefined && vehicle?.odometer !== null && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <svg className="w-5 h-5 text-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor">
-                <path d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1-512 0zm80 0h64.3c8.7 0 15.7-7.1 17.3-15.6 4.4-24.4 18.1-45.5 37.2-59.7 7.4-5.5 10.6-15.6 6-23.6l-32.5-56.3c-4.3-7.5-13.9-10.3-21.2-5.5-48.2 31.5-81.3 84.2-86.3 144.8-.7 8.8 6.5 16 15.3 16zm137.9 89.8c-8.5-3.7-18.8-1.4-23.5 6.6l-31 53.8c-4.3 7.5-1.9 17.2 5.8 21.1 26.1 13.2 55.5 20.7 86.8 20.7s60.7-7.5 86.8-20.7c7.7-3.9 10.1-13.6 5.8-21.1l-31-53.8c-4.6-8-15-10.3-23.5-6.6-11.7 5-24.5 7.8-38.1 7.8s-26.4-2.8-38.1-7.8zM350.4 240.4c1.6 8.6 8.5 15.6 17.3 15.6H432c8.8 0 16.1-7.2 15.3-16-5-60.6-38.1-113.2-86.3-144.8-7.3-4.8-16.8-2-21.2 5.5L307.3 157c-4.6 8-1.4 18.1 6 23.6 19.1 14.2 32.7 35.4 37.2 59.7zM256 305.7a48 48 0 1 0 0-96 48 48 0 1 0 0 96z" />
-              </svg>
-              <span>
-                Odometer
-                <p className="font-bold text-[15px] text-black">
-                  {Number(vehicle?.odometer).toLocaleString("en-CA")} KM
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-5">
+          {specs.map((spec) => (
+            <div key={spec.key} className="flex items-start gap-2.5 min-w-0">
+              <div className="mt-0.5 shrink-0">{spec.icon}</div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <p className={`text-[14px] sm:text-[15px] font-medium text-[#111111] leading-snug ${spec.copyable ? "break-all sm:break-normal" : "break-words"}`}>
+                    {spec.value}
+                  </p>
+                  {spec.copyable && (
+                    <button
+                      type="button"
+                      onClick={handleCopyVin}
+                      aria-label={copiedVin ? "VIN copied" : "Copy VIN"}
+                      title={copiedVin ? "Copied!" : "Copy VIN"}
+                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111] transition-colors"
+                    >
+                      {copiedVin ? (
+                        <Check className="h-3.5 w-3.5 text-[#00A651]" strokeWidth={2.5} />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" strokeWidth={1.8} />
+                      )}
+                    </button>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[13px] font-normal text-[#6B7280] leading-snug">
+                  {spec.label}
                 </p>
-              </span>
+              </div>
             </div>
-          </motion.div>
-        )}
+          ))}
+        </div>
 
-        {/* Exterior Color */}
-        {vehicle?.exterior_color && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <PaintBucket color="black" />
-              <span>
-                Exterior Color
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.exterior_color}
-                </p>
-              </span>
-            </div>
-          </motion.div>
+        {(hasExtraSpecs || onViewSpecs) && (
+          <div>
+            <button
+              type="button"
+              onClick={openSpecsModal}
+              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+            >
+              View features and specs
+            </button>
+          </div>
         )}
+      </div>
 
-        {/* Interior Color */}
-        {vehicle?.interior_color && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <Palette color="black" />
-              <span>
-                Interior Color
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.interior_color}
-                </p>
-              </span>
-            </div>
-          </motion.div>
-        )}
+      {isSpecsModalOpen &&
+        mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 sm:p-6">
+            <div
+              className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+              onClick={() => setIsSpecsModalOpen(false)}
+              aria-hidden="true"
+            />
 
-        {/* Body Style */}
-        {vehicle?.body_type && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <svg className="w-5 h-5 text-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor">
-                <path d="M165.4 96h181.2c13.6 0 25.7 8.6 30.2 21.4l26.1 74.6H109.1l26.1-74.6c4.5-12.8 16.6-21.4 30.2-21.4zm-90.6.3L39.6 196.8C16.4 206.4 0 229.3 0 256v96c0 23.7 12.9 44.4 32 55.4V448c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32v-32h256v32c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32v-40.6c19.1-11.1 32-31.7 32-55.4v-96c0-26.7-16.4-49.6-39.6-59.2L437.2 96.3C423.7 57.8 387.4 32 346.6 32H165.4c-40.8 0-77.1 25.8-90.6 64.3zM208 288h96c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16h-96c-8.8 0-16-7.2-16-16v-32c0-8.8 7.2-16 16-16zM48 280c0-13.3 10.7-24 24-24h32c13.3 0 24 10.7 24 24s-10.7 24-24 24H72c-13.3 0-24-10.7-24-24zm360-24h32c13.3 0 24 10.7 24 24s-10.7 24-24 24h-32c-13.3 0-24-10.7-24-24s10.7-24 24-24z" />
-              </svg>
-              <span>
-                Body Style
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.body_type}
-                </p>
-              </span>
-            </div>
-          </motion.div>
-        )}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="vdp-specs-modal-title"
+              className="relative z-10 w-full max-w-[760px] max-h-[85vh] rounded-[24px] bg-white shadow-2xl flex flex-col overflow-hidden font-sans"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-3 shrink-0">
+                <h3
+                  id="vdp-specs-modal-title"
+                  className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111]"
+                >
+                  Features and specs
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsSpecsModalOpen(false)}
+                  aria-label="Close features and specs modal"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F3F4F6] text-[#4B5563] hover:bg-[#E5E7EB] hover:text-[#111111] transition-colors"
+                >
+                  <X className="h-4 w-4" strokeWidth={2} />
+                </button>
+              </div>
 
-        {/* Transmission */}
-        {vehicle?.transmission && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <svg className="w-5 h-5 text-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" fill="currentColor">
-                <path d="M415.9 210.5c12.2-3.3 25 2.5 30.5 13.8L465 261.9c10.3 1.4 20.4 4.2 29.9 8.1l35-23.3c10.5-7 24.4-5.6 33.3 3.3l19.2 19.2c8.9 8.9 10.3 22.9 3.3 33.3l-23.3 34.9c1.9 4.7 3.6 9.6 5 14.7 1.4 5.1 2.3 10.1 3 15.2l37.7 18.6c11.3 5.6 17.1 18.4 13.8 30.5l-7 26.2c-3.3 12.1-14.6 20.3-27.2 19.5l-42-2.7c-6.3 8.1-13.6 15.6-21.9 22l2.7 41.9c.8 12.6-7.4 24-19.5 27.2l-26.2 7c-12.2 3.3-24.9-2.5-30.5-13.8l-18.6-37.6c-10.3-1.4-20.4-4.2-29.9-8.1l-35 23.3c-10.5 7-24.4 5.6-33.3-3.3l-19.2-19.2c-8.9-8.9-10.3-22.8-3.3-33.3l23.3-35c-1.9-4.7-3.6-9.6-5-14.7s-2.3-10.2-3-15.2l-37.7-18.6c-11.3-5.6-17-18.4-13.8-30.5l7-26.2c3.3-12.1 14.6-20.3 27.2-19.5l41.9 2.7c6.3-8.1 13.6-15.6 21.9-22l-2.7-41.8c-.8-12.6 7.4-24 19.5-27.2l26.2-7zM448.4 340a44 44 0 1 0 .1 88 44 44 0 1 0-.1-88zM224.9-45.5l26.2 7c12.1 3.3 20.3 14.7 19.5 27.2l-2.7 41.8c8.3 6.4 15.6 13.8 21.9 22l42-2.7c12.5-.8 23.9 7.4 27.2 19.5l7 26.2c3.2 12.1-2.5 24.9-13.8 30.5l-37.7 18.6c-.7 5.1-1.7 10.2-3 15.2s-3.1 10-5 14.7l23.3 35c7 10.5 5.6 24.4-3.3 33.3L307.3 262c-8.9 8.9-22.8 10.3-33.3 3.3L239 242c-9.5 3.9-19.6 6.7-29.9 8.1l-18.6 37.6c-5.6 11.3-18.4 17-30.5 13.8l-26.2-7c-12.2-3.3-20.3-14.7-19.5-27.2l2.7-41.9c-8.3-6.4-15.6-13.8-21.9-22l-42 2.7c-12.5.8-23.9-7.4-27.2-19.5l-7-26.2c-3.2-12.1 2.5-24.9 13.8-30.5l37.7-18.6c.7-5.1 1.7-10.1 3-15.2 1.4-5.1 3-10 5-14.7L55.1 46.5c-7-10.5-5.6-24.4 3.3-33.3L77.6-6c8.9-8.9 22.8-10.3 33.3-3.3l35 23.3c9.5-3.9 19.6-6.7 29.9-8.1l18.6-37.6c5.6-11.3 18.3-17 30.5-13.8zM192.4 84a44 44 0 1 0 0 88 44 44 0 1 0 0-88z" />
-              </svg>
-              <span>
-                Transmission
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.transmission}
-                </p>
-              </span>
-            </div>
-          </motion.div>
-        )}
+              {/* Centered Pill Segmented Tab Switcher (Features | Specs) */}
+              <div className="flex justify-center px-6 pb-4 shrink-0 border-b border-[#F0F0F0]">
+                <div
+                  role="tablist"
+                  aria-label="Features and specs tabs"
+                  className="inline-flex items-center rounded-full bg-[#F3F4F6] p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "features"}
+                    onClick={() => setActiveTab("features")}
+                    className={`rounded-full px-5 py-2 text-[14px] font-medium transition-all cursor-pointer ${
+                      activeTab === "features"
+                        ? "bg-white text-[#111111] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                        : "text-[#6B7280] hover:text-[#111111]"
+                    }`}
+                  >
+                    Features
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "specs"}
+                    onClick={() => setActiveTab("specs")}
+                    className={`rounded-full px-5 py-2 text-[14px] font-medium transition-all cursor-pointer ${
+                      activeTab === "specs"
+                        ? "bg-white text-[#111111] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                        : "text-[#6B7280] hover:text-[#111111]"
+                    }`}
+                  >
+                    Specs
+                  </button>
+                </div>
+              </div>
 
-        {/* Drivetrain */}
-        {vehicle?.drivetrain && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <Radiation color="black" />
-              <span>
-                Drivetrain
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.drivetrain}
-                </p>
-              </span>
-            </div>
-          </motion.div>
-        )}
+              {/* Tab Content */}
+              <div className="flex-1 overflow-y-auto px-6 py-5">
+                {activeTab === "features" ? (
+                  <div className="space-y-7">
+                    {!hasFeaturesTabContent ? (
+                      <p className="text-[14px] text-[#6B7280] text-center py-8">
+                        No detailed feature list is available for this vehicle.
+                      </p>
+                    ) : (
+                      <>
+                        {Object.keys(parsedStandard).length > 0 && (
+                          <div className="space-y-5">
+                            <h4 className="text-[15px] font-semibold text-[#111111]">
+                              Standard Features
+                            </h4>
+                            <div className="space-y-5">
+                              {Object.entries(parsedStandard).map(
+                                ([subTitle, itemsList]) => (
+                                  <div key={subTitle} className="space-y-2.5">
+                                    <h5 className="text-[13px] font-semibold text-[#4B5563] border-b border-[#EDEDED] pb-1.5">
+                                      {subTitle}
+                                    </h5>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                                      {itemsList.map((feature, idx) => (
+                                        <li
+                                          key={idx}
+                                          className="flex items-start gap-2.5 text-[13px] text-[#1F2937]"
+                                        >
+                                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#00C875] text-white">
+                                            <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                                          </span>
+                                          <span>{feature}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        )}
 
-        {/* Fuel Type */}
-        {vehicle?.fuel_type && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <Fuel color="black" />
-              <span>
-                Fuel Type
-                <p className="font-bold text-[15px] text-black">
-                  {vehicle?.fuel_type}
-                </p>
-              </span>
+                        {Object.keys(parsedOptional).length > 0 && (
+                          <div className="space-y-5 pt-2">
+                            <h4 className="text-[15px] font-semibold text-[#111111]">
+                              Vehicle Options
+                            </h4>
+                            <div className="space-y-5">
+                              {Object.entries(parsedOptional).map(
+                                ([subTitle, itemsList]) => (
+                                  <div key={subTitle} className="space-y-2.5">
+                                    <h5 className="text-[13px] font-semibold text-[#4B5563] border-b border-[#EDEDED] pb-1.5">
+                                      {subTitle}
+                                    </h5>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                                      {itemsList.map((feature, idx) => (
+                                        <li
+                                          key={idx}
+                                          className="flex items-start gap-2.5 text-[13px] text-[#1F2937]"
+                                        >
+                                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#00C875] text-white">
+                                            <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                                          </span>
+                                          <span>{feature}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {hasTechSpecsTabContent ? (
+                      Object.entries(parsedTechSpecs).map(
+                        ([subTitle, itemsList]) => (
+                          <div key={subTitle} className="space-y-2.5">
+                            <h4 className="text-[14px] font-semibold text-[#111111] border-b border-[#EDEDED] pb-1.5">
+                              {subTitle}
+                            </h4>
+                            <ul className="divide-y divide-[#F0F0F0]">
+                              {itemsList.map((item, idx) => {
+                                const colonIndex = item.indexOf(":");
+                                const hasPair = colonIndex > 0;
+                                return (
+                                  <li
+                                    key={idx}
+                                    className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
+                                  >
+                                    {hasPair ? (
+                                      <>
+                                        <span className="text-[#6B7280]">
+                                          {item.slice(0, colonIndex).trim()}
+                                        </span>
+                                        <span className="font-medium text-[#111111] text-right">
+                                          {item.slice(colonIndex + 1).trim()}
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <span className="text-[#1F2937]">{item}</span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )
+                      )
+                    ) : (
+                      <ul className="divide-y divide-[#F0F0F0]">
+                        {specs.map((spec) => (
+                          <li
+                            key={spec.key}
+                            className="flex items-center justify-between gap-4 py-3 text-[14px]"
+                          >
+                            <span className="text-[#6B7280]">{spec.label}</span>
+                            <span className="font-medium text-[#111111] text-right break-words">
+                              {spec.value}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          </motion.div>
+          </div>,
+          document.body
         )}
-
-        {/* Number of Keys */}
-        {!hasKeyCount && (
-          <motion.div variants={itemVariants}>
-            <div className="flex items-start gap-2 text-[13px] text-muted-foreground mb-1">
-              <KeyRound color="black" />
-              <span>
-                No. of Keys
-                <p className="font-bold text-[15px] text-black">
-                  {keyCount || 2 }
-                </p>
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </motion.div>
-    </div>
+    </section>
   );
 };
 

@@ -418,7 +418,7 @@ export default function VehicleReconditioning({
       >
         <div
           className={`flex items-center justify-between gap-3 px-3 py-3.5 transition-colors duration-150 ${
-            active ? "bg-[#fefde5]" : "bg-white"
+            active ? "bg-[#fefde5] rounded-[12px]" : "bg-transparent"
           }`}
         >
           <div className="flex items-center gap-3.5 min-w-0">
@@ -459,7 +459,7 @@ export default function VehicleReconditioning({
   return (
     <section
       aria-labelledby="reconditioning-heading"
-      className="w-full bg-white mt-8 lg:mt-[45px] font-sans"
+      className="w-full font-sans"
     >
       <style>{`
         @keyframes reconAnimOpacity {
@@ -476,49 +476,49 @@ export default function VehicleReconditioning({
 
       <h2
         id="reconditioning-heading"
-        className="text-[22px] font-semibold text-black"
+        className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111] leading-tight"
       >
         Reconditioning
       </h2>
 
-      <div className="mt-2 mb-6">
-        <div className="flex items-center gap-1 mb-2">
+      <div className="mt-2 mb-5">
+        <div className="flex items-center gap-1.5 mb-1.5">
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className="w-4 h-4 shrink-0 text-[#4caf50]"
+            className="w-4 h-4 shrink-0 text-[#00C875]"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8" />
             <path
               d="m8 12.3 2.7 2.7L16.3 9.4"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[15px] mt-0.5 font-semibold text-[#4caf50]">
+          <span className="text-[14px] font-semibold text-[#059669]">
             Included with the Essential Package
           </span>
         </div>
-        <p className="text-[15px] font-normal leading-relaxed max-w-2xl">
+        <p className="text-[14px] font-normal text-[#6B7280] leading-relaxed max-w-2xl">
           Give your next vehicle a fresh start with our optional Essential Package.
         </p>
       </div>
 
       {/* Desktop 3-column layout (>= lg) & Mobile stacked layout (< lg) */}
-      <div className="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-6 w-full">
+      <div className="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-6 w-full rounded-[20px] bg-[#F5F5F6] p-4 sm:p-6">
         {/* Mobile: All reconditioned items at top */}
         <div className="order-1 lg:hidden w-full">
-          <ul className="w-full divide-y-2 divide-[#eee] border-b-2 border-[#eee]">
+          <ul className="w-full divide-y divide-[#E5E7EB]">
             {items.map(renderItemRow)}
           </ul>
         </div>
 
         {/* Desktop Left Column: Even items (top) + VIN Verification in slot 2 (bottom) */}
         <div className="hidden lg:flex lg:order-1 lg:w-[36%] flex-col justify-between py-2">
-          <ul className="w-full divide-y-2 divide-[#eee] border-b-2 border-[#eee]">
+          <ul className="w-full divide-y divide-[#E5E7EB]">
             {leftItems.map(renderItemRow)}
           </ul>
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-8">

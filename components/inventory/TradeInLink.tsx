@@ -13,9 +13,13 @@ import QueryParamLink from "@/components/common/QueryParamLink";
 
 interface TradeInLinkProps {
   vehicleId: string | number;
+  variant?: "default" | "pill";
 }
 
-export default function TradeInLink({ vehicleId }: TradeInLinkProps) {
+export default function TradeInLink({
+  vehicleId,
+  variant = "default",
+}: TradeInLinkProps) {
   return (
     <QueryParamLink
       href={`/trade-in-my-car?inventory_id=${vehicleId}`}

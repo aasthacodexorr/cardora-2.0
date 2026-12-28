@@ -92,4 +92,15 @@ declare module 'lucide-react' {
   export const Send:Icon;
   export const Hand:Icon;
   export const Database:Icon;
+  export const ArrowLeftRight:Icon;
+  export const Gauge:Icon;
+  export const Hash:Icon;
+  export const Paintbrush:Icon;
+  export const ScanBarcode:Icon;
+  export const Maximize2:Icon;
+  export const Camera:Icon;
+  export const Pause:Icon;
+  export const Play:Icon;
+  export const CircleDollarSign:Icon;
+  export const UserCheck:Icon;
 }
