@@ -59,7 +59,7 @@ const Terms = ({ vehicle }: any) => {
 
     return (
         <>
-            <div className="w-full font-sans mt-5 sm:mt-6 lg:mt-0">
+            <div className="w-full font-sans mt-0 sm:mt-6 lg:mt-0">
 
                 {/* Main Container Card */}
                 <div className="bg-white border border-gray-200 rounded-2xl p-3 sm:p-4 lg:p-5 text-gray-800">

@@ -213,7 +213,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const financeColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block w-fit rounded-xl px-2 text-[16px] font-semibold text-black bg-brand-green-medium/40">
+        <p className="text-[13px] text-white w-fit px-2 py-1 rounded-lg mb-2 bg-brand">
           Pay {paymentFrequency.label}
         </p>
 
@@ -224,36 +224,34 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
           <InfoIcon paymentFrequency={paymentFrequency.label} />
         </p>
 
-        <p className="mt-2 text-[14px] font-normal text-[#526071]">
-          {interestRate}% APR • {termMonths} mos. • {formatCurrency(downPayment)} down
+        <p className="mt-2 text-[13px] font-normal text-[#6B7280]">
+          {interestRate}% APR · {termMonths} mos. · {formatCurrency(downPayment)} down
         </p>
 
-        <div className="mt-3 space-y-3 text-[14px] font-normal text-black">
-          <p className="flex items-center gap-3">
-            <Check className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+        <ul className="mt-5 space-y-2.5 text-[14px] font-normal text-[#374151]">
+          <li className="flex items-center gap-2.5">
+            <Check className="h-4 w-4 text-[#111111] shrink-0" strokeWidth={2.2} />
             Over 99% get pre-qualified
-          </p>
-          <p className="flex items-center gap-3">
-            <Zap className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Zap className="h-4 w-4 text-[#111111] shrink-0" strokeWidth={2} />
             Takes less than 3 minutes to get results
-          </p>
-          <p className="flex items-center gap-3">
-            <Hand className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Hand className="h-4 w-4 text-[#111111] shrink-0" strokeWidth={2} />
             All credit types welcome
-          </p>
-        </div>
+          </li>
+        </ul>
       </div>
 
       <div className="mt-6">
         <QueryParamLink
           href={`/finance?inventory_id=${inventoryId}`}
-          className="block w-full rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-semibold text-white hover:opacity-90 transition-opacity"
+          className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#F3F4F6]"
         >
           Get pre-qualified
         </QueryParamLink>
-        <p className="mt-2.5 text-center text-[14px] font-normal text-[#526071]">
-          No impact to your credit
-        </p>
+        
       </div>
     </div>
   );
@@ -261,39 +259,50 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const cashColumn = (
     <div className="flex flex-col justify-between h-full">
       <div>
-        <p className="hidden md:block w-fit rounded-xl px-2 text-[16px] font-semibold text-black bg-brand-green-medium/40">
+        <p className="text-[13px] text-white w-fit px-2 py-1 rounded-lg mb-2 bg-brand">
           Pay cash
         </p>
 
-        <p className="md:mt-2 text-[30px] sm:text-[34px] font-bold tracking-tight text-black leading-none">
+        <p className="mt-1.5 text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111111] leading-none">
           {formatCurrency(cashTotal)}
         </p>
 
-        <p className="mt-1.5 text-[14px] font-normal text-[#526071]">
+        <p className="mt-2 text-[13px] font-normal text-[#6B7280]">
           Plus taxes and licensing fee*
         </p>
 
-        <div className="mt-3 space-y-3 text-[14px] font-normal text-black">
-          <p className="flex items-center gap-3">
-            <Tag className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
-            Zero dealer fees
-          </p>
-          <p className="flex items-center gap-3">
-            <ShieldCheck className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
-            Zero hidden charges
-          </p>
-          <p className="flex items-center gap-3">
-            <Database className="h-4.5 w-4.5 text-[#00A651] shrink-0" />
-            Zero surprises
-          </p>
+        <div className="mt-5 divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB] text-[14px]">
+          <div className="flex items-center justify-between py-2">
+            <span className="text-[#4B5563] flex items-center gap-2">
+              <Tag className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
+              Dealer fees
+            </span>
+            <span className="font-medium text-[#111111]">$0</span>
+          </div>
+          <div className="flex items-center justify-between py-2">
+            <span className="text-[#4B5563] flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
+              Hidden charges
+            </span>
+            <span className="font-medium text-[#111111]">$0</span>
+          </div>
+          <div className="flex items-center justify-between py-2">
+            <span className="font-semibold text-[#111111] flex items-center gap-2">
+              <Database className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
+              Cash price
+            </span>
+            <span className="font-semibold text-[#111111]">
+              {formatCurrency(cashTotal)}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="md:pb-[26px] mt-5 md:mt-0">
+      <div className="mt-6">
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
-          className="block w-full cursor-pointer rounded-full bg-brand px-5 py-3.5 text-center text-[15px] font-semibold text-white hover:opacity-90 transition-opacity"
+          className="inline-flex h-10 w-full sm:w-auto cursor-pointer items-center justify-center rounded-full bg-brand px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#262626]"
         >
           Request Info
         </button>
@@ -302,50 +311,51 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   );
 
   return (
-    <section className="w-full mt-8 font-sans">
-      <h2 className="text-[22px] font-semibold text-black mb-[30px]">
-        Cardora Transparent Pricing
-      </h2>
+    <section className="w-full font-sans mb-12 sm:mb-0">
+      <div className="flex flex-col gap-6">
+        <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111] leading-tight">
+          Cardora Transparent Pricing
+        </h2>
 
-      {/* Mobile / Responsive Pill Tab Switcher (< md) */}
-      <div className="mb-4 grid grid-cols-2 rounded-full bg-[#F2F4F7] p-1 md:hidden">
-        <button
-          type="button"
-          onClick={() => setPaymentType("finance")}
-          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-semibold transition-all ${
-            paymentType === "finance"
-              ? "bg-white text-[#00A651] border border-[#00A651] shadow-sm"
-              : "text-[#526071] border border-transparent"
-          }`}
-        >
-          Pay {paymentFrequency.label}
-        </button>
-        <button
-          type="button"
-          onClick={() => setPaymentType("cash")}
-          className={`rounded-full px-3 py-2.5 cursor-pointer text-[14px] font-semibold transition-all ${
-            paymentType === "cash"
-              ? "bg-white text-[#00A651] border border-[#00A651] shadow-sm"
-              : "text-[#526071] border border-transparent"
-          }`}
-        >
-          Pay cash
-        </button>
-      </div>
+        {/* Mobile / Responsive Pill Tab Switcher (< md) */}
+        <div className="grid grid-cols-2 rounded-full bg-[#F3F4F6] p-1 md:hidden">
+          <button
+            type="button"
+            onClick={() => setPaymentType("finance")}
+            className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
+              paymentType === "finance"
+                ? "bg-white text-[#111111] shadow-xs"
+                : "text-[#6B7280]"
+            }`}
+          >
+            Pay {paymentFrequency.label}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPaymentType("cash")}
+            className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
+              paymentType === "cash"
+                ? "bg-white text-[#111111] shadow-xs"
+                : "text-[#6B7280]"
+            }`}
+          >
+            Pay cash
+          </button>
+        </div>
 
-      {/* Main Card */}
-      <div className="w-full rounded-[24px] border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
-        {/* Mobile: Active Tab Content */}
-        <div className="md:hidden">
+        {/* Mobile: Single Soft-Gray Card */}
+        <div className="md:hidden rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
           {paymentType === "finance" ? financeColumn : cashColumn}
         </div>
 
-        {/* Desktop: Side-by-side 2-Column Layout */}
-        <div className="hidden md:grid md:grid-cols-2">
-          <div className="md:pr-8 md:border-r md:border-gray-200">
+        {/* Desktop: Evercars 2 Separate Soft-Gray Rounded Cards */}
+        <div className="hidden md:grid md:grid-cols-2 gap-4">
+          <div className="rounded-[20px] bg-[#F5F5F6] p-6">
             {financeColumn}
           </div>
-          <div className="md:pl-8">{cashColumn}</div>
+          <div className="rounded-[20px] bg-[#F5F5F6] p-6">
+            {cashColumn}
+          </div>
         </div>
       </div>
 

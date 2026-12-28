@@ -5,8 +5,8 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useRef } from "react";
+import { ChevronLeft, ChevronRight, Maximize2, Camera } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence, type PanInfo } from "framer-motion";
 import { RecentlyViewedTag } from "./RecentlyViewedTag";
@@ -51,7 +51,6 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(0); // -1 for left, 1 for right
-  const [stripHeight, setStripHeight] = useState<number | null>(null);
   const [failedIndices, setFailedIndices] = useState<Set<number>>(new Set());
   const { wasViewedBeforeCurrentVisit } = useRecentlyViewed();
 
@@ -69,52 +68,12 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
   };
 
   const lightboxRef = useRef<LightGalleryInstance | null>(null);
-  const desktopThumbsRef = useRef<HTMLDivElement | null>(null);
-  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mainImageRef = useRef<HTMLDivElement | null>(null);
 
   // Guards against the click-to-open-lightbox handler firing right after a
   // swipe/drag gesture on the main image (mobile "scroll to change image").
   const isDraggingRef = useRef(false);
   const justDraggedRef = useRef(false);
-
-  // Keep the thumbnail strip height perfectly in sync with the main image's
-  // *rendered* height (which is dynamic because it's aspect-ratio driven),
-  // instead of relying on a fixed/guessed height that leaves a gap.
-  useEffect(() => {
-    const el = mainImageRef.current;
-    if (!el) return;
-
-    const updateHeight = () => setStripHeight(el.offsetHeight);
-    updateHeight();
-
-    const resizeObserver = new ResizeObserver(() => updateHeight());
-    resizeObserver.observe(el);
-
-    return () => resizeObserver.disconnect();
-  }, []);
-
-  // Smooth scroll thumbnail into view, handling loop-to-top scenario
-  useEffect(() => {
-    const container = desktopThumbsRef.current;
-    if (!container) return;
-
-    if (activeIndex === 0) {
-      // If it loops back to the first image, snap cleanly back to the top
-      container.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    } else {
-      const activeThumb = thumbRefs.current[activeIndex];
-      if (activeThumb) {
-        container.scrollTo({
-          top: activeThumb.offsetTop - container.offsetTop - 12, // 12px padding offset
-          behavior: "smooth",
-        });
-      }
-    }
-  }, [activeIndex]);
 
   const goTo = (index: number) => {
     if (images.length === 0) return;
@@ -186,9 +145,15 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
     }),
   };
 
+  // Preview 3 thumbnails underneath main stage (Evercars layout)
+  const previewIndices =
+    images.length > 1
+      ? [1, 2, 3].filter((i) => i < images.length)
+      : [];
+
   return (
-    <div className={`flex flex-col lg:flex-row gap-2 w-full max-w-full lg:max-h-[500px] xl:max-h-[700px] overflow-hidden ${centered ? "justify-center" : "justify-start"}`}>      
-    <LightGallery
+    <div className={`flex flex-col gap-3 w-full max-w-full ${centered ? "mx-auto" : ""}`}>
+      <LightGallery
         onInit={(detail) => {
           lightboxRef.current = detail.instance;
         }}
@@ -232,140 +197,194 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
         ]}
       />
 
-        <div className="flex flex-col min-w- w-full overflow-hidden rounded-2xl">
-          {/* Clickable Main view triggers lightGallery (unless the click follows a swipe) */}
-        <div
-          ref={mainImageRef}
-          onClick={() => {
-            if (justDraggedRef.current) return;
+      {/* Main Hero Stage (16:9 Evercars style) */}
+      <div
+        ref={mainImageRef}
+        onClick={() => {
+          if (justDraggedRef.current) return;
+          lightboxRef.current?.openGallery(activeIndex);
+        }}
+        className="group relative w-full min-w-0 max-w-full overflow-hidden rounded-[20px] bg-[#F5F5F6] cursor-zoom-in aspect-[16/10] sm:aspect-[16/9] touch-pan-y"
+      >
+        {wasViewedBeforeCurrentVisit(inventoryId) && (
+          <RecentlyViewedTag variant="overlay" />
+        )}
+
+        {isSold && (
+          <div className="absolute top-3.5 left-3.5 z-20 bg-red-600 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-md uppercase tracking-wide">
+            Sold
+          </div>
+        )}
+
+        {/* Floating Fullscreen Button (Top-Right, Evercars style) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
             lightboxRef.current?.openGallery(activeIndex);
           }}
-          className="relative w-full min-w-0 max-w-full flex-1 overflow-hidden rounded-2xl bg-gray-100 shadow-sm cursor-zoom-in aspect-[4/3] touch-pan-y"        >
-          {wasViewedBeforeCurrentVisit(inventoryId) && (
-            <RecentlyViewedTag variant="overlay" />
-          )}
+          aria-label="Open full screen gallery"
+          className="absolute top-3.5 right-3.5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-transform hover:scale-105 hover:bg-white"
+        >
+          <Maximize2 className="h-4 w-4" strokeWidth={2} />
+        </button>
 
-          {isSold && (
-            <div className="absolute top-4 right-4 z-20 bg-red-600 text-white text-sm font-bold px-4 py-2 rounded-md shadow-lg uppercase">
-              Sold
-            </div>
-          )}
+        {/* Subtle Photo Counter on Mobile */}
+        {images.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              lightboxRef.current?.openGallery(activeIndex);
+            }}
+            className="sm:hidden absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-medium text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-sm"
+          >
+            <Camera className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>
+              {activeIndex + 1} / {images.length}
+            </span>
+          </button>
+        )}
 
-          {/* Animating the main image swap smoothly + swipe-to-change on touch devices */}
-          <div className="absolute inset-0 w-full h-full overflow-hidden">
-            <AnimatePresence initial={false} custom={direction}>
-              <motion.div
-                key={activeIndex}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{
-                  x: { type: "spring", stiffness: 260, damping: 28 },
-                  opacity: { duration: 0.25, ease: "easeInOut" }
-                }}
-                className="absolute inset-0 w-full h-full"
-                drag={images.length > 1 ? "x" : false}
-                dragElastic={0.7}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragMomentum={false}
-                onDragStart={() => {
-                  isDraggingRef.current = true;
-                }}
-                onDragEnd={handleDragEnd}
-              >
-                <Image
-                  src={
-                    failedIndices.has(activeIndex)
-                      ? fallbackPlaceholder
-                      : images[activeIndex] || fallbackPlaceholder
-                  }
-                  alt={`${title} - Image ${activeIndex + 1}`}
-                  fill
-                  priority
-                  draggable={false}
-                  onError={() => handleImageError(activeIndex)}
-                  className={`object-cover  pointer-events-none ${isSold ? "grayscale opacity-90" : ""}`}
-                />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        {/* Main Image with smooth slide + swipe */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden">
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.div
+              key={activeIndex}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { type: "spring", stiffness: 260, damping: 28 },
+                opacity: { duration: 0.22, ease: "easeInOut" },
+              }}
+              className="absolute inset-0 w-full h-full"
+              drag={images.length > 1 ? "x" : false}
+              dragElastic={0.7}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragMomentum={false}
+              onDragStart={() => {
+                isDraggingRef.current = true;
+              }}
+              onDragEnd={handleDragEnd}
+            >
+              <Image
+                src={
+                  failedIndices.has(activeIndex)
+                    ? fallbackPlaceholder
+                    : images[activeIndex] || fallbackPlaceholder
+                }
+                alt={`${title} - Image ${activeIndex + 1}`}
+                fill
+                priority
+                draggable={false}
+                onError={() => handleImageError(activeIndex)}
+                className={`object-cover pointer-events-none ${isSold ? "grayscale opacity-90" : ""}`}
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-          {images.length > 1 && (
+        {/* Minimal Prev/Next Controls */}
+        {images.length > 1 && (
+          <>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 goTo(activeIndex - 1);
               }}
-              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 cursor-pointer bg-white/60 hover:bg-white active:bg-white rounded-full p-1 shadow-xl z-10"
+              aria-label="Previous photo"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.12)] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:bg-white hover:scale-105"
             >
-              <ChevronLeft className="w-7 h-7 sm:w-9 sm:h-9 text-gray-500/60" strokeWidth={3} />
+              <ChevronLeft className="w-4 h-4" strokeWidth={2.2} />
             </button>
-          )}
-
-          {images.length > 1 && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 goTo(activeIndex + 1);
               }}
-              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 cursor-pointer bg-white/60 hover:bg-white active:bg-white rounded-full p-1 shadow-xl z-10"
+              aria-label="Next photo"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.12)] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:bg-white hover:scale-105"
             >
-              <ChevronRight className="w-7 h-7 sm:w-9 sm:h-9 text-gray-500/60" strokeWidth={3} />
+              <ChevronRight className="w-4 h-4" strokeWidth={2.2} />
             </button>
-          )}
-        </div>
+          </>
+        )}
+      </div>
 
-        {/* Mobile Thumbnail strip */}
-        {images.length > 1 && (
-          <div className="md:hidden mt-2 w-full">
-            <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              {images.map((img, idx) => (
+      {/* Desktop 3-Column Thumbnail Strip Underneath (Evercars style) */}
+      {previewIndices.length > 0 && (
+        <div className="hidden sm:grid grid-cols-3 gap-3 w-full">
+          {previewIndices.map((imgIdx, pos) => {
+            const isLast = pos === previewIndices.length - 1;
+            const isActive = imgIdx === activeIndex;
+            return (
+              <div
+                key={imgIdx}
+                className="relative aspect-[3/2] w-full overflow-hidden rounded-[12px] bg-[#F5F5F6]"
+              >
                 <button
-                  key={idx}
                   type="button"
-                  onClick={() => goTo(idx)}
-                  className={`flex-shrink-0 w-[80px] h-[60px] rounded-lg overflow-hidden border snap-start ${
-                    idx === activeIndex ? "border-transparent" : "border-gray-200"
+                  onClick={() => {
+                    if (isLast && images.length > 4) {
+                      lightboxRef.current?.openGallery(imgIdx);
+                    } else {
+                      goTo(imgIdx);
+                    }
+                  }}
+                  className={`block w-full h-full cursor-pointer overflow-hidden rounded-[12px] transition-all ${
+                    isActive ? "ring-2 ring-[#111111] ring-offset-1" : "hover:opacity-95"
                   }`}
                 >
                   <Image
                     src={
-                      failedIndices.has(idx)
+                      failedIndices.has(imgIdx)
                         ? fallbackPlaceholder
-                        : img || fallbackPlaceholder
+                        : images[imgIdx] || fallbackPlaceholder
                     }
-                    alt={`Thumbnail ${idx + 1}`}
-                    width={80}
-                    height={60}
-                    onError={() => handleImageError(idx)}
-                    className="w-full h-full object-cover"
+                    alt={`${title} - Preview ${imgIdx + 1}`}
+                    fill
+                    sizes="(max-width: 1024px) 33vw, 280px"
+                    onError={() => handleImageError(imgIdx)}
+                    className="object-cover"
                   />
                 </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
 
-      {/* Desktop Thumbnail Strip */}
-      {images.length > 1 ? (
-        <div
-          ref={desktopThumbsRef}
-          style={stripHeight ? { height: stripHeight } : undefined}
-          className="hidden md:flex flex-col overflow-y-auto w-[165px] 2xl:w-[200px] pr-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {images.map((img, idx) => (
+                {isLast && images.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      lightboxRef.current?.openGallery(0);
+                    }}
+                    className="absolute bottom-3 right-3 z-10 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.14)] transition-transform hover:scale-[1.03]"
+                  >
+                    <Camera className="h-4 w-4" strokeWidth={1.8} />
+                    <span>{images.length} photos</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Mobile Scrollable Thumbnail Strip */}
+      {images.length > 1 && (
+        <div className="sm:hidden flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {images.slice(0, 12).map((img, idx) => (
             <button
               key={idx}
-              ref={(el) => { thumbRefs.current[idx] = el; }}
               type="button"
               onClick={() => goTo(idx)}
-              className={`w-full aspect-[4/3] flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border-2 mb-1 transition-all duration-200 ${
-                idx === activeIndex ? "border-transparent" : "border-transparent"
+              className={`relative flex-shrink-0 w-[84px] aspect-[3/2] rounded-[10px] overflow-hidden snap-start transition-all ${
+                idx === activeIndex
+                  ? "ring-2 ring-[#111111]"
+                  : "opacity-80 hover:opacity-100"
               }`}
             >
               <Image
@@ -375,28 +394,15 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
                     : img || fallbackPlaceholder
                 }
                 alt={`Thumbnail ${idx + 1}`}
-                width={155}
-                height={125}
+                fill
+                sizes="84px"
                 onError={() => handleImageError(idx)}
-                className="w-full h-full object-cover rounded-md"
+                className="object-cover"
               />
             </button>
           ))}
         </div>
-      ) : <div className="hidden md:block w-[165px] 2xl:w-[200px]">
-          <Image
-            src={
-              failedIndices.has(0)
-                ? fallbackPlaceholder
-                : images[0] || fallbackPlaceholder
-            }
-            alt={`Thumbnail`}
-            width={168}
-            height={136}
-            onError={() => handleImageError(0)}
-            className="w-full object-cover rounded-lg cursor-pointer"
-          />
-        </div>}
+      )}
     </div>
   );
 };

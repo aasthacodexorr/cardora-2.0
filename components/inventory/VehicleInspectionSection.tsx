@@ -136,115 +136,115 @@ export default function VehicleInspectionSection({
   return (
     <section
       aria-labelledby="inspection-section-heading"
-      className="w-full mt-10 lg:mt-12 font-sans"
+      className="w-full font-sans"
     >
-      {/* Top Centered Header */}
-      <div className="text-start mx-auto mb-6">
+      <div className="flex flex-col gap-6">
         <h2
           id="inspection-section-heading"
-          className="text-[22px] font-semibold text-black"
+          className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111] leading-tight"
         >
-          150-Point Inspection
+          Inspection and history
         </h2>
-        <p className="mt-2 text-[14px] font-normal text-[#64748b] leading-relaxed">
-          This vehicle has been carefully inspected and reconditioned to ensure
-          it meets our high safety and performance standards.
-        </p>
-      </div>
 
-      {/* Stacked Cards */}
-      <div className="flex flex-col gap-3.5 w-full">
-        {/* Card 1: Certified Banner */}
-        <div className="flex items-center gap-4 border border-gray-200 rounded-xl bg-white px-5 py-4">
-          <div className="w-11 h-11 rounded-full bg-brand/20 flex items-center justify-center shrink-0">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="w-5 h-5 text-brand"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.6" />
-              <path
-                d="M7.5 13.5 9 10a1.5 1.5 0 0 1 1.4-.9h3.2a1.5 1.5 0 0 1 1.4.9l1.5 3.5v2.2h-1.3v-.9H8.8v.9H7.5v-2.2Z"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M10.2 7.2 12 5.8l1.8 1.4"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <div>
-            <h3 className="text-[16px] font-semibold text-[#0f172a] leading-snug">
-              {dealershipName} Certified
-            </h3>
-            <p className="text-[14px] font-normal text-[#64748b] mt-0.5">
-              This vehicle passed our 150-point inspection.
-            </p>
-          </div>
-        </div>
+        {/* Evercars 2-Column Inspection & History Split */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+          {/* Left Column: Expert 150-point inspection */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between gap-3 pb-4">
+              <h3 className="text-[15px] font-semibold text-[#111111]">
+                Expert 150-point inspection
+              </h3>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand shrink-0">
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-white">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+                {dealershipName} Certified
+              </span>
+            </div>
 
-        {/* Card 2: Inspection Checklist */}
-        <div className="border border-gray-200 rounded-xl bg-white px-5 py-4">
-          <ul className="space-y-3">
-            {INSPECTION_ROWS.map((row) => (
-              <li
-                key={row.label}
-                className="flex items-center justify-between gap-4 text-[14px] font-normal"
+            <ul className="divide-y divide-[#EDEDED] border-t border-b border-[#EDEDED]">
+              {INSPECTION_ROWS.filter((row) => row.label !== "History").map((row) => (
+                <li
+                  key={row.label}
+                  className="flex items-center justify-between gap-4 py-3 text-[14px]"
+                >
+                  <span className="text-[#4B5563]">{row.label}</span>
+                  <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                    {row.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => setIsDrawerOpen(true)}
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
               >
-                <span className="text-[#475569] text-[14px]">{row.label}</span>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0f172a]">
-                  <Check className="w-4 h-4 text-[#16a34a] shrink-0" strokeWidth={2.4} />
-                  {row.status}
+                Inspection report
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Vehicle history (CARFAX) */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between gap-3 pb-4">
+              <h3 className="text-[15px] font-semibold text-[#111111]">
+                Vehicle history
+              </h3>
+              <Image
+                src="https://cdn.carfax.ca/vehicle-history/images/1.0.0/carfax-canada.svg"
+                alt="CARFAX Canada"
+                className="h-5 w-auto"
+                width={90}
+                height={20}
+              />
+            </div>
+
+            <ul className="divide-y divide-[#EDEDED] border-t border-b border-[#EDEDED]">
+              <li className="flex items-center justify-between gap-4 py-3 text-[14px]">
+                <span className="text-[#4B5563]">No Accidents</span>
+                <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                  Passed
                 </span>
               </li>
-            ))}
-          </ul>
+              <li className="flex items-center justify-between gap-4 py-3 text-[14px]">
+                <span className="text-[#4B5563]">1 previous owner</span>
+                <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                  Passed
+                </span>
+              </li>
+              <li className="flex items-center justify-between gap-4 py-3 text-[14px]">
+                <span className="text-[#4B5563]">VIN verification</span>
+                <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                  Passed
+                </span>
+              </li>
+            </ul>
 
-          <div className="border-t border-gray-200 my-4" />
-
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline cursor-pointer"
-          >
-            <span>View complete 150-point inspection</span>
-          </button>
-        </div>
-
-        {/* Card 3: CARFAX Vehicle History Report */}
-        {reportUrl && (
-          <div className="flex items-center justify-between gap-4 border border-gray-200 rounded-xl bg-white px-5 py-4">
-            <Image src="https://cdn.carfax.ca/vehicle-history/images/1.0.0/carfax-canada.svg" alt="CARFAX" className="w-36 h-auto" width={64} height={24} />
-            <a
-              href={reportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline"
-            >
-              <span>View Report</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-3.5 h-3.5"
-                aria-hidden="true"
-              >
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-            </a>
+            <div className="mt-4">
+              {reportUrl ? (
+                <a
+                  href={reportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+                >
+                  <span>CARFAX report</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsDrawerOpen(true)}
+                  className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+                >
+                  View history details
+                </button>
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Right Side Drawer for Complete 150-Point Inspection */}
