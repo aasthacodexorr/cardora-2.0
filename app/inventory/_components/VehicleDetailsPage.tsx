@@ -400,13 +400,13 @@
                         </div>
 
                         {/* Finance Calculator */}
-                        <div className="mt-8 w-full">
+                        {/* <div className="mt-8 w-full">
                             <FinanceCalculator
                                 vehiclePrice={getEffectivePrice(vehicle.price, vehicle.special_price) ?? undefined}
                                 inventoryId={id}
                                 vehicle={vehicle}
                             />
-                        </div>
+                        </div> */}
                     </div>
                 </section>
 
