@@ -349,3 +349,27 @@ html:not(.is-returning-visitor) .hero-headline-returning {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Smooth horizontal marquee for sell/trade customer reviews */
+@keyframes sell-reviews-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-sell-reviews-marquee {
+  animation: sell-reviews-marquee 42s linear infinite;
+}
+
+.animate-sell-reviews-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sell-reviews-marquee {
+    animation: none !important;
+  }
+}
