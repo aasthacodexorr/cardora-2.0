@@ -269,26 +269,15 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                   )}
 
 
-                  <div
-                    className={`flex gap-3 ${hasPriceDrop
-                        ? "items-start justify-start"
-                        : !hasBiweeklyPayment
-                          ? "items-start justify-start"
-                          : "items-center justify-start"
-                      }`}
-                  >
+                  <div className="flex flex-col items-start justify-start">
                     {/* Price and HST Section */}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                        <div className="flex  items-center gap-x-1 gap-y-1">
+                        <div className="flex items-center gap-x-1 gap-y-1">
                           <PriceDrop
                             price={vehicle?.price}
                             specialPrice={vehicle?.special_price}
-                            className={`font-bold leading-none text-price-black ${
-                              hasBiweeklyPayment
-                                ? "text-[17px] sm:text-[20px]"
-                                : "text-[26px] sm:text-[30px]"
-                            }`}
+                            className="text-[26px] sm:text-[30px] font-bold leading-none text-price-black"
                             showArrow={true}
                           />
 
@@ -350,10 +339,10 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                         + HST &amp; licensing
                       </div>
 
-                      {/* Biweekly and Cash Down - Below Price when Price Drop Exists */}
-                      {hasPriceDrop && hasBiweeklyPayment && (
-                        <div className="mt-2 pt-1">
-                          <p className="text-[18px] font-semibold mt-1 leading-tight text-price-black">
+                      {/* Biweekly and Cash Down - Stacked below price & HST */}
+                      {hasBiweeklyPayment && (
+                        <div className="mt-4">
+                          <p className="text-[26px] sm:text-[30px] font-bold leading-tight text-price-black">
                             Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
                               minimumFractionDigits: 0,
                               maximumFractionDigits: 0,
@@ -364,46 +353,13 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                           </p>
 
                           {Number.isFinite(downPayment) && downPayment >= 0 && (
-                            <p className="mt-0 text-[15px] font-medium text-gray-900">
+                            <p className="mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
                               {formatCashDown(downPayment)} cash down
                             </p>
                           )}
                         </div>
                       )}
                     </div>
-
-
-                    {!hasPriceDrop && hasBiweeklyPayment && (
-                      <div className="flex shrink-0 flex-col items-center justify-center gap-1">
-                        <span className="h-3.5 w-px bg-gray-300" />
-
-                        <span className="text-sm leading-none text-gray-500">or</span>
-
-                        <span className="h-3.5 w-px bg-gray-300" />
-                      </div>
-                    )}
-
-
-                    {/* Biweekly and Cash Down - Beside Price when NO Price Drop */}
-                    {!hasPriceDrop && hasBiweeklyPayment && (
-                      <div className="">
-                          <p className="text-[14px] sm:text-[18px] mt-1 lg:mt-0 font-bold leading-tight text-price-black">
-                            Est. ${(biweeklyPayment!).toLocaleString("en-CA", {
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0,
-                            })}
-                            <span className="text-gray-900">
-                              /{paymentFrequency.label}
-                            </span>
-                          </p>
-
-                        {Number.isFinite(downPayment) && downPayment >= 0 && (
-                          <p className=" mt-2 lg:mt-1 text-[14px] sm:text-[15px] font-medium text-gray-900">
-                            {formatCashDown(downPayment)} cash down
-                          </p>
-                        )}
-                      </div>
-                    )}
                   </div>
 
                 </div>
