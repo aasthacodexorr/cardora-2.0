@@ -284,7 +284,11 @@ export const PriceAndCTA = ({ vehicle }: any) => {
                           <PriceDrop
                             price={vehicle?.price}
                             specialPrice={vehicle?.special_price}
-                            className="text-[17px] sm:text-[20px] font-bold leading-none text-price-black"
+                            className={`font-bold leading-none text-price-black ${
+                              hasBiweeklyPayment
+                                ? "text-[17px] sm:text-[20px]"
+                                : "text-[26px] sm:text-[30px]"
+                            }`}
                             showArrow={true}
                           />
 
