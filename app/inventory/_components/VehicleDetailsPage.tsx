@@ -325,29 +325,29 @@
                                     <VDPFinancingSection vehicle={vehicle} />
                                 </div>
 
-                                {/* 9. Trade in your car (Evercars mint-glow horizontal banner) */}
+                                {/* 9. Trade in your car (Evercars mint-glow banner, centered on mobile) */}
                                 <div className="w-full -mt-20 lg:-mt-10">
                                     <div
-                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-[20px] p-5 sm:p-6 w-full box-border font-sans"
+                                        className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left justify-between gap-4 sm:gap-5 rounded-[20px] p-6 sm:p-6 w-full box-border font-sans"
                                         style={{
                                             background:
                                                 "radial-gradient(ellipse 65% 130% at 92% 110%, rgba(16, 185, 129, 0.28) 0%, rgba(110, 231, 183, 0.14) 42%, #F5F5F6 75%)",
                                         }}
                                     >
-                                        <div className="flex items-center gap-4 min-w-0">
-                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#111111] text-white">
-                                                <ArrowLeftRight className="h-4.5 w-4.5" strokeWidth={2} />
+                                        <div className="flex flex-col items-center sm:flex-row sm:items-center gap-3 sm:gap-4 min-w-0">
+                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#111111] text-white">
+                                                <ArrowLeftRight className="h-5 w-5" strokeWidth={2} />
                                             </div>
                                             <div className="min-w-0">
                                                 <h4 className="m-0 text-[16px] font-semibold text-[#111111] leading-snug">
                                                     Trade in your car
                                                 </h4>
-                                                <p className="m-0 mt-0.5 text-[13px] sm:text-[14px] text-[#4B5563] leading-snug">
+                                                <p className="m-0 mt-1 text-[13.5px] sm:text-[14px] text-[#4B5563] leading-snug max-w-[260px] sm:max-w-none">
                                                     Unlock the value of your old car. Get a quick quote today and upgrade to your dream car.
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="shrink-0 w-full sm:w-auto">
+                                        <div className="shrink-0 w-auto">
                                             <TradeInLink vehicleId={vehicle.id} variant="pill" />
                                         </div>
                                     </div>

@@ -180,7 +180,7 @@ export default function VehicleInspectionSection({
               <button
                 type="button"
                 onClick={() => setIsDrawerOpen(true)}
-                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+                className="inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
               >
                 Inspection report
               </button>
@@ -229,7 +229,7 @@ export default function VehicleInspectionSection({
                   href={reportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+                  className="inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-[#F3F4F6] px-4 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
                 >
                   <span>CARFAX report</span>
                 </a>

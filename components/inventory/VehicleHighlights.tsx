@@ -19,8 +19,8 @@ export default function VehicleHighlights({
         {
           id: "low-mileage",
           title: "Low KM Driven",
-          description: "(under 15,000 km)",
-          icon: <Gauge className="h-8 w-8 text-white" strokeWidth={2} />,
+          description: "under 15,000 km per year",
+          icon: <Gauge className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.9} />,
         };
 
   const highlights = [
@@ -28,19 +28,19 @@ export default function VehicleHighlights({
       id: "certified",
       title: `${dealershipName} Certified`,
       description: "150-point inspected",
-      icon: <ShieldCheck className="h-8 w-8 text-white" strokeWidth={2} />,
+      icon: <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.9} />,
     },
     {
       id: "no-accidents",
       title: "No accidents",
       description: "Reported by Carfax",
-      icon: <CarFront className="h-8 w-8 text-white" strokeWidth={2} />,
+      icon: <CarFront className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.9} />,
     },
     {
       id: "single-owner",
       title: "Single owner",
       description: "Only one previous owner",
-      icon: <UserCheck className="h-8 w-8 text-white" strokeWidth={2} />,
+      icon: <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.9} />,
     },
     fourthCard,
   ];
@@ -64,7 +64,7 @@ export default function VehicleHighlights({
               key={item.id}
               className="flex flex-col lg:justify-between gap-6 rounded-[18px] bg-[#F5F5F6] p-4 sm:p-5 min-w-0"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#111111] shrink-0">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-[10px] bg-[#111111] shrink-0">
                 {item.icon}
               </div>
               <div className="min-w-0">

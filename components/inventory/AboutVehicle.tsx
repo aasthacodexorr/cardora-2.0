@@ -273,13 +273,13 @@ const AboutVehicle = ({
           Vehicle specs
         </h2>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-0 gap-y-5">
           {specs.map((spec) => (
-            <div key={spec.key} className="flex items-start gap-2.5 min-w-0">
+            <div key={spec.key} className="flex items-start gap-2 min-w-0">
               <div className="mt-0.5 shrink-0">{spec.icon}</div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <p className={`text-[14px] sm:text-[15px] font-medium text-[#111111] leading-snug ${spec.copyable ? "break-all sm:break-normal" : "break-words"}`}>
+                  <p className={`text-[12px] sm:text-[15px] font-medium text-[#111111] leading-snug ${spec.copyable ? "whitespace-nowrap" : "break-words"}`}>
                     {spec.value}
                   </p>
                   {spec.copyable && (
@@ -311,7 +311,7 @@ const AboutVehicle = ({
             <button
               type="button"
               onClick={openSpecsModal}
-              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
             >
               View features and specs
             </button>

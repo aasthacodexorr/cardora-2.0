@@ -82,7 +82,7 @@ export default function VDPNextSteps() {
                       : "bg-[#F3F4F6] text-[#4B5563]"
                   }`}
                 >
-                  <Icon className="h-6 w-6" strokeWidth={1.9} />
+                  <Icon className="h-5 w-5" strokeWidth={1.9} />
                 </div>
                 <h3 className="mt-3 text-[14px] font-semibold text-[#111111] leading-snug">
                   {step.title}
@@ -96,23 +96,23 @@ export default function VDPNextSteps() {
         </div>
 
         {/* Mobile Vertical Timeline */}
-        <div className="sm:hidden flex flex-col gap-8 relative pl-1">
+        <div className="sm:hidden flex flex-col gap-6 relative pl-1">
           <div
             aria-hidden="true"
-            className="absolute top-4 bottom-4 left-[29px] w-px bg-[#E5E7EB]"
+            className="absolute top-4 bottom-4 left-[22px] w-px bg-[#E5E7EB]"
           />
           {STEPS.map((step) => {
             const Icon = step.icon;
             return (
-              <div key={step.id} className="relative flex items-center gap-4">
+              <div key={step.id} className="relative flex items-center gap-3.5">
                 <div
-                  className={`relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] ${
+                  className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${
                     step.active
                       ? "bg-[#111111] text-white"
                       : "bg-[#F3F4F6] text-[#4B5563]"
                   }`}
                 >
-                  <Icon className="h-8 w-8" strokeWidth={1.9} />
+                  <Icon className="h-5 w-5" strokeWidth={1.9} />
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-[16px] font-semibold text-[#111111] leading-snug">

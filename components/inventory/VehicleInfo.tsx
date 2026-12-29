@@ -469,7 +469,6 @@ export const VehicleHeader = ({ vehicle }: any) => {
     Number.isFinite(numericOdometer) && numericOdometer > 0
       ? `${numericOdometer.toLocaleString("en-CA")} km`
       : null;
-  const subtitleParts = [vehicle?.trim, formattedOdometer].filter(Boolean);
 
   return (
     <div className="relative rounded-t-2xl px-5 pt-5 pb-2 text-left w-full bg-white">
@@ -480,9 +479,15 @@ export const VehicleHeader = ({ vehicle }: any) => {
         {vehicle?.year} {vehicle?.make} {vehicle?.model}
       </h1>
 
-      {subtitleParts.length > 0 && (
-        <p className="text-[14px] sm:text-[15px] text-[#6B7280] mt-1 font-normal">
-          {subtitleParts.join(" · ")}
+      {vehicle?.trim && (
+        <p className="text-[14px] sm:text-[15px] text-[#6B7280] mt-1 font-normal leading-snug">
+          {vehicle.trim}
+        </p>
+      )}
+
+      {formattedOdometer && (
+        <p className="text-[14px] sm:text-[15px] text-[#6B7280] mt-0.5 font-normal leading-snug">
+          {formattedOdometer}
         </p>
       )}
     </div>
