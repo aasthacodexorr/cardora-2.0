@@ -268,7 +268,15 @@ export default function VehicleInspectionSection({
               className="relative z-10 w-full max-w-[560px] h-full bg-white shadow-2xl flex flex-col overflow-hidden font-sans"
             >
               {/* Top Close Bar */}
-              <div className="flex justify-end px-5 pt-4 pb-1 shrink-0">
+              <div className="flex items-center justify-between px-6 pt-5 pb-3 shrink-00">
+
+                <h2
+                  id="inspection-drawer-title"
+                  className="text-[22px] font-semibold text-[#0f172a] tracking-tight"
+                >
+                  150-point inspection checklist
+                </h2>
+
                 <button
                   type="button"
                   onClick={() => setIsDrawerOpen(false)}
@@ -281,18 +289,6 @@ export default function VehicleInspectionSection({
 
               {/* Scrollable Content */}
               <div className="flex-1 overflow-y-auto px-6 pb-10">
-                {/* Brand & Title */}
-                <div className="flex items-start mb-3">
-                 <Image src={"/cardora-logo.png"} alt="cardora" width={200} height={200} className="-ml-7"/>
-                </div>
-
-                <h2
-                  id="inspection-drawer-title"
-                  className="text-[22px] font-semibold text-[#0f172a] tracking-tight"
-                >
-                  150-point inspection checklist
-                </h2>
-
                 {/* Vehicle Metadata + Print Report */}
                 <div className="mt-5 mb-6 flex items-start justify-between gap-4 text-[14px] font-normal text-[#334155]">
                   <div className="space-y-1">

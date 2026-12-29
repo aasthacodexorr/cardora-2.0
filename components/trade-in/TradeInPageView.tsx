@@ -130,7 +130,7 @@ const PAID_STEPS = [
     id: "docs",
     title: "Send your docs",
     description:
-      "Send your requested docs so we can confirm ",
+      "Send your requested docs so we can confirm ownership and payment details.",
     image: couchOfferImg,
     alt: "Sellers uploading their vehicle documents from home",
     objectPosition: "object-[50%_18%]",
@@ -554,7 +554,7 @@ export default function TradeInPageView({
       {/* ─── 1. HERO SECTION ──────────────────────────────────────────────── */}
       <section
         id="trade-hero"
-        className="w-full pt-4 md:pt-6 pb-4 lg:pt-24 lg:pb-6"
+        className="w-full pt-10 md:pt-6 pb-4 lg:pt-32 lg:pb-6"
       >
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="relative w-full overflow-hidden rounded-[20px] sm:rounded-[24px] bg-neutral-900 min-h-[420px] sm:min-h-[500px] lg:h-[580px] flex flex-col justify-end p-6 sm:p-10 lg:p-14">
@@ -721,80 +721,109 @@ export default function TradeInPageView({
             How you get paid
           </h2>
 
-          <div className="mt-5 hidden md:block relative overflow-hidden rounded-[14px] bg-neutral-900 h-[400px] lg:h-[280px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeStep.id}
-                initial={{ opacity: 0.25, scale: 1.02 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.25 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={activeStep.image}
-                  alt={activeStep.alt}
-                  fill
-                  sizes="(max-width: 1380px) 100vw, 1380px"
-                  className={`object-cover ${activeStep.objectPosition}`}
-                />
-              </motion.div>
-            </AnimatePresence>
+          {/* Desktop: Evercars smooth morphing stacked cards over crossfading photo */}
+          <div className="mt-5 hidden md:flex relative overflow-hidden rounded-[24px] bg-neutral-100 h-[340px] lg:h-[340px] flex-col justify-end">
+            {/* Persistent stacked background photos for silky 800ms opacity crossfade */}
+            {PAID_STEPS.map((step, idx) => {
+              const isActive = idx === activePaidStep;
+              return (
+                <div
+                  key={step.id}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
+                    isActive ? "opacity-100 z-[1]" : "opacity-0 z-0"
+                  }`}
+                >
+                  <Image
+                    src={step.image}
+                    alt={step.alt}
+                    fill
+                    priority={idx === 0}
+                    sizes="(max-width: 1380px) 100vw, 1380px"
+                    className={`object-cover ${step.objectPosition}`}
+                  />
+                </div>
+              );
+            })}
 
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
-            />
-
-            <div className="absolute bottom-6 left-6 lg:bottom-8 lg:left-8 z-10 flex flex-col items-start gap-2.5 max-w-[410px]">
+            {/* Stacked bottom-left morphing cards */}
+            <ol
+              role="list"
+              className="relative z-10 flex flex-col items-start gap-2 max-w-lg px-6 py-6 md:px-10 md:py-10 m-0 list-none"
+            >
               {PAID_STEPS.map((step, idx) => {
                 const isActive = idx === activePaidStep;
-                if (isActive) {
-                  return (
-                    <motion.div
-                      key={step.id}
-                      layout
-                      className="w-full rounded-[14px] bg-white p-5 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.3)]"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                        </span>
-                        <h3 className="text-[18px] font-semibold text-neutral-950">
-                          {step.title}
-                        </h3>
-                      </div>
-                      <p className="mt-2 text-[15.5px] leading-relaxed text-neutral-600">
-                        {step.description}
-                      </p>
-                    </motion.div>
-                  );
-                }
-
                 return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => setActivePaidStep(idx)}
-                    className="inline-flex items-center gap-2.5 rounded-lg bg-white/95 hover:bg-white pl-2.5 pr-4 py-2 shadow-md transition-colors cursor-pointer"
-                  >
-                    <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                      <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                    </span>
-                    <span className="text-[15px] font-semibold text-neutral-950">
-                      {step.title}
-                    </span>
-                  </button>
+                  <li key={step.id} className="max-w-full">
+                    <button
+                      type="button"
+                      aria-expanded={isActive}
+                      aria-current={isActive ? "step" : undefined}
+                      onClick={() => setActivePaidStep(idx)}
+                      className={`group flex flex-col items-start text-left bg-white shadow-[0_18px_44px_-14px_rgba(0,0,0,0.18),0_6px_16px_-6px_rgba(0,0,0,0.12)] cursor-pointer transition-[padding,border-radius,background-color] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00af66] focus-visible:ring-offset-2 ${
+                        isActive
+                          ? "p-6 rounded-[24px]"
+                          : "pt-2 pr-5 pb-2 pl-2 rounded-[26px] hover:bg-neutral-50"
+                      }`}
+                    >
+                      {/* Title row with smoothly collapsing checkmark badge */}
+                      <span className="flex items-center">
+                        <span
+                          aria-hidden="true"
+                          className={`flex items-center overflow-hidden shrink-0 h-9 transition-[width,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
+                            isActive ? "w-0 opacity-0" : "w-12 opacity-100"
+                          }`}
+                        >
+                          <span
+                            className={`w-9 h-9 rounded-full bg-[#00af66] text-white flex items-center justify-center shrink-0 transition-opacity duration-[350ms] ease-[cubic-bezier(0,0,0.2,1)] motion-reduce:transition-none ${
+                              isActive ? "opacity-0 delay-0" : "opacity-100 delay-200"
+                            }`}
+                          >
+                            <Check className="w-4 h-4 stroke-[2.75]" />
+                          </span>
+                        </span>
+                        <span
+                          className={`flex items-center text-[16px] font-medium tracking-[-0.01em] leading-6 text-neutral-950 whitespace-nowrap transition-[min-height] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
+                            isActive ? "min-h-0" : "min-h-9"
+                          }`}
+                        >
+                          {step.title}
+                        </span>
+                      </span>
+
+                      {/* CSS Grid smooth expand/collapse body */}
+                      <span
+                        className={`grid transition-[grid-template-rows,width,margin-top] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
+                          isActive
+                            ? "grid-rows-[1fr] w-[280px] sm:w-[300px] mt-1.5"
+                            : "grid-rows-[0fr] w-0 mt-0"
+                        }`}
+                      >
+                        <span className="overflow-hidden block">
+                          <span
+                            className={`block w-[280px] sm:w-[300px] text-[15.5px] font-normal leading-[1.48] tracking-[-0.01em] text-neutral-600 text-balance transition-opacity motion-reduce:transition-none ${
+                              isActive
+                                ? "opacity-100 duration-[400ms] delay-200 ease-[cubic-bezier(0.3,1.4,0.5,1)]"
+                                : "opacity-0 duration-150 delay-0 ease-out"
+                            }`}
+                          >
+                            {step.description}
+                          </span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
 
+          {/* Mobile: Clean stacked photo cards */}
           <div className="mt-5 grid grid-cols-1 gap-4 md:hidden">
             {PAID_STEPS.map((step) => (
               <div
                 key={step.id}
-                className="relative overflow-hidden rounded-[14px] bg-neutral-900 aspect-[4/3.2] flex items-end p-3.5"
+                className="relative overflow-hidden rounded-[20px] bg-neutral-100 aspect-[4/3.2] flex items-end p-4"
               >
                 <Image
                   src={step.image}
@@ -803,20 +832,16 @@ export default function TradeInPageView({
                   sizes="100vw"
                   className={`object-cover ${step.objectPosition}`}
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
-                />
-                <div className="relative z-10 w-full rounded-[12px] bg-white p-4 shadow-lg">
+                <div className="relative z-10 w-full rounded-[20px] bg-white p-5 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.18),0_6px_16px_-6px_rgba(0,0,0,0.12)]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                      <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                    <span className="w-7 h-7 rounded-full bg-[#00af66] text-white flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 stroke-[2.75]" />
                     </span>
-                    <h3 className="text-[17px] font-semibold text-neutral-950">
+                    <h3 className="text-[16px] font-medium tracking-[-0.01em] text-neutral-950">
                       {step.title}
                     </h3>
                   </div>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-neutral-600">
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-neutral-600">
                     {step.description}
                   </p>
                 </div>

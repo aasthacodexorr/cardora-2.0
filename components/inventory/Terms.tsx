@@ -27,25 +27,25 @@ const Terms = ({ vehicle }: any) => {
             id: "safety-certification",
             title: "Optimum Safety Certification",
             description: "Complete inspection for your peace of mind",
-            icon: <ShieldCheck className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+            icon: <ShieldCheck className="h-8 w-8 text-white" strokeWidth={2} />,
         },
         {
             id: "warranty",
             title: "6-Month / 10,000 km Warranty",
             description: "Coverage when you need it most",
-            icon: <Award className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+            icon: <Award className="h-8 w-8 text-white" strokeWidth={2} />,
         },
         {
             id: "roadside",
             title: "24-Hour Roadside Assistance",
             description: "Help anytime, anywhere",
-            icon: <CarFront className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+            icon: <CarFront className="h-8 w-8 text-white" strokeWidth={2} />,
         },
         {
             id: "exchange",
             title: "10-Day Exchange Program",
             description: "Drive with confidence",
-            icon: <RefreshCw className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+            icon: <RefreshCw className="h-8 w-8 text-white" strokeWidth={2} />,
         },
     ];
 
@@ -87,7 +87,7 @@ const Terms = ({ vehicle }: any) => {
                                 key={item.id}
                                 className="flex flex-col gap-6 rounded-[18px] bg-[#F5F5F6] p-4 sm:p-5 min-w-0"
                             >
-                                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#E7F8EE] shrink-0">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] text-white bg-[#111111] shrink-0">
                                     {item.icon}
                                 </div>
                                 <div className="min-w-0">

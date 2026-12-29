@@ -281,7 +281,7 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
                 priority
                 draggable={false}
                 onError={() => handleImageError(activeIndex)}
-                className={`object-cover pointer-events-none ${isSold ? "grayscale opacity-90" : ""}`}
+                className={`object-cover object-[center_30%]  ${isSold ? "grayscale opacity-90" : ""}`}
               />
             </motion.div>
           </AnimatePresence>

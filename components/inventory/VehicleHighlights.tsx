@@ -16,17 +16,10 @@ export default function VehicleHighlights({
     numericOdo !== null && Number.isFinite(numericOdo) && numericOdo > 0 && numericOdo < 50000;
 
   const fourthCard =
-    numericOdo !== null && Number.isFinite(numericOdo) && numericOdo > 0
-      ? {
-          id: "odometer",
-          title: `${numericOdo.toLocaleString("en-CA")} km`,
-          description: isLowKm ? "Low KM driven" : "Odometer",
-          icon: <Gauge className="h-8 w-8 text-white" strokeWidth={2} />,
-        }
-      : {
+        {
           id: "low-mileage",
           title: "Low KM Driven",
-          description: "Quality verified",
+          description: "(under 15,000 km)",
           icon: <Gauge className="h-8 w-8 text-white" strokeWidth={2} />,
         };
 
