@@ -653,7 +653,7 @@ export default function TradeInPageView({
 
       {/* ─── 2. HOW IT WORKS ──────────────────────────────────────────────── */}
       <section className="w-full py-10 sm:py-12 lg:py-14">
-        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 pt-5">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             {howItWorksHeading}
           </h2>
@@ -1035,7 +1035,7 @@ export default function TradeInPageView({
 
       {/* ─── 7. FREQUENTLY ASKED QUESTIONS (no separators, no arrows) ─────── */}
       <section className="w-full py-10 sm:py-12 lg:py-14">
-        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:pt-5 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             {faqHeading}
           </h2>
