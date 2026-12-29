@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import Image from "next/image";
 import type { Vehicle } from "@/types/vehicle";
 
 interface VehicleDescriptionButtonProps {
@@ -84,8 +83,14 @@ export default function VehicleDescriptionButton({
               aria-labelledby="vehicle-description-drawer-title"
               className="relative z-10 w-full max-w-[560px] h-full bg-white shadow-2xl flex flex-col overflow-hidden font-sans"
             >
-              {/* Top Close Bar */}
-              <div className="flex justify-end px-5 pt-4 pb-1 shrink-0">
+              {/* Top Header Bar */}
+              <div className="flex items-center justify-between px-6 pt-5 pb-3 shrink-0">
+                <h2
+                  id="vehicle-description-drawer-title"
+                  className="text-[22px] font-semibold text-[#0f172a] tracking-tight"
+                >
+                  Vehicle Description
+                </h2>
                 <button
                   type="button"
                   onClick={() => setIsDrawerOpen(false)}
@@ -98,26 +103,8 @@ export default function VehicleDescriptionButton({
 
               {/* Scrollable Content */}
               <div className="flex-1 overflow-y-auto px-6 pb-10">
-                {/* Brand & Title */}
-                <div className="flex items-start mb-3">
-                  <Image
-                    src="/cardora-logo.png"
-                    alt="cardora"
-                    width={200}
-                    height={200}
-                    className="-ml-7"
-                  />
-                </div>
-
-                <h2
-                  id="vehicle-description-drawer-title"
-                  className="text-[22px] font-semibold text-[#0f172a] tracking-tight"
-                >
-                  Vehicle Description
-                </h2>
-
                 {/* Vehicle Metadata */}
-                <div className="mt-4 mb-6 space-y-1 text-[14px] font-normal text-[#334155] pb-5 border-b border-gray-200">
+                <div className="mb-6 space-y-1 text-[14px] font-normal text-[#334155] pb-5 border-b border-gray-200">
                   {vehicleName && (
                     <p className="font-semibold text-[#0f172a] text-[16px]">
                       {vehicleName}
