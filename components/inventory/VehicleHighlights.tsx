@@ -71,7 +71,7 @@ export default function VehicleHighlights({
               key={item.id}
               className="flex flex-col lg:justify-between gap-6 rounded-[18px] bg-[#F5F5F6] p-4 sm:p-5 min-w-0"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-brand shrink-0">
+              <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#111111] shrink-0">
                 {item.icon}
               </div>
               <div className="min-w-0">
