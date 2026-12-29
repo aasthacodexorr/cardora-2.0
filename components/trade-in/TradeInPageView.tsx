@@ -9,7 +9,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Car, Check, Star, Tag, Truck, X } from "lucide-react";
+import { ArrowRight, Check, Star, Tag, Truck, X } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -612,15 +612,13 @@ export default function TradeInPageView({
 
               {/* Trust Badges Row */}
               <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-3.5">
-                <div className="inline-flex items-center gap-3 rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
-                  <Car className="h-7 w-7 sm:h-8 sm:w-8 text-[#00c975] shrink-0" strokeWidth={1.9} />
-                  <span className="h-8 w-px bg-white/30" aria-hidden="true" />
+                <div className="inline-flex items-center rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
                   <div className="flex flex-col leading-tight">
                     <span className="text-[16px] sm:text-[19px] font-bold text-white tabular-nums">
                       Over 70,000+
                     </span>
                     <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
-                      Cars Purchased
+                      cars purchased
                     </span>
                   </div>
                 </div>
@@ -654,7 +652,7 @@ export default function TradeInPageView({
       </section>
 
       {/* ─── 2. HOW IT WORKS ──────────────────────────────────────────────── */}
-      <section className="w-full py-6 sm:py-8">
+      <section className="w-full py-10 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             {howItWorksHeading}
@@ -715,7 +713,7 @@ export default function TradeInPageView({
       </section>
 
       {/* ─── 3. HOW YOU GET PAID ──────────────────────────────────────────── */}
-      <section className="w-full py-6 sm:py-8">
+      <section className="w-full py-10 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             How you get paid
@@ -852,7 +850,7 @@ export default function TradeInPageView({
       </section>
 
       {/* ─── 4. CHOOSE PICKUP OR DROP-OFF ─────────────────────────────────── */}
-      <section className="w-full py-6 sm:py-8">
+      <section className="w-full py-10 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             Choose pickup or drop-off
@@ -885,7 +883,7 @@ export default function TradeInPageView({
       </section>
 
       {/* ─── 5. WHY SELL TO CARDORA ───────────────────────────────────────── */}
-      <section className="w-full py-6 sm:py-8">
+      <section className="w-full py-10 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950 max-w-[75%] md:max-w-none">
             Why sell your car to Cardora?
@@ -1036,7 +1034,7 @@ export default function TradeInPageView({
         )}
 
       {/* ─── 7. FREQUENTLY ASKED QUESTIONS (no separators, no arrows) ─────── */}
-      <section className="w-full py-6 sm:py-8">
+      <section className="w-full py-10 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] text-neutral-950">
             {faqHeading}
@@ -1087,7 +1085,7 @@ export default function TradeInPageView({
             </div>
           </div>
 
-          <div className="mt-4 mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-6 sm:px-7 sm:py-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4 sm:gap-6">
+          <div className="mt-6 sm:mt-8 mb-10 sm:mb-12 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-6 sm:px-7 sm:py-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4 sm:gap-6">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.28)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
@@ -1107,7 +1105,7 @@ export default function TradeInPageView({
             </div>
             <Link
               href="/contact-us"
-              className="relative z-10 w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center shrink-0 h-11 px-6 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-[14.5px] font-semibold transition-colors"
+              className="relative z-10 sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center shrink-0 h-11 px-6 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-[14.5px] font-semibold transition-colors"
             >
               Ask a question
             </Link>
