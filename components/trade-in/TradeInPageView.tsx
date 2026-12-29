@@ -1067,7 +1067,7 @@ export default function TradeInPageView({
             </div>
             <Link
               href="/contact-us"
-              className="relative z-10 w-full inline-flex items-center justify-center shrink-0 h-11 sm:h-12 px-7 rounded-lg  bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors self-center"
+              className="relative z-10 w-full lg:w-fit inline-flex items-center justify-center shrink-0 h-11 sm:h-12 px-7 rounded-lg  bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors self-center"
             >
               Ask a question
             </Link>
