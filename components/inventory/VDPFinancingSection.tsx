@@ -260,39 +260,28 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
           Pay cash
         </p>
 
-        <p className="mt-1.5 text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111111] leading-none">
+        <p className="mt-2.5 text-[32px] sm:text-[36px] font-bold tracking-tight text-[#111111] leading-none">
           {formatCurrency(cashTotal)}
         </p>
 
-        <p className="mt-2 text-[13px] font-normal text-[#6B7280]">
+        <p className="mt-2 text-[13.5px] font-normal text-[#64748B]">
           Plus taxes and licensing fee*
         </p>
 
-        <div className="mt-5 divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB] text-[14px]">
-          <div className="flex items-center justify-between py-2">
-            <span className="text-[#4B5563] flex items-center gap-2">
-              <Tag className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
-              Dealer fees
-            </span>
-            <span className="font-medium text-[#111111]">$0</span>
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <span className="text-[#4B5563] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
-              Hidden charges
-            </span>
-            <span className="font-medium text-[#111111]">$0</span>
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <span className="font-semibold text-[#111111] flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#111111]" strokeWidth={1.8} />
-              Cash price
-            </span>
-            <span className="font-semibold text-[#111111]">
-              {formatCurrency(cashTotal)}
-            </span>
-          </div>
-        </div>
+        <ul className="mt-5 space-y-3 text-[14.5px] font-normal text-[#111111]">
+          <li className="flex items-center gap-2.5">
+            <Tag className="h-[18px] w-[18px] shrink-0 text-[#00af66]" strokeWidth={1.9} />
+            <span>Zero dealer fees</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <ShieldCheck className="h-[18px] w-[18px] shrink-0 text-[#00af66]" strokeWidth={1.9} />
+            <span>Zero hidden charges</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Database className="h-[18px] w-[18px] shrink-0 text-[#00af66]" strokeWidth={1.9} />
+            <span>Zero surprises</span>
+          </li>
+        </ul>
       </div>
 
       <div className="mt-6">
@@ -358,8 +347,8 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
             </div>
           </>
         ) : (
-          /* Financing off: Always show Cash block only */
-          <div className="rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
+          /* Financing off: Compact Cash block only */
+          <div className="w-full md:max-w-[calc(50%-8px)] rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
             {cashColumn}
           </div>
         )}
