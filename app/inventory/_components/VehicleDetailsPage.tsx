@@ -53,6 +53,7 @@
     import StickyVehicleSidebar from "@/components/inventory/StickyVehicleSidebar";
     import VDPFinancingSection from "@/components/inventory/VDPFinancingSection";
     import VehicleHighlights from "@/components/inventory/VehicleHighlights";
+    import VehicleDescriptionButton from "@/components/inventory/VehicleDescriptionButton";
 
     // Force dynamic rendering — vehicle data changes frequently
     export const dynamic = "force-dynamic";
@@ -303,8 +304,8 @@
                                     />
                                 </div>
 
-                                {/* Essential Package on mobile (between Inspection and Reconditioning) */}
-                                <div className="w-full lg:hidden">
+                                {/* Essential Package (4 blocks after Inspection) */}
+                                <div className="w-full">
                                     <Terms vehicle={vehicle} />
                                 </div>
 
@@ -312,6 +313,12 @@
                                 <div className="w-full">
                                     <VehicleReconditioning vehicle={vehicle} />
                                 </div>
+
+                                {/* Vehicle Description button & right-side drawer */}
+                                <VehicleDescriptionButton
+                                    description={description}
+                                    vehicle={vehicle}
+                                />
 
                                 {/* 8. Cardora Transparent pricing (Bi weekly / cash) */}
                                 <div className="w-full">
@@ -374,16 +381,11 @@
                             {showSidebar && (
                                 <div className="hidden lg:block w-full lg:w-[450px] xl:w-[400px] 2xl:w-[520px] shrink-0 min-w-0">
                                     <StickyVehicleSidebar>
-                                        <div>
-                                            <div className="border border-gray-200 rounded-t-xl bg-white overflow-hidden">
-                                                <VehicleHeader vehicle={vehicle} />
-                                            </div>
-                                            <div className="border border-t-0 border-gray-200 rounded-b-xl bg-white overflow-hidden">
-                                                <PriceAndCTA vehicle={vehicle} />
-                                            </div>
+                                        <div className="border border-gray-200 rounded-2xl bg-white overflow-hidden">
+                                            <VehicleHeader vehicle={vehicle} />
+                                            <PriceAndCTA vehicle={vehicle} />
                                         </div>
                                         <AskAnythingCard vehicle={vehicle} vehicleUrl={vehicleUrl} />
-                                        <Terms vehicle={vehicle} />
                                     </StickyVehicleSidebar>
                                 </div>
                             )}
