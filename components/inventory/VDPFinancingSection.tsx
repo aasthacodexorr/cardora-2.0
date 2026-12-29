@@ -244,11 +244,10 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
       <div className="mt-6">
         <QueryParamLink
           href={`/finance?inventory_id=${inventoryId}`}
-          className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-lg border border-[#D1D5DB] bg-white px-6 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#F3F4F6]"
+          className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg bg-brand px-6 text-[14px] font-medium text-white transition-opacity hover:opacity-90"
         >
           Get pre-qualified
         </QueryParamLink>
-        
       </div>
     </div>
   );
@@ -288,7 +287,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
-          className="inline-flex h-10 w-full sm:w-auto cursor-pointer items-center justify-center rounded-lg bg-brand px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#262626]"
+          className="inline-flex h-11 w-full sm:w-auto cursor-pointer items-center justify-center rounded-lg bg-neutral-950 px-6 text-[14px] font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Request Info
         </button>
