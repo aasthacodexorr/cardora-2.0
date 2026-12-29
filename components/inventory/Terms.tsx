@@ -73,7 +73,7 @@ const Terms = ({ vehicle }: any) => {
                         <button
                             type="button"
                             onClick={() => setShowEssentialModal(true)}
-                            className="inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-1 rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB] shrink-0"
+                            className="inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB] shrink-0"
                         >
                             Learn More
                             <span className="text-sm leading-none">→</span>
