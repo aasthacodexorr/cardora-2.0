@@ -373,18 +373,18 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
         </div>
       )}
 
-      {/* Mobile Scrollable Thumbnail Strip */}
+      {/* Mobile Scrollable Thumbnail Strip (3 full thumbnails in view, border never clipped) */}
       {images.length > 1 && (
-        <div className="sm:hidden flex gap-2 overflow-x-auto snap-x snap-mandatory py-1 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="sm:hidden flex gap-2 overflow-x-auto snap-x snap-mandatory py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {images.slice(0, 12).map((img, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => goTo(idx)}
-              className={`relative flex-shrink-0 w-[114px] aspect-[3/2] rounded-[10px] overflow-hidden snap-start transition-all ${
+              className={`relative flex-shrink-0 w-[calc((100%-16px)/3)] aspect-[3/2] rounded-[10px] overflow-hidden snap-start transition-all border-2 ${
                 idx === activeIndex
-                  ? "ring-2 ring-[#111111]"
-                  : "opacity-80 hover:opacity-100"
+                  ? "border-[#111111] opacity-100"
+                  : "border-transparent opacity-80 hover:opacity-100"
               }`}
             >
               <Image
@@ -395,7 +395,7 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
                 }
                 alt={`Thumbnail ${idx + 1}`}
                 fill
-                sizes="84px"
+                sizes="33vw"
                 onError={() => handleImageError(idx)}
                 className="object-cover"
               />
