@@ -516,7 +516,7 @@ export const VehicleHeader = ({ vehicle }: any) => {
       <div className="absolute top-3 right-4 hidden lg:block">
         <VDPWishlistButton vehicle={vehicle} className="!p-2" />
       </div>
-      <h1 className="lg:pr-10 text-[24px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[#111111] leading-tight">
+      <h1 className="lg:pr-10 text-[20px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[#111111] leading-tight">
         {vehicle?.year} {vehicle?.make} {vehicle?.model}
       </h1>
 

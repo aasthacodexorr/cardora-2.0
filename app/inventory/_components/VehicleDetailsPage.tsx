@@ -254,7 +254,7 @@
                                 {/* Vehicle header on mobile */}
                                 <div className="flex justify-center w-full lg:hidden -mt-6">
                                     <div className="w-full space-y-5">
-                                        <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+                                        <div className="shadow-lg rounded-xl bg-white overflow-hidden">
                                             <VehicleHeader vehicle={vehicle} />
                                             <PriceAndCTA vehicle={vehicle} />
                                         </div>
@@ -381,7 +381,7 @@
                             {showSidebar && (
                                 <div className="hidden lg:block w-full lg:w-[450px] xl:w-[400px] 2xl:w-[520px] shrink-0 min-w-0">
                                     <StickyVehicleSidebar>
-                                        <div className="border border-gray-200 rounded-2xl bg-white overflow-hidden">
+                                        <div className="shadow-lg rounded-2xl bg-white overflow-hidden">
                                             <VehicleHeader vehicle={vehicle} />
                                             <PriceAndCTA vehicle={vehicle} />
                                         </div>
