@@ -9,7 +9,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Clock, Search, Sparkles, Star, Tag, Truck, X } from "lucide-react";
+import { ArrowRight, Car, Check, Star, Tag, Truck, X } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -26,6 +26,7 @@ import QueryParamIframe from "@/components/common/QueryParamIframe";
 import type { TradeInLocationPageConfig } from "@/lib/tradeInLocationPages";
 
 import googleLogo from "@/assets/brand/google.png";
+import uberLogo from "@/assets/brand/uber.png";
 import heroShowroomImg from "@/assets/cars/quality-3.png";
 import inspectionBayImg from "@/assets/cars/quality-2.png";
 import couchOfferImg from "@/assets/cards/skipDeal.png";
@@ -40,40 +41,49 @@ import homePickupImg from "@/assets/sell/cardora-home-pickup.jpg";
 
 /* ─── Inline Icons (compatible with lucide-react v1.21+) ─────────────────── */
 
-function DollarSignIcon({ className }: { className?: string }) {
+const TRADE_HERO_VIDEO = {
+  src: "https://phaeton.b-cdn.net/videos/web/quality_hero_v2_web.mp4",
+  poster: "https://phaeton.b-cdn.net/videos/web/quality_hero_v2_poster.jpg",
+};
+
+function GoogleGIcon({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <line x1="12" x2="12" y1="2" y2="22" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
     </svg>
   );
 }
 
-function UsersIcon({ className }: { className?: string }) {
+function DollarCircleIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
     >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 7v10" />
+      <path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2s1 1.7 2.8 2c1.8.3 2.8.8 2.8 2s-1.2 2-2.8 2c-1.4 0-2.5-.5-3-1.4" />
     </svg>
   );
 }
@@ -100,32 +110,20 @@ function MessageCircleIcon({ className }: { className?: string }) {
 
 const DEFAULT_STEPS = [
   {
-    title: "Find your car",
-    duration: "About 1 minute",
-    description:
-      "Enter your VIN or vehicle details to find the car you want to sell or trade.",
+    title: "Get your offer",
+    description: "Tell us about your car to begin.",
   },
   {
-    title: "Tell us about your car",
-    duration: "About 4 minutes",
-    description:
-      "Answer some quick questions about your car and its condition, and provide your details so we can contact you.",
+    title: "Choose a time",
+    description: "Book a pickup or drop-off time.",
   },
   {
-    title: "We'll send you an offer",
-    duration: "About 2 minutes",
-    description:
-      "If no additional information is required, you'll receive our offer for your car in one business day.",
-  },
-  {
-    title: "Get paid",
-    duration: "About 1 minute",
-    description:
-      "If you choose to accept our offer, you can book an inspection to confirm your car's condition and get paid.",
+    title: "You get paid",
+    description: "Choose cash or trade-in credit.",
   },
 ];
 
-const STEP_ICONS = [Search, Truck, Tag, DollarSignIcon];
+const STEP_ICONS = [Tag, Truck, DollarCircleIcon];
 
 const PAID_STEPS = [
   {
@@ -528,15 +526,7 @@ export default function TradeInPageView({
   const heroTitle = locationData?.hero.h1 ?? null;
   const howItWorksHeading =
     locationData?.howItWorks.heading ?? "How it works";
-  const steps = (locationData?.howItWorks.steps ?? DEFAULT_STEPS).map(
-    (step, idx) => ({
-      ...step,
-      duration:
-        "duration" in step && typeof step.duration === "string"
-          ? step.duration
-          : DEFAULT_STEPS[idx]?.duration ?? "Quick step",
-    })
-  );
+  const steps = (locationData?.howItWorks.steps ?? DEFAULT_STEPS).slice(0, 3);
   const faqHeading =
     locationData?.faq.heading ?? "Frequently asked questions";
   const faqs = locationData?.faq.items ?? DEFAULT_FAQS;
@@ -567,7 +557,8 @@ export default function TradeInPageView({
         className="w-full pt-4 md:pt-6 pb-4 lg:pt-24 lg:pb-6"
       >
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
-          <div className="relative w-full overflow-hidden rounded-[14px] bg-neutral-900 min-h-[380px] sm:min-h-[480px] lg:h-[580px] flex flex-col justify-between p-7 sm:p-11 lg:p-14">
+          <div className="relative w-full overflow-hidden rounded-[20px] sm:rounded-[24px] bg-neutral-900 min-h-[420px] sm:min-h-[500px] lg:h-[580px] flex flex-col justify-end p-6 sm:p-10 lg:p-14">
+            {/* Fallback image underneath video */}
             <Image
               src={heroShowroomImg}
               alt="Cardora specialist inspecting a vehicle in our modern showroom"
@@ -577,13 +568,28 @@ export default function TradeInPageView({
               className="object-cover object-center"
             />
 
+            {/* Background looping video */}
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={TRADE_HERO_VIDEO.poster}
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            >
+              <source src={TRADE_HERO_VIDEO.src} type="video/mp4" />
+            </video>
+
+            {/* Scrims for strong contrast at bottom-left */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent"
+              className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45"
+              className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10"
             />
 
             <motion.div
@@ -593,36 +599,57 @@ export default function TradeInPageView({
               className="relative z-10 max-w-2xl"
             >
               {heroTitle ? (
-                <h1 className="text-[36px] sm:text-[48px] lg:text-[62px] font-semibold tracking-[-0.03em] leading-[1.06] text-white drop-shadow-sm">
+                <h1 className="text-[36px] sm:text-[48px] lg:text-[62px] font-bold tracking-[-0.03em] leading-[1.06] text-white drop-shadow-sm">
                   {heroTitle}
                 </h1>
               ) : (
-                <h1 className="text-[38px] sm:text-[50px] lg:text-[64px] font-semibold tracking-[-0.03em] leading-[1.05] text-white drop-shadow-sm">
+                <h1 className="text-[38px] sm:text-[50px] lg:text-[64px] font-bold tracking-[-0.03em] leading-[1.05] text-white drop-shadow-sm">
                   Sell or trade
                   <br />
                   your car to Cardora
                 </h1>
               )}
-              <p className="mt-3 sm:mt-4 text-[16px] sm:text-[19px] text-white/90 max-w-lg leading-relaxed">
-                {locationData?.hero.subLine ??
-                  "Fast, seamless and secure. Get your offer in minutes."}
-              </p>
+
+              {/* Trust Badges Row */}
+              <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-3.5">
+                <div className="inline-flex items-center gap-3 rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
+                  <Car className="h-7 w-7 sm:h-8 sm:w-8 text-[#00c975] shrink-0" strokeWidth={1.9} />
+                  <span className="h-8 w-px bg-white/30" aria-hidden="true" />
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-[16px] sm:text-[19px] font-bold text-white tabular-nums">
+                      Over 70,000+
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
+                      Cars Purchased
+                    </span>
+                  </div>
+                </div>
+
+                <div className="inline-flex items-center gap-3 rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
+                  <GoogleGIcon className="h-7 w-7 sm:h-8 sm:w-8 shrink-0" />
+                  <span className="h-8 w-px bg-white/30" aria-hidden="true" />
+                  <div className="flex flex-col leading-tight">
+                    <span className="inline-flex items-center gap-1.5 text-[16px] sm:text-[19px] font-bold text-white tabular-nums">
+                      4.8
+                      <Star className="h-4 w-4 sm:h-[18px] sm:w-[18px] fill-[#FACC15] text-[#FACC15]" />
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
+                      Google Rating
+                    </span>
+                  </div>
+                </div>
+              </div>
 
               <button
                 type="button"
                 onClick={() => openOfferModal("vehicle")}
-                className="inline-flex items-center mt-8 justify-center h-13 sm:h-14 px-9 sm:px-10 rounded-lg bg-white hover:bg-neutral-100 text-neutral-950 text-[16px] font-semibold shadow-[0_16px_40px_-8px_rgba(0,0,0,0.4)] transition-all hover:scale-[1.02] cursor-pointer"
+                className="mt-5 sm:mt-6 inline-flex items-center justify-center gap-2.5 h-12 sm:h-14 px-8 sm:px-9 rounded-[12px] bg-[#00af66] hover:bg-[#059b5c] text-white text-[16px] sm:text-[17px] font-semibold shadow-[0_16px_40px_-8px_rgba(0,0,0,0.45)] transition-all hover:scale-[1.02] cursor-pointer"
               >
-                Get your offer
+                <span>Get Your Offer</span>
+                <ArrowRight className="h-5 w-5" />
               </button>
             </motion.div>
           </div>
-
-          {/* <div className="mt-4 flex justify-center">
-            <span className="inline-flex items-center rounded-lg px-3.5 py-1.5">
-              <GoogleRatingInline />
-            </span>
-          </div> */}
         </div>
       </section>
 
@@ -633,42 +660,57 @@ export default function TradeInPageView({
             {howItWorksHeading}
           </h2>
 
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
             {steps.map((step, index) => {
               const Icon = STEP_ICONS[index % STEP_ICONS.length];
               return (
-                <motion.div
+                <motion.article
                   key={step.title}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, margin: "-40px" }}
                   variants={fadeInUp}
                   transition={{ delay: index * 0.05 }}
-                  className="rounded-[14px] bg-[#F4F4F5] p-6 flex flex-col items-start justify-start gap-4"
+                  className="rounded-[14px] bg-[#F4F4F5] p-5 md:p-6 flex flex-row items-center gap-4 md:flex-col md:items-start md:min-h-[156px]"
                 >
-                  <div className="w-full flex items-center justify-between gap-3">
-                    <div className="w-11 h-11 rounded-lg bg-neutral-950 text-white flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-600">
-                      <Clock className="w-3.5 h-3.5 text-primary" />
-                      {step.duration}
-                    </span>
+                  <div className="w-11 h-11 rounded-[12px] bg-neutral-950 text-white flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
                   </div>
 
-                  <div className="w-full text-left">
-                    <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-neutral-950">
+                  <div className="w-full text-left md:mt-auto">
+                    <h3 className="text-[18px] sm:text-[19px] font-semibold tracking-[-0.01em] text-neutral-950 leading-snug">
                       {step.title}
                     </h3>
-                    <p className="mt-1.5 text-[15.5px] leading-relaxed text-neutral-600">
+                    <p className="mt-1 text-[14.5px] sm:text-[15.5px] leading-relaxed text-neutral-600">
                       {step.description}
                     </p>
                   </div>
-                </motion.div>
+                </motion.article>
               );
             })}
           </div>
 
+          {/* Uber Credit Banner */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            variants={fadeInUp}
+            className="mt-4 rounded-[14px] bg-[#F4F4F5] p-5 md:p-6 flex flex-col items-center gap-3 text-center md:flex-row md:gap-4 md:text-left"
+          >
+            <div className="w-11 h-11 rounded-[12px] bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.06)] p-1">
+              <Image
+                src={uberLogo}
+                alt="Uber"
+                width={40}
+                height={40}
+                className="w-full h-full object-contain scale-160"
+              />
+            </div>
+            <p className="text-[15.5px] sm:text-[16px] font-medium text-neutral-950 max-w-[230px] sm:max-w-full">
+              Get a $50 Uber credit to get home when you sell and drop off.
+            </p>
+          </motion.div>
         </div>
       </section>
 
@@ -939,33 +981,6 @@ export default function TradeInPageView({
             </div>
           </div>
 
-          <div className="mt-4 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-6 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.32)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
-            />
-            <div className="relative z-10 flex flex-col items-center sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <div className="w-12 h-12 rounded-lg bg-neutral-950 text-white flex items-center justify-center shrink-0">
-                <UsersIcon className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-[19px] font-semibold text-neutral-950">
-                  Sell with Cardora
-                </h3>
-                <p className="text-[13px] lg:text-[15.5px] lg:max-w-full max-w-[172px] text-neutral-600">
-                  We stay with you from your first offer through final paperwork
-                  and payoff.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => openOfferModal("vehicle")}
-              className="relative z-10 shrink-0 h-11 sm:h-12 px-7 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors cursor-pointer"
-            >
-              Get your offer
-            </button>
-          </div>
         </div>
       </section>
 
@@ -1047,27 +1062,27 @@ export default function TradeInPageView({
             </div>
           </div>
 
-          <div className="mt-4 mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="mt-4 mb-8 relative overflow-hidden rounded-[14px] bg-[#F4F4F5] p-6 sm:px-7 sm:py-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4 sm:gap-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.32)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
+              className="pointer-events-none absolute -bottom-24 -right-16 w-[380px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(0,175,102,0.28)_0%,rgba(0,175,102,0.08)_50%,transparent_75%)]"
             />
-            <div className="relative z-10 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-lg bg-neutral-950 text-white flex items-center justify-center shrink-0">
+            <div className="relative z-10 flex flex-col items-center sm:flex-row sm:items-center gap-3 sm:gap-4 min-w-0">
+              <div className="w-11 h-11 rounded-[12px] bg-neutral-950 text-white flex items-center justify-center shrink-0">
                 <MessageCircleIcon className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-[19px] font-semibold text-neutral-950">
+              <div className="min-w-0">
+                <h3 className="text-[17px] sm:text-[18px] font-semibold text-neutral-950 leading-snug">
                   Still have a question?
                 </h3>
-                <p className="text-[15.5px] text-neutral-600">
+                <p className="mt-0.5 text-[14.5px] sm:text-[15px] text-neutral-600 leading-snug">
                   One of our Cardora experts will get back to you.
                 </p>
               </div>
             </div>
             <Link
               href="/contact-us"
-              className="relative z-10 w-full lg:w-fit inline-flex items-center justify-center shrink-0 h-11 sm:h-12 px-7 rounded-lg  bg-neutral-950 hover:bg-neutral-800 text-white text-[15px] font-semibold transition-colors self-center"
+              className="relative z-10 w-full sm:w-auto sm:whitespace-nowrap inline-flex items-center justify-center shrink-0 h-11 px-6 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-[14.5px] font-semibold transition-colors"
             >
               Ask a question
             </Link>
