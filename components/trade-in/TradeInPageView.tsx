@@ -41,11 +41,6 @@ import homePickupImg from "@/assets/sell/cardora-home-pickup.jpg";
 
 /* ─── Inline Icons (compatible with lucide-react v1.21+) ─────────────────── */
 
-const TRADE_HERO_VIDEO = {
-  src: "https://phaeton.b-cdn.net/videos/web/quality_hero_v2_web.mp4",
-  poster: "https://phaeton.b-cdn.net/videos/web/quality_hero_v2_poster.jpg",
-};
-
 function GoogleGIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
@@ -558,7 +553,7 @@ export default function TradeInPageView({
       >
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="relative w-full overflow-hidden rounded-[20px] sm:rounded-[24px] bg-neutral-900 min-h-[420px] sm:min-h-[500px] lg:h-[580px] flex flex-col justify-end p-6 sm:p-10 lg:p-14">
-            {/* Fallback image underneath video */}
+            {/* Static hero background image */}
             <Image
               src={heroShowroomImg}
               alt="Cardora specialist inspecting a vehicle in our modern showroom"
@@ -567,20 +562,6 @@ export default function TradeInPageView({
               sizes="(max-width: 1380px) 100vw, 1380px"
               className="object-cover object-center"
             />
-
-            {/* Background looping video */}
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster={TRADE_HERO_VIDEO.poster}
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            >
-              <source src={TRADE_HERO_VIDEO.src} type="video/mp4" />
-            </video>
 
             {/* Scrims for strong contrast at bottom-left */}
             <div
