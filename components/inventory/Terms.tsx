@@ -71,13 +71,15 @@ const Terms = ({ vehicle }: any) => {
                         </div>
 
                         <button
-                            type="button"
-                            onClick={() => setShowEssentialModal(true)}
-                            className="inline-flex h-12 w-fit cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#F3F4F6] px-4 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB] shrink-0"
-                        >
-                            Learn More
-                            <span className="text-lg leading-none">→</span>
-                        </button>
+    type="button"
+    onClick={() => setShowEssentialModal(true)}
+    className="inline-flex h-12 w-fit shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#F3F4F6] px-4 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+>
+    <span>Learn More</span>
+    <span className="relative -top-[1px] inline-block text-[16px] leading-none">
+        →
+    </span>
+</button>
                     </div>
 
                     {/* 4 Evercars-style blocks */}
