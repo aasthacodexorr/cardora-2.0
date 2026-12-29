@@ -57,7 +57,7 @@ export default function VehicleDescriptionButton({
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
+          className="inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB]"
         >
           Vehicle Description
         </button>
