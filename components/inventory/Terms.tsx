@@ -1,9 +1,7 @@
 
 "use client";
 
-import { useAppConfig } from "@/app/providers";
-import { fallbackValue, defaultAppConfig } from "@/lib/appConfig";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import {
     ShieldCheck,
     Award,
@@ -22,195 +20,89 @@ import {
 import { createPortal } from "react-dom";
 
 const Terms = ({ vehicle }: any) => {
-    const appConfig = useAppConfig();
-    const defaultD = defaultAppConfig.dealership;
     const [showEssentialModal, setShowEssentialModal] = useState(false);
 
-    const safeD = {
-        dealership_name: fallbackValue(
-            appConfig.dealership.dealership_name,
-            defaultD.dealership_name
-        ),
-        city_1: fallbackValue(
-            appConfig.dealership.city_1,
-            defaultD.city_1
-        ),
-    };
-
-    const [showTermsTooltip, setShowTermsTooltip] = useState(false);
-    const termsTooltipRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                termsTooltipRef.current &&
-                !termsTooltipRef.current.contains(event.target as Node)
-            ) {
-                setShowTermsTooltip(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+    const essentialBlocks = [
+        {
+            id: "safety-certification",
+            title: "Optimum Safety Certification",
+            description: "Complete inspection for your peace of mind",
+            icon: <ShieldCheck className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+        },
+        {
+            id: "warranty",
+            title: "6-Month / 10,000 km Warranty",
+            description: "Coverage when you need it most",
+            icon: <Award className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+        },
+        {
+            id: "roadside",
+            title: "24-Hour Roadside Assistance",
+            description: "Help anytime, anywhere",
+            icon: <CarFront className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+        },
+        {
+            id: "exchange",
+            title: "10-Day Exchange Program",
+            description: "Drive with confidence",
+            icon: <RefreshCw className="h-8 w-8 text-[#00A651]" strokeWidth={2} />,
+        },
+    ];
 
     return (
         <>
-            <div className="w-full font-sans mt-0 sm:mt-6 lg:mt-0">
-
-                {/* Main Container Card */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-3 sm:p-4 lg:p-5 text-gray-800">
-
-                    {/* Essential Package */}
-                    <div className="">
-
-                        {/* Heading */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-2 sm:gap-3 mb-5">
-                            <ShieldCheck
-                                size={66}
-                                strokeWidth={1.8}
-                                className="text-[#00A651] shrink-0 w-12 h-12 sm:w-14 sm:h-14 lg:w-[66px] lg:h-[66px]"
-                            />
-
-                            <div className="hidden sm:block w-px h-8 sm:h-9 bg-gray-200 shrink-0" />
-
-                            <div className="min-w-0">
-                                <h3 className="text-[22px] sm:text-[25px] lg:text-[30px] font-extrabold tracking-tight text-[#10213A] leading-tight">
-                                    <span className="text-[#00A651]">Essential</span> Package
-                                </h3>
-
-                                <p className="text-[12px] sm:text-[14px] lg:text-[16px] text-[#526071] mt-0.5 leading-snug">
-                                    Added protection, confidence, and value.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Package Features */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex w-10 h-10 lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
-                                    <ShieldCheck size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">Optimum Safety Certification</p>
-                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Complete inspection for your peace of mind</p>
-                                </div>
-                            </div>
-
-                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
-                                    <Award size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">6-Month / 10,000 km Warranty</p>
-                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Coverage when you need it most</p>
-                                </div>
-                            </div>
-
-                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
-                                    <CarFront size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">24-Hour Roadside Assistance</p>
-                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Help anytime, anywhere</p>
-                                </div>
-                            </div>
-
-                            <div className="flex min-h-[72px] gap-3 rounded-xl bg-[#F5F6F7] px-3 py-2.5">
-                                <div className="flex lg:h-10 lg:w-10 shrink-0 lg:items-center lg:justify-center rounded-lg bg-[#E7F8EE]">
-                                    <RefreshCw size={27} strokeWidth={2} className="text-[#00A651] w-10 h-10" />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[17px] lg:text-[12px] font-bold leading-tight text-[#10213A]">10-Day Exchange Program</p>
-                                    <p className="mt-1 text-[13px] lg:text-[10px] leading-tight text-[#526071]">Drive with confidence</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Learn More */}
-                        <div className="mt-3 sm:mt-4 text-center">
-                            <button
-                                type="button"
-                                onClick={() => setShowEssentialModal(true)}
-                                className="flex shadow-sm w-full py-3 sm:py-4 justify-center rounded-lg text-[13px] sm:text-[14px] lg:text-[15px] cursor-pointer items-center gap-1 font-bold text-[#00A651] hover:text-[#008D40] transition-colors"
+            <section
+                aria-labelledby="essential-package-heading"
+                className="w-full font-sans"
+            >
+                <div className="flex flex-col gap-6">
+                    {/* Heading row */}
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <h2
+                                id="essential-package-heading"
+                                className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111] leading-tight"
                             >
-                                Learn More
-                                <span className="text-base leading-none">→</span>
-                            </button>
+                                <span className="text-[#00A651]">Essential</span> Package
+                            </h2>
+                            <p className="mt-1 text-[14px] font-normal text-[#6B7280] leading-snug">
+                                Added protection, confidence, and value.
+                            </p>
                         </div>
 
-                    </div>
-
-                    {/* View Terms Tooltip */}
-                    <div
-                        ref={termsTooltipRef}
-                        className="mt-4 sm:mt-5 text-center flex items-center justify-center relative group"
-                        onClick={(e) => {
-                            if (e.target === e.currentTarget) {
-                                setShowTermsTooltip(false);
-                            }
-                        }}
-                    >
-                    </div>
-
-                    {/* Divider */}
-                    {/* <div className="my-3 sm:my-4 border-t border-gray-200 w-full" /> */}
-
-                    {/* Google Reviews */}
-                    <div className="flex items-center justify-center gap-2">
-                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.85z" />
-                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.85c.87-2.6 3.3-4.53 6.16-4.53z" />
-                        </svg>
-
-                        <div className="flex gap-0.5 text-amber-400">
-                            {[...Array(5)].map((_, i) => (
-                                <svg
-                                    key={i}
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="w-4 h-4"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                >
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                </svg>
-                            ))}
-                        </div>
-
-                        <span className="text-[14px] sm:text-[15px] font-black tracking-tight text-gray-900 ml-0.5">
-                            4.8
-                        </span>
-                    </div>
-
-                </div>
-
-                {/* Geolocation Tag */}
-                <div className="mt-4 sm:mt-5 flex items-center justify-center gap-2 text-gray-700 font-medium text-[12px] sm:text-[14px] text-center">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full border border-emerald-500 bg-white flex items-center justify-center shadow-sm">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="w-4 h-4 text-emerald-500"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
+                        <button
+                            type="button"
+                            onClick={() => setShowEssentialModal(true)}
+                            className="inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#E5E7EB] shrink-0"
                         >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
+                            Learn More
+                            <span className="text-sm leading-none">→</span>
+                        </button>
                     </div>
 
-                    <span className="min-w-0 break-words">
-                        {vehicle?.location || `${safeD.dealership_name} ${safeD.city_1}`}
-                    </span>
+                    {/* 4 Evercars-style blocks */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        {essentialBlocks.map((item) => (
+                            <div
+                                key={item.id}
+                                className="flex flex-col gap-6 rounded-[18px] bg-[#F5F5F6] p-4 sm:p-5 min-w-0"
+                            >
+                                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#E7F8EE] shrink-0">
+                                    {item.icon}
+                                </div>
+                                <div className="min-w-0">
+                                    <h3 className="text-[14px] sm:text-[15px] font-semibold text-[#111111] leading-snug">
+                                        {item.title}
+                                    </h3>
+                                    <p className="mt-0.5 text-[13px] font-normal text-[#6B7280] leading-snug">
+                                        {item.description}
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            </section>
 
             {/* Essential Package Modal */}
             {showEssentialModal &&

@@ -375,13 +375,13 @@ export const ImageGallery = ({ images, title, inventoryId, isSold = false, cente
 
       {/* Mobile Scrollable Thumbnail Strip */}
       {images.length > 1 && (
-        <div className="sm:hidden flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="sm:hidden flex gap-2 overflow-x-auto snap-x snap-mandatory py-1 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {images.slice(0, 12).map((img, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => goTo(idx)}
-              className={`relative flex-shrink-0 w-[84px] aspect-[3/2] rounded-[10px] overflow-hidden snap-start transition-all ${
+              className={`relative flex-shrink-0 w-[114px] aspect-[3/2] rounded-[10px] overflow-hidden snap-start transition-all ${
                 idx === activeIndex
                   ? "ring-2 ring-[#111111]"
                   : "opacity-80 hover:opacity-100"

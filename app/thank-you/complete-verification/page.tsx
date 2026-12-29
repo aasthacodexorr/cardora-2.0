@@ -1,8 +1,17 @@
+'use client';
+
 import { GetInTouch } from '@/components/common';
 import { Footer, Header } from '@/components/layout';
 import Link from 'next/link';
+import { useEffect } from 'react';
+import { trackMetaEvent } from '@/src/config/tracking';
 
 export default function CarLoanLanding() {
+  useEffect(() => {
+    // Track Lead event when page loads
+    trackMetaEvent('Lead');
+  }, []);
+
   return (
     <>
       {/* <Header /> */}

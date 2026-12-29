@@ -185,9 +185,6 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
   const isFinancingEnabled =
     isTestFinanceVehicle || Number(vehicle?.financing_on) === 1;
 
-  if (!isFinancingEnabled) {
-    return null;
-  }
   const downPayment = isTestFinanceVehicle
     ? 5000
     : Number(vehicle?.downpayment ?? 0);
@@ -247,7 +244,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
       <div className="mt-6">
         <QueryParamLink
           href={`/finance?inventory_id=${inventoryId}`}
-          className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#F3F4F6]"
+          className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-lg border border-[#D1D5DB] bg-white px-6 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#F3F4F6]"
         >
           Get pre-qualified
         </QueryParamLink>
@@ -302,7 +299,7 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
         <button
           type="button"
           onClick={() => setIsRequestInfoOpen(true)}
-          className="inline-flex h-10 w-full sm:w-auto cursor-pointer items-center justify-center rounded-full bg-brand px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#262626]"
+          className="inline-flex h-10 w-full sm:w-auto cursor-pointer items-center justify-center rounded-lg bg-brand px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#262626]"
         >
           Request Info
         </button>
@@ -317,46 +314,55 @@ export default function VDPFinancingSection({ vehicle }: { vehicle: any }) {
           Cardora Transparent Pricing
         </h2>
 
-        {/* Mobile / Responsive Pill Tab Switcher (< md) */}
-        <div className="grid grid-cols-2 rounded-full bg-[#F3F4F6] p-1 md:hidden">
-          <button
-            type="button"
-            onClick={() => setPaymentType("finance")}
-            className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
-              paymentType === "finance"
-                ? "bg-white text-[#111111] shadow-xs"
-                : "text-[#6B7280]"
-            }`}
-          >
-            Pay {paymentFrequency.label}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPaymentType("cash")}
-            className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
-              paymentType === "cash"
-                ? "bg-white text-[#111111] shadow-xs"
-                : "text-[#6B7280]"
-            }`}
-          >
-            Pay cash
-          </button>
-        </div>
+        {isFinancingEnabled ? (
+          <>
+            {/* Mobile / Responsive Pill Tab Switcher (< md) */}
+            <div className="grid grid-cols-2 rounded-full bg-[#F3F4F6] p-1 md:hidden">
+              <button
+                type="button"
+                onClick={() => setPaymentType("finance")}
+                className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
+                  paymentType === "finance"
+                    ? "bg-white text-[#111111] shadow-xs"
+                    : "text-[#6B7280]"
+                }`}
+              >
+                Pay {paymentFrequency.label}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentType("cash")}
+                className={`rounded-full px-3 py-2 cursor-pointer text-[13px] font-semibold transition-all ${
+                  paymentType === "cash"
+                    ? "bg-white text-[#111111] shadow-xs"
+                    : "text-[#6B7280]"
+                }`}
+              >
+                Pay cash
+              </button>
+            </div>
 
-        {/* Mobile: Single Soft-Gray Card */}
-        <div className="md:hidden rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
-          {paymentType === "finance" ? financeColumn : cashColumn}
-        </div>
+            {/* Mobile: Single Soft-Gray Card */}
+            <div className="md:hidden rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
+              {paymentType === "finance" ? financeColumn : cashColumn}
+            </div>
 
-        {/* Desktop: Evercars 2 Separate Soft-Gray Rounded Cards */}
-        <div className="hidden md:grid md:grid-cols-2 gap-4">
-          <div className="rounded-[20px] bg-[#F5F5F6] p-6">
-            {financeColumn}
-          </div>
-          <div className="rounded-[20px] bg-[#F5F5F6] p-6">
+            {/* Desktop: Evercars 2 Separate Soft-Gray Rounded Cards */}
+            <div className="hidden md:grid md:grid-cols-2 gap-4">
+              <div className="rounded-[20px] bg-[#F5F5F6] p-6">
+                {financeColumn}
+              </div>
+              <div className="rounded-[20px] bg-[#F5F5F6] p-6">
+                {cashColumn}
+              </div>
+            </div>
+          </>
+        ) : (
+          /* Financing off: Always show Cash block only */
+          <div className="rounded-[20px] bg-[#F5F5F6] p-5 sm:p-6">
             {cashColumn}
           </div>
-        </div>
+        )}
       </div>
 
       <MessageModal
