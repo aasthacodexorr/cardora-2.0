@@ -639,7 +639,10 @@ const CustomInfiniteHits = ({ hitComponent: HitComponent }: any) => {
 
           const AdComponent = AD_CARDS[item.adIndex];
           return (
-            <div key={item.key} className="flex flex-col h-full p-[9px]">
+            <div
+              key={item.key}
+              className="flex flex-col h-full px-0 lg:px-[9px] py-[9px]"
+            >
               <AdComponent />
             </div>
           );
