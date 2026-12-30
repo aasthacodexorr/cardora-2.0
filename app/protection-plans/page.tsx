@@ -24,7 +24,6 @@ import { Header, Footer } from "@/components/layout";
 
 // Shared components
 import { GetInTouch } from "@/components/common";
-import EssentialOrbitHero from "@/components/protection-plans/EssentialOrbitHero";
 
 // Assets
 import rotateCar from "@/assets/cars/rotate-car.png";
@@ -37,9 +36,8 @@ import {
   ShieldCheck,
   Award,
   ClipboardCheck,
-  Droplet,
+  Droplets,
   Disc3,
-  MoveHorizontal,
   Sparkles,
   FileText,
   Tag,
@@ -51,56 +49,34 @@ const essentialFeatures = [
   {
     icon: ShieldCheck,
     label: "Optimum Safety Certification",
-    angleDeg: -90,
-    placement: "top" as const,
   },
   {
     icon: Award,
     label: "6-Month / 10,000 km Warranty",
-    angleDeg: -42,
-    placement: "right" as const,
-  },
-  {
-    icon: Truck,
-    label: "24-Hour Roadside Assistance",
-    angleDeg: -10,
-    placement: "right" as const,
-  },
-  {
-    icon: MoveHorizontal,
-    label: "4-Wheel Alignment Check",
-    angleDeg: 22,
-    placement: "right" as const,
-  },
-  {
-    icon: Disc3,
-    label: "Brake & Tire Service (as Required)",
-    angleDeg: 52,
-    placement: "right" as const,
-  },
-  {
-    icon: Sparkles,
-    label: "Complete Interior & Exterior Detailing",
-    angleDeg: 90,
-    placement: "bottom" as const,
-  },
-  {
-    icon: FileText,
-    label: "CARFAX Vehicle History Report",
-    angleDeg: 132,
-    placement: "left" as const,
-  },
-  {
-    icon: Droplet,
-    label: "Fresh Oil & Filter Change",
-    angleDeg: 170,
-    placement: "left" as const,
   },
   {
     icon: ClipboardCheck,
     label: "150+ Point Vehicle Inspection",
-    angleDeg: -138,
-    placement: "left" as const,
+  },
+  {
+    icon: Truck,
+    label: "24-Hour Roadside Assistance",
+  },
+  {
+    icon: Droplets,
+    label: "Fresh Oil & Filter Change",
+  },
+  {
+    icon: Disc3,
+    label: "Brake & Tire Service, as Required",
+  },
+  {
+    icon: FileText,
+    label: "CARFAX Vehicle History Report",
+  },
+  {
+    icon: Sparkles,
+    label: "Complete Interior & Exterior Detailing",
   },
 ];
 const coveredSystems = [
@@ -230,8 +206,98 @@ const ProtectionPlans = () => {
     <div className="min-h-screen bg-background">
       {/* <Header /> */}
 
-      {/* Protection Plans - Essential Package Animated Orbit Hero */}
-      <EssentialOrbitHero />
+      
+{/* Protection Plans - Essential Package Hero */}
+<section className="relative w-full overflow-hidden bg-white lg:mt-20">
+  <div className="relative mx-auto max-w-[1340px]">
+    {/* Decorative Background */}
+    <div className="absolute right-0 top-0 h-[370px] w-[55%] overflow-hidden pointer-events-none">
+      <div className="absolute -right-20 -top-36 h-[480px] w-[650px] rounded-full bg-[#e6f7ff] opacity-90" />
+      <div className="absolute right-[-120px] top-[-210px] h-[500px] w-[600px] rounded-full border-[55px] border-[#d9f2fc] opacity-60" />
+    </div>
+
+    <div className="relative z-10 grid grid-cols-1 items-center gap-8 px-5 py-10 md:px-10 lg:min-h-[405px] lg:grid-cols-2 lg:gap-5 lg:px-14 lg:py-12">
+      {/* Left Content */}
+      <div className="relative z-10">
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-2 text-xs font-semibold uppercase tracking-[0.25em]"
+        >
+          Protection Plans
+        </motion.p>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#111827] sm:text-5xl lg:text-[52px]"
+        >
+          Cardora
+          <br />
+          <span className="text-brand-green">Essential</span>{" "}
+          Package<span className="text-brand-green">.</span>
+        </motion.h1>
+
+        <p className="mt-3 max-w-[490px] text-sm leading-6 text-[#303744] sm:text-base">
+          More than just a safety certification. A professionally prepared
+          vehicle with added protection, reliability, and peace of mind
+          from day one.
+        </p>
+
+        {/* Essential Features - 2 Columns on Mobile & Responsive */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="mt-6 grid max-w-[600px] grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5 sm:gap-y-3"
+        >
+          {essentialFeatures.map(({ icon: Icon, label }, index) => (
+            <motion.div
+              variants={itemVariants}
+              key={label}
+              className={`flex min-h-[48px] items-center gap-2.5 sm:gap-3 ${
+                index % 2 === 0 ? "border-r border-gray-200 pr-2 sm:pr-4" : ""
+              }`}
+            >
+              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ed] text-brand-green">
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
+              </div>
+
+              <span className="text-[11px] font-bold leading-[1.3] text-[#172033] sm:max-w-[175px] sm:text-[13px] sm:leading-[1.35]">
+                {label}
+              </span>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Right Vehicle Image */}
+      <motion.div
+        initial={{ opacity: 0, x: 50 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="relative flex min-h-[230px] items-center justify-center lg:min-h-[450px]"
+      >
+        <Image
+          src={rotateCar}
+          alt="Cardora Essential Package vehicle"
+          priority
+          className="relative z-10 h-full max-h-[300px] w-full object-contain lg:max-h-[870px]"
+        />
+      </motion.div>
+    </div>
+  </div>
+
+  {/* Bottom Benefits Banner - Centered on Mobile/Tablet */}
+<div className="relative z-10 bg-[#e8f6fd] -mt-10 mb-5">
+ <FinanceHomeStrip/>
+</div>
+</section>
 
 
       {/* How Cardora keeps you covered */}
