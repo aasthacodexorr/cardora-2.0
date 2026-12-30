@@ -275,12 +275,12 @@
                                 </div>
 
                                 {/* 3. Highlights */}
-                                <div className="w-full">
+                                {/* <div className="w-full">
                                     <VehicleHighlights
                                         dealershipName={SITE_CONFIG?.dealership?.name || "Cardora"}
                                         odometer={vehicle.odometer}
                                     />
-                                </div>
+                                </div> */}
 
                                 {/* 4. Popular features */}
                                 <div className="w-full lg:mb-8">
@@ -297,12 +297,12 @@
                                 </div>
 
                                 {/* 6. Inspection */}
-                                <div className="w-full">
+                                {/* <div className="w-full">
                                     <VehicleInspectionSection
                                         vehicle={vehicle}
                                         dealershipName={SITE_CONFIG?.dealership?.name || "Cardora"}
                                     />
-                                </div>
+                                </div> */}
 
                                 {/* Essential Package (4 blocks after Inspection) */}
                                 <div className="w-full">
@@ -310,9 +310,9 @@
                                 </div>
 
                                 {/* 7. Reconditioning */}
-                                <div className="w-full">
+                                {/* <div className="w-full">
                                     <VehicleReconditioning vehicle={vehicle} />
-                                </div>
+                                </div> */}
 
                                 {/* Vehicle Description button & right-side drawer */}
                                 <VehicleDescriptionButton
