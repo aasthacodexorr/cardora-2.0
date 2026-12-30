@@ -13,7 +13,6 @@
 
 "use client";
 
-import { useState } from "react";
 import {
   Check,
   Car, Truck, Wallet, MapPin, KeyRound,
@@ -25,6 +24,7 @@ import { Header, Footer } from "@/components/layout";
 
 // Shared components
 import { GetInTouch } from "@/components/common";
+import EssentialOrbitHero from "@/components/protection-plans/EssentialOrbitHero";
 
 // Assets
 import rotateCar from "@/assets/cars/rotate-car.png";
@@ -226,210 +226,12 @@ const itemVariants:Variants = {
 const ProtectionPlans = () => {
   const appConfig = useAppConfig();
   const { SITE_CONFIG } = getConstants(appConfig);
-  const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
-  const activeFeature = essentialFeatures[activeFeatureIdx] ?? essentialFeatures[0];
-  const ActiveFeatureIcon = activeFeature.icon;
   return (
     <div className="min-h-screen bg-background">
       {/* <Header /> */}
 
-      
-{/* Protection Plans - Essential Package Hero */}
-<section className="relative w-full overflow-hidden bg-white lg:mt-20">
-  <div className="relative mx-auto max-w-[1280px] pb-10 sm:px-6 md:px-10 lg:px-10 lg:pt-12 lg:pb-14">
-    <div className="  bg-[#F5F5F6] px-4 py-11 sm:px-8 sm:py-11 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-0">
-    {/* Centered Heading */}
-    <div className="text-center">
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#374151] sm:text-xs"
-      >
-        Protection Plans
-      </motion.p>
-
-      <motion.h1
-        initial={{ opacity: 0, y: 15 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="text-[28px] font-extrabold leading-[1.1] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[56px]"
-      >
-        Cardora Essential Package<span className="text-brand-green">.</span>
-      </motion.h1>
-
-      <p className="mx-auto mt-3 max-w-[320px] text-[14px] leading-6 text-[#6B7280] sm:max-w-[680px] sm:text-[17px] lg:text-[#4B5563]">
-        A professionally prepared vehicle with added protection, reliability, and peace of mind from day one.
-      </p>
-    </div>
-
-    {/* Desktop Radial Diagram */}
-    <div className="relative mx-auto mt-14 hidden h-[490px] w-full max-w-[920px] lg:block">
-      {/* Dashed Orbit Ring */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1000 500"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      >
-        <ellipse
-          cx="500"
-          cy="250"
-          rx="360"
-          ry="190"
-          fill="none"
-          stroke="#CBD5E1"
-          strokeWidth="1.5"
-          strokeDasharray="3 9"
-        />
-      </svg>
-
-      {/* Center Vehicle Image */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[390px] -translate-x-1/2 -translate-y-1/2"
-      >
-        <Image
-          src={rotateCar}
-          alt="Cardora Essential Package vehicle"
-          priority
-          className="h-auto w-full object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.14)]"
-        />
-      </motion.div>
-
-      {/* Orbiting Feature Nodes */}
-      {essentialFeatures.map(({ icon: Icon, label, angleDeg, placement }, idx) => {
-        const rad = (angleDeg * Math.PI) / 180;
-        const leftPct = 50 + 36 * Math.cos(rad);
-        const topPct = 50 + 38 * Math.sin(rad);
-
-        return (
-          <motion.div
-            key={label}
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: idx * 0.04 }}
-            style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-            className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
-          >
-            <div className="relative flex h-[54px] w-[54px] items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6] text-[#111827] shadow-sm">
-              <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
-
-              {placement === "top" && (
-                <span className="absolute bottom-[calc(100%+12px)] left-1/2 w-[170px] -translate-x-1/2 text-center text-[13.5px] font-bold leading-[1.28] text-[#111827]">
-                  {label}
-                </span>
-              )}
-              {placement === "bottom" && (
-                <span className="absolute top-[calc(100%+12px)] left-1/2 w-[180px] -translate-x-1/2 text-center text-[13.5px] font-bold leading-[1.28] text-[#111827]">
-                  {label}
-                </span>
-              )}
-              {placement === "right" && (
-                <span className="absolute left-[calc(100%+14px)] top-1/2 w-[155px] -translate-y-1/2 text-left text-[13.5px] font-bold leading-[1.28] text-[#111827]">
-                  {label}
-                </span>
-              )}
-              {placement === "left" && (
-                <span className="absolute right-[calc(100%+14px)] top-1/2 w-[155px] -translate-y-1/2 text-right text-[13.5px] font-bold leading-[1.28] text-[#111827]">
-                  {label}
-                </span>
-              )}
-            </div>
-          </motion.div>
-        );
-      })}
-    </div>
-
-    {/* Mobile & Tablet Radial Orbit Layout */}
-    <div className="mt-7 lg:hidden">
-      <div className="relative mx-auto aspect-[1.28/1] w-full max-w-[330px] sm:max-w-[430px]">
-        {/* Dashed Orbit Ring */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1000 500"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
-          <ellipse
-            cx="500"
-            cy="250"
-            rx="405"
-            ry="188"
-            fill="none"
-            stroke="#CBD5E1"
-            strokeWidth="2.5"
-            strokeDasharray="4 14"
-          />
-        </svg>
-
-        {/* Center Vehicle Image */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[68%] -translate-x-1/2 -translate-y-1/2"
-        >
-          <Image
-            src={rotateCar}
-            alt="Cardora Essential Package vehicle"
-            priority
-            className="h-auto w-full object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.14)]"
-          />
-        </motion.div>
-
-        {/* Orbiting Interactive Icon Badges */}
-        {essentialFeatures.map(({ icon: Icon, label, angleDeg }, idx) => {
-          const rad = (angleDeg * Math.PI) / 180;
-          const leftPct = 50 + 40.5 * Math.cos(rad);
-          const topPct = 50 + 37.6 * Math.sin(rad);
-          const isActive = idx === activeFeatureIdx;
-          const isTopShield = idx === 0;
-
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveFeatureIdx(idx)}
-              aria-label={label}
-              aria-pressed={isActive}
-              style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-              className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 flex cursor-pointer items-center justify-center rounded-full border transition-all duration-200 ${
-                isActive
-                  ? isTopShield
-                    ? "h-12 w-12 sm:h-14 sm:w-14 border-[#111111] bg-[#111111] text-white shadow-md scale-105"
-                    : "h-10 w-10 sm:h-12 sm:w-12 border-brand-green bg-brand-green text-white shadow-md scale-110"
-                  : isTopShield
-                    ? "h-11 w-11 sm:h-13 sm:w-13 border-[#111111] bg-[#111111] text-white shadow-sm opacity-90"
-                    : "h-9 w-9 sm:h-10 sm:w-10 border-[#E5E7EB] bg-white text-[#4B5563] shadow-sm hover:border-brand-green hover:text-brand-green"
-              }`}
-            >
-              <Icon className={isTopShield ? "h-5 w-5 sm:h-6 sm:w-6" : "h-4 w-4 sm:h-[18px] sm:w-[18px]"} strokeWidth={1.9} />
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Active Feature Pill */}
-      <div className="relative z-30 -mt-3 flex justify-center">
-        <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
-          <ActiveFeatureIcon className="h-4 w-4 shrink-0 text-[#111111]" strokeWidth={2} />
-          <span className="truncate text-[13px] font-semibold text-[#111111] sm:text-[14px]">
-            {activeFeature.label}
-          </span>
-        </div>
-      </div>
-    </div>
-    </div>
-  </div>
-
-</section>
+      {/* Protection Plans - Essential Package Animated Orbit Hero */}
+      <EssentialOrbitHero />
 
 
       {/* How Cardora keeps you covered */}
