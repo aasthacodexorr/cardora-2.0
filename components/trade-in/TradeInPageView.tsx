@@ -553,15 +553,22 @@ export default function TradeInPageView({
       >
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="relative w-full overflow-hidden rounded-[20px] sm:rounded-[24px] bg-neutral-900 min-h-[420px] sm:min-h-[500px] lg:h-[580px] flex flex-col justify-end p-6 sm:p-10 lg:p-14">
-            {/* Static hero background image */}
-            <Image
-              src={heroShowroomImg}
-              alt="Cardora specialist inspecting a vehicle in our modern showroom"
-              fill
-              priority
-              sizes="(max-width: 1380px) 100vw, 1380px"
-              className="object-cover object-center"
-            />
+            {/* Hero background video */}
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={heroShowroomImg.src}
+              aria-label="Cardora specialist inspecting a vehicle in our modern showroom"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            >
+              <source
+                src="https://phaeton.b-cdn.net/cardora/cardora-sell-and-purchase-clean.mp4"
+                type="video/mp4"
+              />
+            </video>
 
             {/* Scrims for strong contrast at bottom-left */}
             <div
@@ -596,7 +603,7 @@ export default function TradeInPageView({
                 <div className="inline-flex items-center rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
                   <div className="flex flex-col leading-tight">
                     <span className="text-[16px] sm:text-[19px] font-bold text-white tabular-nums">
-                      Over 70,000+
+                      70,000+
                     </span>
                     <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
                       cars purchased
@@ -628,6 +635,10 @@ export default function TradeInPageView({
                 <ArrowRight className="h-5 w-5" />
               </button>
             </motion.div>
+
+            <p className="relative z-10 mt-4 sm:mt-0 sm:absolute sm:bottom-3.5 sm:right-6 lg:right-10 text-[10px] sm:text-[11px] leading-snug text-white/75 sm:text-right">
+              *Vehicle purchase figures represent the combined acquisitions of Robinson Wholesale, the wholesale division of Robinson Motor Company
+            </p>
           </div>
         </div>
       </section>

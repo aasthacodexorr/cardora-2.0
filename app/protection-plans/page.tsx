@@ -13,6 +13,7 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Check,
   Car, Truck, Wallet, MapPin, KeyRound,
@@ -36,8 +37,9 @@ import {
   ShieldCheck,
   Award,
   ClipboardCheck,
-  Droplets,
+  Droplet,
   Disc3,
+  MoveHorizontal,
   Sparkles,
   FileText,
   Tag,
@@ -49,34 +51,56 @@ const essentialFeatures = [
   {
     icon: ShieldCheck,
     label: "Optimum Safety Certification",
+    angleDeg: -90,
+    placement: "top" as const,
   },
   {
     icon: Award,
     label: "6-Month / 10,000 km Warranty",
-  },
-  {
-    icon: ClipboardCheck,
-    label: "150+ Point Vehicle Inspection",
+    angleDeg: -42,
+    placement: "right" as const,
   },
   {
     icon: Truck,
     label: "24-Hour Roadside Assistance",
+    angleDeg: -10,
+    placement: "right" as const,
   },
   {
-    icon: Droplets,
-    label: "Fresh Oil & Filter Change",
+    icon: MoveHorizontal,
+    label: "4-Wheel Alignment Check",
+    angleDeg: 22,
+    placement: "right" as const,
   },
   {
     icon: Disc3,
-    label: "Brake & Tire Service, as Required",
-  },
-  {
-    icon: FileText,
-    label: "CARFAX Vehicle History Report",
+    label: "Brake & Tire Service (as Required)",
+    angleDeg: 52,
+    placement: "right" as const,
   },
   {
     icon: Sparkles,
     label: "Complete Interior & Exterior Detailing",
+    angleDeg: 90,
+    placement: "bottom" as const,
+  },
+  {
+    icon: FileText,
+    label: "CARFAX Vehicle History Report",
+    angleDeg: 132,
+    placement: "left" as const,
+  },
+  {
+    icon: Droplet,
+    label: "Fresh Oil & Filter Change",
+    angleDeg: 170,
+    placement: "left" as const,
+  },
+  {
+    icon: ClipboardCheck,
+    label: "150+ Point Vehicle Inspection",
+    angleDeg: -138,
+    placement: "left" as const,
   },
 ];
 const coveredSystems = [
@@ -202,6 +226,9 @@ const itemVariants:Variants = {
 const ProtectionPlans = () => {
   const appConfig = useAppConfig();
   const { SITE_CONFIG } = getConstants(appConfig);
+  const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
+  const activeFeature = essentialFeatures[activeFeatureIdx] ?? essentialFeatures[0];
+  const ActiveFeatureIcon = activeFeature.icon;
   return (
     <div className="min-h-screen bg-background">
       {/* <Header /> */}
@@ -209,94 +236,199 @@ const ProtectionPlans = () => {
       
 {/* Protection Plans - Essential Package Hero */}
 <section className="relative w-full overflow-hidden bg-white lg:mt-20">
-  <div className="relative mx-auto max-w-[1340px]">
-    {/* Decorative Background */}
-    <div className="absolute right-0 top-0 h-[370px] w-[55%] overflow-hidden pointer-events-none">
-      <div className="absolute -right-20 -top-36 h-[480px] w-[650px] rounded-full bg-[#e6f7ff] opacity-90" />
-      <div className="absolute right-[-120px] top-[-210px] h-[500px] w-[600px] rounded-full border-[55px] border-[#d9f2fc] opacity-60" />
+  <div className="relative mx-auto max-w-[1280px] pb-10 sm:px-6 md:px-10 lg:px-10 lg:pt-12 lg:pb-14">
+    <div className="  bg-[#F5F5F6] px-4 py-11 sm:px-8 sm:py-11 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-0">
+    {/* Centered Heading */}
+    <div className="text-center">
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#374151] sm:text-xs"
+      >
+        Protection Plans
+      </motion.p>
+
+      <motion.h1
+        initial={{ opacity: 0, y: 15 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="text-[28px] font-extrabold leading-[1.1] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[56px]"
+      >
+        Cardora Essential Package<span className="text-brand-green">.</span>
+      </motion.h1>
+
+      <p className="mx-auto mt-3 max-w-[320px] text-[14px] leading-6 text-[#6B7280] sm:max-w-[680px] sm:text-[17px] lg:text-[#4B5563]">
+        A professionally prepared vehicle with added protection, reliability, and peace of mind from day one.
+      </p>
     </div>
 
-    <div className="relative z-10 grid grid-cols-1 items-center gap-8 px-5 py-10 md:px-10 lg:min-h-[405px] lg:grid-cols-2 lg:gap-5 lg:px-14 lg:py-12">
-      {/* Left Content */}
-      <div className="relative z-10">
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-2 text-xs font-semibold uppercase tracking-[0.25em]"
-        >
-          Protection Plans
-        </motion.p>
+    {/* Desktop Radial Diagram */}
+    <div className="relative mx-auto mt-14 hidden h-[490px] w-full max-w-[920px] lg:block">
+      {/* Dashed Orbit Ring */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1000 500"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
+        <ellipse
+          cx="500"
+          cy="250"
+          rx="360"
+          ry="190"
+          fill="none"
+          stroke="#CBD5E1"
+          strokeWidth="1.5"
+          strokeDasharray="3 9"
+        />
+      </svg>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#111827] sm:text-5xl lg:text-[52px]"
-        >
-          Cardora
-          <br />
-          <span className="text-brand-green">Essential</span>{" "}
-          Package<span className="text-brand-green">.</span>
-        </motion.h1>
-
-        <p className="mt-3 max-w-[490px] text-sm leading-6 text-[#303744] sm:text-base">
-          More than just a safety certification. A professionally prepared
-          vehicle with added protection, reliability, and peace of mind
-          from day one.
-        </p>
-
-        {/* Essential Features - 2 Columns on Mobile & Responsive */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="mt-6 grid max-w-[600px] grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5 sm:gap-y-3"
-        >
-          {essentialFeatures.map(({ icon: Icon, label }, index) => (
-            <motion.div
-              variants={itemVariants}
-              key={label}
-              className={`flex min-h-[48px] items-center gap-2.5 sm:gap-3 ${
-                index % 2 === 0 ? "border-r border-gray-200 pr-2 sm:pr-4" : ""
-              }`}
-            >
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ed] text-brand-green">
-                <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
-              </div>
-
-              <span className="text-[11px] font-bold leading-[1.3] text-[#172033] sm:max-w-[175px] sm:text-[13px] sm:leading-[1.35]">
-                {label}
-              </span>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Right Vehicle Image */}
+      {/* Center Vehicle Image */}
       <motion.div
-        initial={{ opacity: 0, x: 50 }}
-        whileInView={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, scale: 0.96 }}
+        whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="relative flex min-h-[230px] items-center justify-center lg:min-h-[450px]"
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[390px] -translate-x-1/2 -translate-y-1/2"
       >
         <Image
           src={rotateCar}
           alt="Cardora Essential Package vehicle"
           priority
-          className="relative z-10 h-full max-h-[300px] w-full object-contain lg:max-h-[870px]"
+          className="h-auto w-full object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.14)]"
         />
       </motion.div>
+
+      {/* Orbiting Feature Nodes */}
+      {essentialFeatures.map(({ icon: Icon, label, angleDeg, placement }, idx) => {
+        const rad = (angleDeg * Math.PI) / 180;
+        const leftPct = 50 + 36 * Math.cos(rad);
+        const topPct = 50 + 38 * Math.sin(rad);
+
+        return (
+          <motion.div
+            key={label}
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: idx * 0.04 }}
+            style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+            className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
+          >
+            <div className="relative flex h-[54px] w-[54px] items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6] text-[#111827] shadow-sm">
+              <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
+
+              {placement === "top" && (
+                <span className="absolute bottom-[calc(100%+12px)] left-1/2 w-[170px] -translate-x-1/2 text-center text-[13.5px] font-bold leading-[1.28] text-[#111827]">
+                  {label}
+                </span>
+              )}
+              {placement === "bottom" && (
+                <span className="absolute top-[calc(100%+12px)] left-1/2 w-[180px] -translate-x-1/2 text-center text-[13.5px] font-bold leading-[1.28] text-[#111827]">
+                  {label}
+                </span>
+              )}
+              {placement === "right" && (
+                <span className="absolute left-[calc(100%+14px)] top-1/2 w-[155px] -translate-y-1/2 text-left text-[13.5px] font-bold leading-[1.28] text-[#111827]">
+                  {label}
+                </span>
+              )}
+              {placement === "left" && (
+                <span className="absolute right-[calc(100%+14px)] top-1/2 w-[155px] -translate-y-1/2 text-right text-[13.5px] font-bold leading-[1.28] text-[#111827]">
+                  {label}
+                </span>
+              )}
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+
+    {/* Mobile & Tablet Radial Orbit Layout */}
+    <div className="mt-7 lg:hidden">
+      <div className="relative mx-auto aspect-[1.28/1] w-full max-w-[330px] sm:max-w-[430px]">
+        {/* Dashed Orbit Ring */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1000 500"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <ellipse
+            cx="500"
+            cy="250"
+            rx="405"
+            ry="188"
+            fill="none"
+            stroke="#CBD5E1"
+            strokeWidth="2.5"
+            strokeDasharray="4 14"
+          />
+        </svg>
+
+        {/* Center Vehicle Image */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[68%] -translate-x-1/2 -translate-y-1/2"
+        >
+          <Image
+            src={rotateCar}
+            alt="Cardora Essential Package vehicle"
+            priority
+            className="h-auto w-full object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.14)]"
+          />
+        </motion.div>
+
+        {/* Orbiting Interactive Icon Badges */}
+        {essentialFeatures.map(({ icon: Icon, label, angleDeg }, idx) => {
+          const rad = (angleDeg * Math.PI) / 180;
+          const leftPct = 50 + 40.5 * Math.cos(rad);
+          const topPct = 50 + 37.6 * Math.sin(rad);
+          const isActive = idx === activeFeatureIdx;
+          const isTopShield = idx === 0;
+
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setActiveFeatureIdx(idx)}
+              aria-label={label}
+              aria-pressed={isActive}
+              style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+              className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 flex cursor-pointer items-center justify-center rounded-full border transition-all duration-200 ${
+                isActive
+                  ? isTopShield
+                    ? "h-12 w-12 sm:h-14 sm:w-14 border-[#111111] bg-[#111111] text-white shadow-md scale-105"
+                    : "h-10 w-10 sm:h-12 sm:w-12 border-brand-green bg-brand-green text-white shadow-md scale-110"
+                  : isTopShield
+                    ? "h-11 w-11 sm:h-13 sm:w-13 border-[#111111] bg-[#111111] text-white shadow-sm opacity-90"
+                    : "h-9 w-9 sm:h-10 sm:w-10 border-[#E5E7EB] bg-white text-[#4B5563] shadow-sm hover:border-brand-green hover:text-brand-green"
+              }`}
+            >
+              <Icon className={isTopShield ? "h-5 w-5 sm:h-6 sm:w-6" : "h-4 w-4 sm:h-[18px] sm:w-[18px]"} strokeWidth={1.9} />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Feature Pill */}
+      <div className="relative z-30 -mt-3 flex justify-center">
+        <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
+          <ActiveFeatureIcon className="h-4 w-4 shrink-0 text-[#111111]" strokeWidth={2} />
+          <span className="truncate text-[13px] font-semibold text-[#111111] sm:text-[14px]">
+            {activeFeature.label}
+          </span>
+        </div>
+      </div>
+    </div>
     </div>
   </div>
 
-  {/* Bottom Benefits Banner - Centered on Mobile/Tablet */}
-<div className="relative z-10 bg-[#e8f6fd] -mt-10 mb-5">
- <FinanceHomeStrip/>
-</div>
 </section>
 
 

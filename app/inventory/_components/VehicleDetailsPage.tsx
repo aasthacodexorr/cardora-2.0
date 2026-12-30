@@ -283,7 +283,7 @@
                                 </div>
 
                                 {/* 4. Popular features */}
-                                <div className="w-full">
+                                <div className="w-full lg:mb-8">
                                     <VehicleFeatures vehicle={vehicle} />
                                 </div>
 
