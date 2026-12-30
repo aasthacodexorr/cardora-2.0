@@ -2,7 +2,7 @@
    Finance Location Page View (Shared)
    Dedicated ad-landing-page view for city-specific /financing-{city} routes.
    Matches the content of /financing (embedded financing application form)
-   without Header, Footer, or site-wide navigation links.
+   with a simple logo-only Header and no Footer or site-wide navigation links.
 ========================= */
 
 "use client";
