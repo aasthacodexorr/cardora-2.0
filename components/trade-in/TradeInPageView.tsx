@@ -560,7 +560,6 @@ export default function TradeInPageView({
               loop
               playsInline
               preload="auto"
-              poster={heroShowroomImg.src}
               aria-label="Cardora specialist inspecting a vehicle in our modern showroom"
               className="absolute inset-0 h-full w-full object-cover object-center"
             >
