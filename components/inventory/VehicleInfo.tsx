@@ -480,8 +480,14 @@ export const VehicleHeader = ({ vehicle }: any) => {
       </h1>
 
       {(vehicle?.trim || formattedOdometer) && (
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 lg:pr-10 text-[14px] sm:text-[15px] text-[#6B7280] font-normal leading-snug">
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 lg:pr-10 text-[14px] sm:text-[15px] text-[#6B7280] font-normal leading-snug">
           {vehicle?.trim && <span className="min-w-0">{vehicle.trim}</span>}
+          {vehicle?.trim && formattedOdometer && (
+            <span
+              aria-hidden="true"
+              className="inline-block size-2  rounded-full bg-[#9CA3AF]"
+            />
+          )}
           {formattedOdometer && (
             <span className="shrink-0 whitespace-nowrap">{formattedOdometer}</span>
           )}

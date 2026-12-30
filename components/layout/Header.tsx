@@ -25,18 +25,47 @@ import { getConstants, NAV_ITEMS } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import { useWishlist } from "@/context/WishlistContext";
 import { useDrawer } from "@/context/DrawerContext";
+import {
+  getFinanceLocationByPathname,
+  HIDE_CHROME_COOKIE,
+  isHeaderFooterHiddenPath,
+  isThankYouPath,
+} from "@/lib/financeLocationPages";
 
 
 /*  Component */
-const Header = () => {
+const Header = ({
+  fromFinanceLocation = false,
+}: {
+  fromFinanceLocation?: boolean;
+}) => {
   const appConfig = useAppConfig();
   const { ADDRESS, SITE_CONFIG, PHONE_NUMBER, PHONE_HREF } = getConstants(appConfig);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const _pathname = usePathname();
   const pathname: string = _pathname ?? "";
+  const [clientFromFinance, setClientFromFinance] = useState(fromFinanceLocation);
   const { wishlist, isHydrated } = useWishlist();
   const { openWishlistDrawer } = useDrawer();
   const wishlistCount = isHydrated ? wishlist?.length : 0;
+
+  // Sync cookie flag on route changes; clear it when leaving the
+  // /financing-{city} -> /thank-you flow so future visits show Header/Footer.
+  useEffect(() => {
+    if (getFinanceLocationByPathname(pathname)) {
+      setClientFromFinance(true);
+      return;
+    }
+    if (isThankYouPath(pathname)) {
+      const hasCookie = document.cookie
+        .split(";")
+        .some((c) => c.trim() === `${HIDE_CHROME_COOKIE}=1`);
+      setClientFromFinance(hasCookie);
+      return;
+    }
+    document.cookie = `${HIDE_CHROME_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+    setClientFromFinance(false);
+  }, [pathname]);
 
   // Close mobile menu whenever the route changes
   useEffect(() => {
@@ -50,6 +79,22 @@ const Header = () => {
       document.body.style.overflow = "unset";
     };
   }, [isMobileMenuOpen]);
+
+  if (isHeaderFooterHiddenPath(pathname, clientFromFinance)) {
+    return (
+      <header className="w-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
+        <div className="mx-auto flex max-w-[1800px] items-center justify-center py-[14px] lg:py-[18px] px-6 md:px-12 2xl:px-40">
+          <Link
+            href="/"
+            aria-label="Cardora home"
+            className="inline-block [&_img]:h-auto [&_img]:w-full [&_img]:max-w-[145px] lg:[&_img]:max-w-[165px] scale-140 origin-center lg:origin-left"
+          >
+            <Logo />
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <>

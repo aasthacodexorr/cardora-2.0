@@ -311,7 +311,7 @@ export default function EssentialOrbitHero() {
                     opacity: isExpanded ? 1 : opacity,
                     zIndex: isExpanded ? 40 : zIndex,
                   }}
-                  className={`absolute inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full border sm:h-10 sm:min-w-[40px] lg:h-11 lg:min-w-[44px] transition-[background-color,color,border-color,padding,box-shadow] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`absolute inline-flex h-8 w-max max-w-[calc(100vw-2rem)] min-w-[32px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full border sm:h-10 sm:min-w-[40px] lg:h-11 lg:min-w-[44px] transition-[background-color,color,border-color,padding,box-shadow] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isExpanded
                       ? "border-[#E5E7EB] bg-white px-3.5 text-[#111827] shadow-[0_10px_28px_rgba(15,23,42,0.12)] sm:px-4 lg:px-5"
                       : isChecked

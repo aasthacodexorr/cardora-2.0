@@ -595,7 +595,7 @@ export default function TradeInPageView({
                       70,000+
                     </span>
                     <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
-                      cars purchased
+                      cars purchased*
                     </span>
                   </div>
                 </div>
@@ -631,6 +631,24 @@ export default function TradeInPageView({
           </div>
         </div>
       </section>
+
+      {/* Google Rating Strip */}
+      <div className="w-full flex items-center justify-center">
+        <div className="inline-flex items-center gap-2.5 sm:gap-3">
+          <GoogleGIcon className="h-[22px] w-[22px] sm:h-6 sm:w-6 shrink-0" />
+          <span className="inline-flex items-center gap-1" aria-hidden="true">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className="h-[18px] w-[18px] sm:h-5 sm:w-5 fill-neutral-950 text-neutral-950"
+              />
+            ))}
+          </span>
+          <span className="text-[17px] sm:text-[18px] font-medium tabular-nums text-neutral-950">
+            4.8
+          </span>
+        </div>
+      </div>
 
       {/* ─── 2. HOW IT WORKS ──────────────────────────────────────────────── */}
       <section className="w-full py-10 sm:py-12 lg:py-14">
