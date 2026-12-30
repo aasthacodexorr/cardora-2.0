@@ -5,9 +5,10 @@ import { ScriptLoader } from "@/components/ScriptLoader";
 import { getAppConfig, getSafeDealershipConfig, getSafeSchemaOrgConfig } from "@/lib/appConfig";
 import { generateMetadata as generateMetadataHelper } from "@/lib/metadataHelper";
 import { CSS_VARIABLES } from "@/lib/colors";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Footer, Header } from "@/components/layout";
 import { MainContent } from "@/components/layout/MainContent";
+import { HIDE_CHROME_COOKIE } from "@/lib/financeLocationPages";
 import { TrackingScripts } from "@/components/TrackingScripts";
 import {
   isLiveDomain,
@@ -42,6 +43,14 @@ export default async function RootLayout({
     if (headerHost) {
       host = headerHost;
     }
+  } catch (e) {
+    // Fallback for static generation
+  }
+
+  let fromFinanceLocation = false;
+  try {
+    const cookieStore = await cookies();
+    fromFinanceLocation = cookieStore.get(HIDE_CHROME_COOKIE)?.value === "1";
   } catch (e) {
     // Fallback for static generation
   }
@@ -106,9 +115,9 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <Providers config={appConfig}>
-          <Header />
-          <MainContent>{children}</MainContent>
-          <Footer />
+          <Header fromFinanceLocation={fromFinanceLocation} />
+          <MainContent fromFinanceLocation={fromFinanceLocation}>{children}</MainContent>
+          <Footer fromFinanceLocation={fromFinanceLocation} />
         </Providers>
 
         {isTrackingEnabled && <TrackingScripts />}

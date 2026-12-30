@@ -12,7 +12,10 @@ import { useEffect, useRef, useState } from "react";
 import QueryParamIframe from "@/components/common/QueryParamIframe";
 import { getConstants } from "@/constants";
 import { useAppConfig } from "@/app/providers";
-import type { FinanceLocationPageConfig } from "@/lib/financeLocationPages";
+import {
+  HIDE_CHROME_COOKIE,
+  type FinanceLocationPageConfig,
+} from "@/lib/financeLocationPages";
 
 const MIN_HEIGHT = 840;
 const FALLBACK_HEIGHT = 900;
@@ -28,6 +31,12 @@ export default function FinanceLocationPageView({
   const { SITE_CONFIG } = getConstants(appConfig);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState<number>(FALLBACK_HEIGHT);
+
+  // Mark session as coming from a /financing-{city} landing page so that
+  // redirecting to /thank-you keeps the header and footer hidden.
+  useEffect(() => {
+    document.cookie = `${HIDE_CHROME_COOKIE}=1; path=/; SameSite=Lax`;
+  }, []);
 
   // Listen for height updates from the embedded financing form
   useEffect(() => {

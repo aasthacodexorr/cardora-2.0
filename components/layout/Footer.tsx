@@ -8,6 +8,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Image from "next/image";
@@ -25,11 +26,20 @@ import {
 } from "@/lib/inventoryUrls";
 import { getConstants } from "@/constants";
 import { GetInTouch } from "../common";
-import { isHeaderFooterHiddenPath } from "@/lib/financeLocationPages";
+import {
+  getFinanceLocationByPathname,
+  HIDE_CHROME_COOKIE,
+  isHeaderFooterHiddenPath,
+  isThankYouPath,
+} from "@/lib/financeLocationPages";
 
 
 /* Component */
-const Footer = () => {
+const Footer = ({
+  fromFinanceLocation = false,
+}: {
+  fromFinanceLocation?: boolean;
+}) => {
   const appConfig = useAppConfig();
   const defaultD = defaultAppConfig.dealership;
   const d = appConfig.dealership;
@@ -120,13 +130,29 @@ const Footer = () => {
   // FIX: Prioritize the share link (address_1_bar) over the embed url for redirection
   const mapsUrl = safeD.address_1_bar || safeD.address_2_bar || safeD.address_map_url_1;
   const pathname = usePathname();
+  const [clientFromFinance, setClientFromFinance] = useState(fromFinanceLocation);
   const isVehicleDetailsPage = isVehicleDetailSlug(
     pathname.startsWith("/inventory/")
       ? pathname.slice("/inventory/".length).split("/")
       : []
   );
 
-  if (isHeaderFooterHiddenPath(pathname)) {
+  useEffect(() => {
+    if (getFinanceLocationByPathname(pathname)) {
+      setClientFromFinance(true);
+      return;
+    }
+    if (isThankYouPath(pathname)) {
+      const hasCookie = document.cookie
+        .split(";")
+        .some((c) => c.trim() === `${HIDE_CHROME_COOKIE}=1`);
+      setClientFromFinance(hasCookie);
+      return;
+    }
+    setClientFromFinance(false);
+  }, [pathname]);
+
+  if (isHeaderFooterHiddenPath(pathname, clientFromFinance)) {
     return null;
   }
 

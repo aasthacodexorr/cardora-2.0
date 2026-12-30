@@ -641,17 +641,31 @@ export function getFinanceLocationByPathname(
   );
 }
 
-/**
- * Returns true on ad landing pages and the finance thank-you page
- * where the global Header, Footer, and GetInTouch banner must be hidden.
- */
-export function isHeaderFooterHiddenPath(
+export const HIDE_CHROME_COOKIE = "hide_chrome_thank_you";
+
+export function isThankYouPath(
   pathname: string | null | undefined
 ): boolean {
   if (!pathname) return false;
   const normalized = pathname.replace(/\/+$/, "");
-  if (normalized === "/thank-you-finance") {
+  return normalized === "/thank-you" || normalized === "/thank-you-finance";
+}
+
+/**
+ * Returns true on /financing-{city} ad landing pages, and on /thank-you or
+ * /thank-you-finance ONLY when redirected from a /financing-{city} page.
+ */
+export function isHeaderFooterHiddenPath(
+  pathname: string | null | undefined,
+  fromFinanceLocation = false
+): boolean {
+  if (!pathname) return false;
+  const normalized = pathname.replace(/\/+$/, "");
+  if (getFinanceLocationByPathname(normalized)) {
     return true;
   }
-  return Boolean(getFinanceLocationByPathname(normalized));
+  if (isThankYouPath(normalized) && fromFinanceLocation) {
+    return true;
+  }
+  return false;
 }
