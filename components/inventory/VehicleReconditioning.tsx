@@ -498,7 +498,7 @@ export default function VehicleReconditioning({
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[14px] font-semibold text-[#059669]">
+          <span className="text-[14px] font-semibold text-[#111111]">
             Included with the Essential Package
           </span>
         </div>
