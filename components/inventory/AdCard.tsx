@@ -192,7 +192,7 @@ export const TradeInAdCard = () => {
       {/* 3-Column Benefits Row */}
       <div className="grid grid-cols-3 items-stretch pt-0.5">
         <div className="flex flex-col items-center justify-start px-1.5 text-center">
-          <CarFront className="mb-1.5 h-6 w-6 text-[#111111]" strokeWidth={1.8} />
+          <CarFront className="mb-1.5 h-9 w-9 text-[#111111]" strokeWidth={1.8} />
           <p className="text-[13px] font-extrabold leading-[1.15] text-[#0A0A0A]">
             70,000+
           </p>
@@ -202,8 +202,8 @@ export const TradeInAdCard = () => {
         </div>
 
         <div className="flex flex-col items-center justify-start border-x border-[#DCDDE2] px-1.5 text-center">
-          <Tag className="mb-1.5 h-6 w-6 text-[#111111]" strokeWidth={1.8} />
-          <p className="text-[10.5px] font-bold leading-[1.22] text-[#18181B]">
+          <Tag className="mb-1.5 h-8 w-8 text-[#111111]" strokeWidth={1.8} />
+          <p className="text-[11px] font-bold leading-[1.22] text-[#18181B]">
             Get a Real
             <br />
             Market Value
@@ -212,10 +212,10 @@ export const TradeInAdCard = () => {
 
         <div className="flex flex-col items-center justify-start px-1.5 text-center">
           <ArrowLeftRight
-            className="mb-1.5 h-6 w-6 text-[#111111]"
+            className="mb-1.5 h-8 w-8 text-[#111111]"
             strokeWidth={1.8}
           />
-          <p className="text-[10.5px] font-bold leading-[1.22] text-[#18181B]">
+          <p className="text-[11px] font-bold leading-[1.22] text-[#18181B]">
             Use It Toward
             <br />
             Your Next
