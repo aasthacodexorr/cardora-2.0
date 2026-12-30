@@ -479,16 +479,13 @@ export const VehicleHeader = ({ vehicle }: any) => {
         {vehicle?.year} {vehicle?.make} {vehicle?.model}
       </h1>
 
-      {vehicle?.trim && (
-        <p className="text-[14px] sm:text-[15px] text-[#6B7280] mt-1 font-normal leading-snug">
-          {vehicle.trim}
-        </p>
-      )}
-
-      {formattedOdometer && (
-        <p className="text-[14px] sm:text-[15px] text-[#6B7280] mt-0.5 font-normal leading-snug">
-          {formattedOdometer}
-        </p>
+      {(vehicle?.trim || formattedOdometer) && (
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 lg:pr-10 text-[14px] sm:text-[15px] text-[#6B7280] font-normal leading-snug">
+          {vehicle?.trim && <span className="min-w-0">{vehicle.trim}</span>}
+          {formattedOdometer && (
+            <span className="shrink-0 whitespace-nowrap">{formattedOdometer}</span>
+          )}
+        </div>
       )}
     </div>
   );
