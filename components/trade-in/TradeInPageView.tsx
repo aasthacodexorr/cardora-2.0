@@ -599,20 +599,6 @@ export default function TradeInPageView({
                     </span>
                   </div>
                 </div>
-
-                <div className="inline-flex items-center gap-3 rounded-[12px] border border-[#00af66]/85 bg-black/55 px-4 py-2.5 backdrop-blur-md">
-                  <GoogleGIcon className="h-7 w-7 sm:h-8 sm:w-8 shrink-0" />
-                  <span className="h-8 w-px bg-white/30" aria-hidden="true" />
-                  <div className="flex flex-col leading-tight">
-                    <span className="inline-flex items-center gap-1.5 text-[16px] sm:text-[19px] font-bold text-white tabular-nums">
-                      4.8
-                      <Star className="h-4 w-4 sm:h-[18px] sm:w-[18px] fill-[#FACC15] text-[#FACC15]" />
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12.5px] font-medium text-white/85">
-                      Google Rating
-                    </span>
-                  </div>
-                </div>
               </div>
 
               <button
