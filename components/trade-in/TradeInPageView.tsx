@@ -569,16 +569,6 @@ export default function TradeInPageView({
               />
             </video>
 
-            {/* Scrims for strong contrast at bottom-left */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10"
-            />
-
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
