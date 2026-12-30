@@ -68,8 +68,11 @@ export default function PickupOrDelivery({
               <p className="mt-0.5 text-[13px] font-normal text-[#6B7280] leading-snug">
                 Doorstep delivery available across {province || "Ontario"}
               </p>
-              <p className="mt-2 text-[12px] font-normal text-[#6B7280] leading-relaxed">
-                * Delivery fee varies by distance and location. Confirm availability with a {dealershipName} specialist.
+              <p className="mt-2 flex items-start gap-1 text-[12px] font-normal text-[#6B7280] leading-relaxed">
+                <span aria-hidden="true" className="shrink-0">*</span>
+                <span>
+                  Delivery fee varies by distance and location. Confirm availability with a {dealershipName} specialist.
+                </span>
               </p>
             </div>
           </div>
