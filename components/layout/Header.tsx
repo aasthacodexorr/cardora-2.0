@@ -25,6 +25,7 @@ import { getConstants, NAV_ITEMS } from "@/constants";
 import { useAppConfig } from "@/app/providers";
 import { useWishlist } from "@/context/WishlistContext";
 import { useDrawer } from "@/context/DrawerContext";
+import { isHeaderFooterHiddenPath } from "@/lib/financeLocationPages";
 
 
 /*  Component */
@@ -50,6 +51,10 @@ const Header = () => {
       document.body.style.overflow = "unset";
     };
   }, [isMobileMenuOpen]);
+
+  if (isHeaderFooterHiddenPath(pathname)) {
+    return null;
+  }
 
   return (
     <>

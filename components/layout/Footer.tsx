@@ -25,6 +25,7 @@ import {
 } from "@/lib/inventoryUrls";
 import { getConstants } from "@/constants";
 import { GetInTouch } from "../common";
+import { isHeaderFooterHiddenPath } from "@/lib/financeLocationPages";
 
 
 /* Component */
@@ -124,6 +125,10 @@ const Footer = () => {
       ? pathname.slice("/inventory/".length).split("/")
       : []
   );
+
+  if (isHeaderFooterHiddenPath(pathname)) {
+    return null;
+  }
 
   return (
     <>
