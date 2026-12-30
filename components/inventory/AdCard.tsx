@@ -120,7 +120,7 @@ export const FinanceAdCard = () => {
       </div>
 
       {/* Features */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 mt-8">
         {features.map(({ icon: Icon, title, description }) => (
           <div key={title} className="flex items-start gap-3">
             <Icon
@@ -282,7 +282,7 @@ export const EssentialPackageAdCard = () => {
       </h3>
 
       {/* Features List */}
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-10 flex flex-col gap-3">
         {features.map(({ value, label, title, description }) => (
           <div key={title} className="flex items-center gap-3">
             <EssentialShieldBadge value={value} label={label} />
